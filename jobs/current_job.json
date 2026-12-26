@@ -1,5 +1,5 @@
 {
-  "job_id": "reel_001",
+  "job_id": "reel_app",
   "aspect_ratio": "9:16",
   "quality": "preview_720p",
   "theme": {
@@ -10,26 +10,26 @@
     {
       "id": 1,
       "duration_sec": 4,
-      "caption": "3 Habits That Double Your Focus",
-      "image_prompt": "minimalist wooden desk at sunrise warm light vertical cinematic photography",
+      "caption": "From philosophy to mind science",
+      "image_prompt": "vertical 9:16 cinematic photo of an ancient Greek agora with philosophers debating, dramatic lighting",
       "image_url": "",
       "motion": "zoom_in"
     },
     {
       "id": 2,
-      "duration_sec": 4,
-      "caption": "Put your phone in another room for 45 minutes",
-      "image_prompt": "calm study room notebook pen coffee morning sunlight vertical photography",
+      "duration_sec": 3,
+      "caption": "Wilhelm Wundt opens the first lab",
+      "image_prompt": "vertical 9:16 cinematic photo of a 19th-century laboratory with wooden tables, early scientific instruments, soft light",
       "image_url": "",
-      "motion": "zoom_out"
+      "motion": "pan_right"
     },
     {
       "id": 3,
-      "duration_sec": 4,
-      "caption": "Write tomorrow's top 3 tasks before sleep",
-      "image_prompt": "person writing checklist in diary evening lamp cozy aesthetic vertical",
+      "duration_sec": 3,
+      "caption": "Psychology evolves into today's science",
+      "image_prompt": "vertical 9:16 cinematic photo of a modern brain scan overlay on a cityscape, vibrant colors",
       "image_url": "",
-      "motion": "zoom_in"
+      "motion": "fade_in"
     }
   ]
 }
