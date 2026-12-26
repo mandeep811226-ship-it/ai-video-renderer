@@ -10,16 +10,21 @@ IMG_DIR = Path("work/images")
 IMG_DIR.mkdir(parents=True, exist_ok=True)
 
 
+def quality_size(job: dict) -> tuple[int, int]:
+    if job.get("quality") == "final_1080p":
+        return 1080, 1920
+    return 720, 1280
+
+
 def make_fallback_image(out_path: Path, width: int, height: int, seed: int) -> None:
-    """Creates a clean dark vertical gradient if the free image API times out."""
     img = Image.new("RGB", (width, height))
     draw = ImageDraw.Draw(img)
-    base_colors = [
-        ((18, 24, 48), (58, 36, 92)),
-        ((16, 42, 48), (34, 88, 76)),
-        ((48, 24, 28), (92, 48, 38)),
+    palettes = [
+        ((16, 22, 46), (56, 36, 94)),
+        ((14, 40, 48), (32, 92, 78)),
+        ((46, 22, 28), (94, 46, 38)),
     ]
-    c1, c2 = base_colors[seed % len(base_colors)]
+    c1, c2 = palettes[seed % len(palettes)]
     for y in range(height):
         t = y / max(height - 1, 1)
         r = int(c1[0] + (c2[0] - c1[0]) * t)
@@ -30,10 +35,7 @@ def make_fallback_image(out_path: Path, width: int, height: int, seed: int) -> N
 
 
 def download_url(url: str, out_path: Path, timeout: int = 60) -> bool:
-    req = urllib.request.Request(
-        url,
-        headers={"User-Agent": "ai-video-renderer/1.0"},
-    )
+    req = urllib.request.Request(url, headers={"User-Agent": "ai-video-renderer/1.1"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         data = resp.read()
         if len(data) < 2048:
@@ -42,56 +44,78 @@ def download_url(url: str, out_path: Path, timeout: int = 60) -> bool:
         return True
 
 
-def burn_caption(img_path: Path, caption: str) -> None:
+def crop_watermark_and_fit(img_path: Path, width: int, height: int) -> None:
+    img = Image.open(img_path).convert("RGB")
+    w, h = img.size
+    # Trim bottom ~9% watermark strip on fetched images
+    if h > 200:
+        img = img.crop((0, 0, w, int(h * 0.91)))
+    # Overscan slightly so motion pans have clean margins
+    target_w, target_h = int(width * 1.15), int(height * 1.15)
+    img = img.resize((target_w, target_h), Image.Resampling.LANCZOS)
+    img.save(img_path, quality=92)
+
+
+def burn_caption(img_path: Path, caption: str, width: int, height: int, is_hook: bool) -> None:
     if not caption.strip():
         return
-    img = Image.open(img_path).convert("RGB").resize((720, 1280), Image.Resampling.LANCZOS)
-    draw = ImageDraw.Draw(img, "RGBA")
+    base = Image.open(img_path).convert("RGBA")
+    w, h = base.size
 
+    # Soft bottom scrim (no heavy opaque box)
+    scrim = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    sdraw = ImageDraw.Draw(scrim)
+    scrim_top = int(h * 0.56)
+    for y in range(scrim_top, h):
+        t = (y - scrim_top) / max(h - scrim_top - 1, 1)
+        alpha = int(195 * (t ** 1.4))
+        sdraw.line([(0, y), (w, y)], fill=(0, 0, 0, alpha))
+    base = Image.alpha_composite(base, scrim)
+
+    draw = ImageDraw.Draw(base)
+    font_size = int(width * (0.062 if is_hook else 0.052))
     font = None
     for candidate in [
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
         "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf",
     ]:
         if Path(candidate).exists():
-            font = ImageFont.truetype(candidate, 40)
+            font = ImageFont.truetype(candidate, font_size)
             break
     if font is None:
         font = ImageFont.load_default()
 
+    max_text_w = int(w * 0.78)
     lines = []
-    words = caption.split()
     cur = ""
-    for w in words:
-        test = f"{cur} {w}".strip()
+    for word in caption.split():
+        test = f"{cur} {word}".strip()
         box = draw.textbbox((0, 0), test, font=font)
-        if box[2] - box[0] <= 620:
+        if (box[2] - box[0]) <= max_text_w:
             cur = test
         else:
             if cur:
                 lines.append(cur)
-            cur = w
+            cur = word
     if cur:
         lines.append(cur)
 
     text_block = "\n".join(lines)
-    bbox = draw.multiline_textbbox((0, 0), text_block, font=font, spacing=10, align="center")
+    bbox = draw.multiline_textbbox((0, 0), text_block, font=font, spacing=12, align="center")
     tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-    x = (720 - tw) // 2
-    y = int(1280 * 0.72) - th // 2
+    x = (w - tw) // 2
+    y = int(h * 0.70) - th // 2
 
-    pad_x, pad_y = 24, 16
-    draw.rounded_rectangle(
-        [x - pad_x, y - pad_y, x + tw + pad_x, y + th + pad_y],
-        radius=16,
-        fill=(0, 0, 0, 175),
-    )
-    draw.multiline_text((x, y), text_block, font=font, fill=(255, 255, 255, 255), spacing=10, align="center")
-    img.save(img_path, quality=92)
+    # Subtle drop shadow
+    draw.multiline_text((x + 3, y + 4), text_block, font=font, fill=(0, 0, 0, 210), spacing=12, align="center")
+    draw.multiline_text((x, y), text_block, font=font, fill=(255, 255, 255, 255), spacing=12, align="center")
+
+    base.convert("RGB").save(img_path, quality=92)
 
 
 def main() -> None:
     job = json.loads(JOB_PATH.read_text(encoding="utf-8"))
+    width, height = quality_size(job)
     scenes = job.get("scenes", [])
     used_pollinations = False
 
@@ -104,7 +128,6 @@ def main() -> None:
 
         fetched = False
         if custom_url:
-            print(f"[Scene {sid}] Downloading custom image_url...")
             try:
                 fetched = download_url(custom_url, out_path)
             except Exception as e:
@@ -112,23 +135,22 @@ def main() -> None:
 
         if not fetched and prompt:
             if used_pollinations:
-                print(f"[Scene {sid}] Waiting 46s for free image rate limit...")
-                time.sleep(46)
+                time.sleep(25)
             encoded = urllib.parse.quote(prompt)
-            url = f"https://image.pollinations.ai/prompt/{encoded}?width=432&height=768"
-            print(f"[Scene {sid}] Fetching image from Pollinations Classic...")
+            url = f"https://image.pollinations.ai/prompt/{encoded}?width=576&height=1024&nologo=true"
             try:
-                if download_url(url, out_path, timeout=90):
+                if download_url(url, out_path, timeout=75):
                     used_pollinations = True
                     fetched = True
             except Exception as e:
-                print(f"[Scene {sid}] Pollinations fetch failed: {e}")
+                print(f"[Scene {sid}] Pollinations failed: {e}")
 
         if not fetched:
-            print(f"[Scene {sid}] Using fallback gradient background.")
-            make_fallback_image(out_path, 720, 1280, idx)
+            make_fallback_image(out_path, width, height, idx)
+        else:
+            crop_watermark_and_fit(out_path, width, height)
 
-        burn_caption(out_path, caption)
+        burn_caption(out_path, caption, width, height, is_hook=(idx == 0))
 
 
 if __name__ == "__main__":
