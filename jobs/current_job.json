@@ -1,0 +1,35 @@
+{
+  "job_id": "reel_001",
+  "aspect_ratio": "9:16",
+  "quality": "preview_720p",
+  "theme": {
+    "font_color": "white",
+    "box_color": "black@0.65"
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "duration_sec": 4,
+      "caption": "3 Habits That Double Your Focus",
+      "image_prompt": "minimalist wooden desk at sunrise warm light vertical cinematic photography",
+      "image_url": "",
+      "motion": "zoom_in"
+    },
+    {
+      "id": 2,
+      "duration_sec": 4,
+      "caption": "Put your phone in another room for 45 minutes",
+      "image_prompt": "calm study room notebook pen coffee morning sunlight vertical photography",
+      "image_url": "",
+      "motion": "zoom_out"
+    },
+    {
+      "id": 3,
+      "duration_sec": 4,
+      "caption": "Write tomorrow's top 3 tasks before sleep",
+      "image_prompt": "person writing checklist in diary evening lamp cozy aesthetic vertical",
+      "image_url": "",
+      "motion": "zoom_in"
+    }
+  ]
+}
