@@ -1,0 +1,63 @@
+name: Build Reel
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+    inputs:
+      quality:
+        description: "Render quality"
+        required: false
+        default: "preview_720p"
+        type: choice
+        options:
+          - preview_720p
+          - final_1080p
+
+jobs:
+  build-reel:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Setup FFmpeg
+        uses: FedericoCarboni/setup-ffmpeg@v3
+
+      - name: Install Pillow
+        run: pip install pillow
+
+      - name: Apply quality input
+        env:
+          QUALITY_INPUT: ${{ inputs.quality }}
+        run: |
+          python - <<'EOF'
+          import json
+          import os
+          from pathlib import Path
+
+          p = Path("jobs/current_job.json")
+          if p.exists():
+              d = json.loads(p.read_text(encoding="utf-8"))
+              d["quality"] = os.environ.get("QUALITY_INPUT") or "preview_720p"
+              p.write_text(json.dumps(d, indent=2), encoding="utf-8")
+          EOF
+
+      - name: Fetch or generate scene images
+        run: python scripts/generate_images.py
+
+      - name: Render 9:16 MP4
+        run: python scripts/render_ffmpeg.py
+
+      - name: Upload MP4 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel-output
+          path: output/output.mp4
+          retention-days: 3
+          
