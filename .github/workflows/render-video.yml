@@ -1,5 +1,5 @@
 name: Render Video
- 
+
 on:
   workflow_dispatch:
     inputs:
@@ -31,15 +31,19 @@ jobs:
         run: pip install pillow
 
       - name: Apply quality input
+        env:
+          QUALITY_INPUT: ${{ inputs.quality }}
         run: |
-          python -c '
+          python - <<'EOF'
           import json
+          import os
           from pathlib import Path
+
           p = Path("jobs/current_job.json")
           d = json.loads(p.read_text(encoding="utf-8"))
-          d["quality"] = "${{ github.event.inputs.quality || '\''preview_720p'\'' }}"
+          d["quality"] = os.environ.get("QUALITY_INPUT") or "preview_720p"
           p.write_text(json.dumps(d, indent=2), encoding="utf-8")
-          '
+          EOF
 
       - name: Generate or fetch scene images
         run: python scripts/generate_images.py
@@ -53,4 +57,3 @@ jobs:
           name: rendered-video
           path: output/output.mp4
           retention-days: 3
-          
