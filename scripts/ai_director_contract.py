@@ -12,7 +12,7 @@ from pathlib import Path
 SUPPORTED_VISUALS = {
     "sun", "plant", "leaf", "droplet", "bubble", "co2", "oxygen",
     "glucose", "chloroplast", "arrow", "molecule", "particle", "label",
-    "shape", "gear", "bar_chart",
+    "shape", "gear", "bar_chart", "mountain", "person", "bridge",
 }
 SUPPORTED_MOTIONS = {
     "pop", "grow", "pulse", "rise", "float", "slide", "orbit",
