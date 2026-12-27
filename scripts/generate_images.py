@@ -45,7 +45,8 @@ def draw_background(width: int, height: int) -> Image.Image:
     return image
 
 
-def render_scene(scene: dict, out_path: Path, width: int, height: int, index: int) -> None:
+def render_scene(scene, out_path, width, height, index):
+    scene_id = int(scene.get("id", index + 1))
     accent = str(scene.get("_theme", {}).get("accent") or "#38BDF8")
     image = draw_background(width, height)
     draw = ImageDraw.Draw(image, "RGBA")
@@ -54,61 +55,54 @@ def render_scene(scene: dict, out_path: Path, width: int, height: int, index: in
     bullets = [sanitize_text(item) for item in (scene.get("bullets") or [])]
     bullets = [item for item in bullets if item]
     template = str(scene.get("template") or "hook_card").strip().lower()
-    has_hindi_title = any("\u0900" <= ch <= "\u097F" for ch in title)
-    title_font = load_font(int(width * (.075 if template == "hook_card" else .062)), True, has_hindi_title)
-    body_font = load_font(int(width * .039), False)
-    small_font = load_font(int(width * .026), True, False)
+    title_font = FontResolver(int(width * (.075 if template == "hook_card" else .062)), True)
+    body_font = FontResolver(int(width * .039), False)
+    small_font = FontResolver(int(width * .026), True)
 
-    draw.rounded_rectangle((margin, int(height * .075), margin + int(width * .17), int(height * .083)), radius=8, fill=accent)
-    small_font.draw(draw, (margin, int(height * .105)), f"IDEA {index + 1:02d}", scene_id, fill=(160, 190, 215, 255))
-    title_y = int(height * .20)
-    title_lines = wrap_text(draw, title, title_font, int(width * .82), scene_id)
-    draw.multiline_text((margin, title_y), "\n".join(title_lines), font=title_font, fill=(248, 250, 252, 255), spacing=int(width * .018))
-
-    content_top = title_y + len(title_lines) * int(width * .095) + int(height * .045)
-    card_left, card_right = margin, width - margin
-    card_bottom = int(height * .88)
-    draw.rounded_rectangle((card_left, content_top, card_right, card_bottom), radius=int(width * .035), fill=(12, 25, 43, 220), outline=(90, 150, 185, 75), width=2)
+    draw.rounded_rectangle((margin, int(height*.075), margin+int(width*.17), int(height*.083)), radius=8, fill=accent)
+    small_font.draw(draw, (margin, int(height*.105)), f"IDEA {scene_id:02d}", scene_id, fill=(160,190,215,255))
+    title_y = int(height*.20)
+    title_lines = title_font.wrap(draw, title, int(width*.82), scene_id)
+    title_font.draw(draw, (margin,title_y), "\n".join(title_lines), scene_id, fill=(248,250,252,255), spacing=int(width*.018))
+    content_top = title_y + len(title_lines)*int(width*.095) + int(height*.045)
+    card_bottom = int(height*.88)
+    draw.rounded_rectangle((margin,content_top,width-margin,card_bottom), radius=int(width*.035),
+                           fill=(12,25,43,220), outline=(90,150,185,75), width=2)
 
     if template == "diagram_card":
-        labels = bullets[:3] or ["Input", "Process", "Result"]
-        node_w = int(width * .68)
-        node_h = int(height * .105)
-        gap = int(height * .045)
-        total_h = len(labels) * node_h + max(0, len(labels) - 1) * gap
-        y = content_top + max(24, (card_bottom - content_top - total_h) // 2)
-        for i, label in enumerate(labels):
-            x = (width - node_w) // 2
-            draw.rounded_rectangle((x, y, x + node_w, y + node_h), radius=22, fill=(24, 53, 77, 255), outline=accent, width=3)
-            label_font = load_font(int(width * .039), False, any("\u0900" <= ch <= "\u097F" for ch in label))
-            lines = wrap_text(draw, label, label_font, node_w - 42, scene_id)
-            bbox = draw.multiline_textbbox((0, 0), "\n".join(lines), font=label_font, spacing=5, align="center")
-            th = bbox[3] - bbox[1]
-            draw.multiline_text((width // 2, y + (node_h - th) // 2), "\n".join(lines), font=label_font, fill=(245, 249, 252, 255), anchor="ma", align="center", spacing=5)
-            if i < len(labels) - 1:
-                cx = width // 2
-                draw.line((cx, y + node_h + 4, cx, y + node_h + gap - 8), fill=accent, width=5)
-                draw.polygon([(cx - 10, y + node_h + gap - 18), (cx + 10, y + node_h + gap - 18), (cx, y + node_h + gap - 4)], fill=accent)
-            y += node_h + gap
-    elif template in {"bullet_list", "comparison"}:
-        items = bullets[:5] or ["A clear idea", "A practical next step"]
-        if template == "comparison" and len(items) < 2:
-            items = ["Before: old approach", "After: improved approach"]
-        row_h = max(int(height * .105), (card_bottom - content_top - int(height * .07)) // max(1, len(items)))
-        y = content_top + int(height * .045)
+        labels = bullets[:3] or ["Input","Process","Result"]
+        node_w,node_h,gap = int(width*.68),int(height*.105),int(height*.045)
+        total_h = len(labels)*node_h + max(0,len(labels)-1)*gap
+        y = content_top + max(24,(card_bottom-content_top-total_h)//2)
+        for i,label in enumerate(labels):
+            x=(width-node_w)//2
+            draw.rounded_rectangle((x,y,x+node_w,y+node_h),radius=22,fill=(24,53,77,255),outline=accent,width=3)
+            resolver=FontResolver(int(width*.039),False)
+            lines=resolver.wrap(draw,label,node_w-42,scene_id)
+            resolver.draw(draw,(width//2,y+(node_h-len(lines)*int(width*.052))//2),"\n".join(lines),
+                          scene_id,fill=(245,249,252,255),anchor="ma",spacing=5,align="center")
+            if i<len(labels)-1:
+                cx=width//2
+                draw.line((cx,y+node_h+4,cx,y+node_h+gap-8),fill=accent,width=5)
+                draw.polygon([(cx-10,y+node_h+gap-18),(cx+10,y+node_h+gap-18),(cx,y+node_h+gap-4)],fill=accent)
+            y += node_h+gap
+    elif template in {"bullet_list","comparison"}:
+        items=bullets[:5] or ["A clear idea","A practical next step"]
+        if template=="comparison" and len(items)<2:
+            items=["Before: old approach","After: improved approach"]
+        row_h=max(int(height*.105),(card_bottom-content_top-int(height*.07))//len(items))
+        y=content_top+int(height*.045)
         for item in items:
-            draw.ellipse((margin + 24, y + 10, margin + 48, y + 34), fill=accent)
-            lines = wrap_text(draw, item, body_font, int(width * .68), scene_id)
-            draw.multiline_text((margin + 75, y), "\n".join(lines), font=body_font, fill=(235, 242, 248, 255), spacing=8)
+            draw.ellipse((margin+24,y+10,margin+48,y+34),fill=accent)
+            lines=body_font.wrap(draw,item,int(width*.68),scene_id)
+            body_font.draw(draw,(margin+75,y),"\n".join(lines),scene_id,fill=(235,242,248,255),spacing=8)
             y += row_h
     else:
-        small_font.draw(draw, (margin + 30, content_top + int(height * .09)), "REMEMBER THIS", scene_id, fill=accent)
-        short_lines = wrap_text(draw, title, body_font, int(width * .72), scene_id)
-        draw.multiline_text((margin + 30, content_top + int(height * .16)), "\n".join(short_lines), font=body_font, fill=(235, 242, 248, 255), spacing=10)
-
-    small_font.draw(draw, (margin, int(height * .93)), "AI VIDEO STUDIO", scene_id, fill=(145, 165, 185, 220))
-    image.save(out_path, quality=94)
-
+        small_font.draw(draw,(margin+30,content_top+int(height*.09)),"REMEMBER THIS",scene_id,fill=accent)
+        lines=body_font.wrap(draw,title,int(width*.72),scene_id)
+        body_font.draw(draw,(margin+30,content_top+int(height*.16)),"\n".join(lines),scene_id,fill=(235,242,248,255),spacing=10)
+    small_font.draw(draw,(margin,int(height*.93)),"AI VIDEO STUDIO",scene_id,fill=(145,165,185,220))
+    image.save(out_path,quality=94)
 
 def main() -> None:
     job = json.loads(JOB_PATH.read_text(encoding="utf-8"))
