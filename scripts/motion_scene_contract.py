@@ -18,7 +18,7 @@ TOP_LEVEL = {
     "schema_version", "scene_id", "sequence_index", "scene_kind", "duration_frames", "fps",
     "narration", "learning_objective", "key_claims", "subject", "action", "environment",
     "camera", "lighting", "style_profile", "assets", "layers", "transitions",
-    "quality_requirements", "engine_hints", "extensions",
+    "quality_requirements", "required_features", "engine_hints", "extensions",
 }
 
 
@@ -128,10 +128,43 @@ def validate_scene(scene: dict) -> dict:
     _list(transitions.get("continuity"), "transitions.continuity", maximum=30)
     for requirement in _list(scene.get("quality_requirements"), "quality_requirements", 1, 30):
         _text(requirement, "quality_requirement")
+    for requirement in _list(scene.get("required_features", []), "required_features", maximum=50):
+        _text(requirement, "required_feature")
     for optional in ("engine_hints", "extensions"):
         if optional in scene:
             _obj(scene[optional], optional)
     return scene
+
+
+def validate_adapter_compatibility(scene: dict, capabilities: dict) -> dict:
+    """Return a structured compatibility result; never silently downgrade."""
+    validate_scene(scene)
+    _obj(capabilities, "adapter capabilities")
+    _text(capabilities.get("adapter_id"), "adapter_id")
+    supported_kinds = capabilities.get("supported_scene_kinds")
+    supported_fps = capabilities.get("supported_fps")
+    features = capabilities.get("features")
+    if not isinstance(supported_kinds, list) or not isinstance(supported_fps, list) or not isinstance(features, list):
+        raise ValueError("adapter capabilities require scene kinds, fps and features lists")
+    reasons = []
+    if scene["scene_kind"] not in supported_kinds:
+        reasons.append("unsupported_scene_kind")
+    if scene["fps"] not in supported_fps:
+        reasons.append("unsupported_fps")
+    maximum = capabilities.get("max_duration_frames")
+    if isinstance(maximum, bool) or not isinstance(maximum, int) or maximum < 1:
+        raise ValueError("max_duration_frames must be a positive integer")
+    if scene["duration_frames"] > maximum:
+        reasons.append("duration_exceeds_adapter_limit")
+    missing = sorted(set(scene.get("required_features", [])) - set(features))
+    if missing:
+        reasons.append("missing_required_features")
+    return {
+        "compatible": not reasons,
+        "adapter_id": capabilities["adapter_id"],
+        "reasons": reasons,
+        "missing_features": missing,
+    }
 
 
 def translate_legacy_director_scene(scene: dict, fps: int = 30) -> dict:
