@@ -150,4 +150,4 @@ jobs:
             output/manifest.json
             work/typography-regression.png
             diagnostics/system-setup.txt
-          retention-days: 3
+          retention-days: 1
