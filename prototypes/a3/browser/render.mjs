@@ -8,9 +8,9 @@ import os from "node:os";
 
 const root = new URL(".", import.meta.url).pathname;
 const out = join(root, "output"), scenes = [
-  { kind: "mountain", brief: "../../benchmarks/a3/scene_mountain_climb.json" },
-  { kind: "forest", brief: "../../benchmarks/a3/scene_cinematic_environment.json" },
-  { kind: "engine", brief: "../../benchmarks/a3/scene_four_stroke_engine.json" },
+  { kind: "mountain", brief: "../../../benchmarks/a3/scene_mountain_climb.json" },
+  { kind: "forest", brief: "../../../benchmarks/a3/scene_cinematic_environment.json" },
+  { kind: "engine", brief: "../../../benchmarks/a3/scene_four_stroke_engine.json" },
 ];
 const fps = 30, frames = 300, width = 720, height = 1280, batchSize = 10;
 const jpegQuality = 0.92;
