@@ -137,6 +137,7 @@ jobs:
       - name: Render universal gearbox example
         run: |
           set -euo pipefail
+          mkdir -p work output
           cp jobs/current_job.json work/legacy_job.json
           cp jobs/universal_gearbox_demo.json jobs/current_job.json
           python -m scripts.generate_images
