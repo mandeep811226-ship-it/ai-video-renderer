@@ -171,3 +171,34 @@ Some anticipated paths from the initial inventory were not present at the pinned
 - Three.js: inspect WebGL/WebGPU renderers, animation, materials, loaders, postprocessing and relevant tests.
 - Manim, REA Video and MCP for Blender: inspect remaining modules and tests; current entries above are partial.
 - Keep audit status "in progress" until the file-coverage matrix and tests substantiate completion.
+
+
+## Additional source inspection — third pass (2026-12-27)
+
+### Newly inspected implementation files and exact blob SHAs
+
+| Repository | File | Blob SHA | Review result |
+|---|---|---|---|
+| HyperFrames | `packages/engine/src/services/frameCapture.ts` | `d41a0b228347669c6e086fda14340d873c665106` | Puppeteer capture uses the `window.__hf` seek protocol; prefers Chrome BeginFrame and falls back to Page.captureScreenshot. Includes browser leasing, GPU/WebGPU checks, page responsiveness, motion blur and capture diagnostics. This is a large 301 KB module; only its architecture/import surface was sampled, not line-by-line audited. |
+| HyperFrames | `packages/producer/src/services/render/stages/captureStage.ts` | `bed0054cb03963be28f5a34d174123a8b1c74d87` | SDR disk capture supports sequential or multi-worker capture, adaptive retry, missing-frame detection and transient browser recovery. Contains a noted dependency cycle back into renderOrchestrator. |
+| HyperFrames | `packages/producer/src/services/render/stages/encodeStage.ts` | `89001a07c665098c38eea400d34bad397508ae2b` | Supports PNG sequence, GIF palette encoding and MP4/WebM/MOV frame encoding; chunked concat and encode-while-capturing paths; streaming path may skip this stage. |
+| HyperFrames | `packages/producer/src/services/render/stages/assembleStage.ts` | `97973bfa6348c84d2b0b0abb5d94a27a960bda00` | Separate final audio mux/faststart or HLS packaging stage; audio peak guarding and frame-exact delivery handling. |
+| HyperFrames | `packages/producer/src/services/render/stages/audioStage.ts` | `39161223d3d2868d431c4a5e106af0023d9321cc` | Mixes composition audio against exact frame count/fps, uses FFmpeg, handles scratch cleanup and delivery peak limiting; no-audio path avoids unnecessary FFmpeg call. |
+| Remotion | `packages/renderer/src/render-frames.ts` | `9dfcde2c8f20930fdc3e0f029ab060145ba479c3` | Frame scheduler uses browser/server reuse, bounded pool, explicit frame ranges, frame retry on target close, browser crash replacement, cancellation and progress callbacks. This is a 25 KB file; detailed control-flow review remains. |
+| REA Video | `README.md` | `88ecec85cacfbb14e00b0481949d282e26fa075a` | Positions itself as shot-by-shot reverse engineering and remake planning, outputs VIDEO.md; requires FFmpeg and Python 3.10+. It is an analysis/planning tool, not a render engine. |
+
+### New architecture conclusions
+
+- HyperFrames has a compelling deterministic capture foundation: `window.__hf` seek protocol plus Chrome BeginFrame. It also has fallback screenshot capture, browser leasing, adaptive worker retry and distinct audio/encode/assemble stages. This is a serious candidate for browser-native motion/3D scenes, but its very large engine modules, dependency cycles and capture complexity create a meaningful adoption and maintenance cost.
+- HyperFrames can encode while capturing and can fall back to a later encode path. This could reduce disk I/O and wall time, but the streaming path must be benchmarked for reliability and memory before use.
+- Remotion's frame renderer has a robust control plane (bounded pool, browser reuse, cancellation, crash replacement, retries and progress). It remains a candidate for React-authored compositions, but no evidence yet shows it beats HyperFrames on MOTION's scene workload.
+- The strongest lesson is not to import either full renderer. MOTION should adopt a small engine-neutral scene contract and benchmark a narrow adapter. Keep the existing FFmpeg output contract until measured evidence says otherwise.
+- REA Video's role remains pre-production: shot decomposition and reference analysis can inform AI Director planning, but it should not be placed in the hot render path.
+
+### Important audit limitations
+
+- The HyperFrames frameCapture and renderOrchestrator modules are unusually large (approximately 300 KB each). Import surfaces and key stages have been sampled; a full source audit requires targeted line-range reviews and test mapping. Do not label these files fully reviewed yet.
+- Remotion render-frames was inspected at the module entry/import and core types level; its full control flow and associated browser pool/server lifecycle still require targeted review.
+- Three.js branch is `dev`, not `main`; initial guessed refs using `main` returned 404 and were not treated as source evidence. Re-fetch using the actual branch and exact file paths.
+- REA Video's README was inspected; CLI and analysis pipeline modules remain pending.
+- Audit completion still requires tests/CI, dependency and licence verification, and prototype benchmarks. Inventory counts are not code-review coverage.
