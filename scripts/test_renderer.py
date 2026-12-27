@@ -79,6 +79,28 @@ class RendererValidationTests(unittest.TestCase):
         later = render_frame(scene, 2.8, 4.0, 360, 640, 1)
         self.assertIsNotNone(ImageChops.difference(first, later).getbbox())
 
+    def test_callout_joins_two_lines_with_real_newline(self):
+        from unittest.mock import Mock
+        from PIL import Image, ImageDraw
+        from scripts.motion_engine import _draw_callouts
+
+        image = Image.new("RGBA", (360, 640), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(image, "RGBA")
+        font = Mock()
+        font.size = 20
+        font.wrap.return_value = ["First caption line", "Second caption line"]
+        font.measure.side_effect = lambda _draw, line, _scene_id: len(line) * 8
+
+        _draw_callouts(
+            draw,
+            [{"text": "First caption line Second caption line", "start": 0, "end": 2}],
+            1.0, 360, 640, font, 1,
+        )
+
+        rendered_text = font.draw.call_args.args[2]
+        self.assertEqual(rendered_text, "First caption line\nSecond caption line")
+        self.assertEqual(rendered_text.count("\n"), 1)
+
     def test_generic_visual_shapes_render(self):
         from scripts.motion_engine import render_frame
         for shape in ("circle", "ellipse", "rect", "rounded_rect", "triangle", "hexagon", "line", "diamond"):

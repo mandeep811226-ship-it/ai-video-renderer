@@ -513,7 +513,7 @@ def _draw_callouts(draw: ImageDraw.ImageDraw, callouts: list[dict],
                 x+tw/2+box_pad_x, y+th/2+box_pad_y)
         draw.rounded_rectangle(rect, radius=int(width*.025),
                                fill=(6, 17, 31, 225), outline=(102, 218, 205, 210), width=2)
-        font.draw(draw, (x, y), "\\n".join(lines), scene_id,
+        font.draw(draw, (x, y), "\n".join(lines), scene_id,
                   fill=(247, 250, 252, 255), anchor="mm", spacing=int(font.size*.18))
 
 
