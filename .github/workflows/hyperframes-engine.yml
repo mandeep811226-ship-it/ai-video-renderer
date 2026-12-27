@@ -90,7 +90,7 @@ jobs:
         run: |
           set -euo pipefail
           test -s output/four-stroke-engine.mp4
-          ffprobe -v error -show_entries stream=width,height,r_frame_rate -show_entries format=duration -of json output/four-stroke-engine.mp4 > output/video-probe.json
+          ffprobe -v error -show_entries stream=codec_type,width,height,r_frame_rate -show_entries format=duration -of json output/four-stroke-engine.mp4 > output/video-probe.json
           python - <<'PY'
           import json
           from pathlib import Path
