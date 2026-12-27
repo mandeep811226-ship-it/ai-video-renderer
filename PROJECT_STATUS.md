@@ -333,7 +333,7 @@ The six job-management concerns are integrated into the A0–A8 architecture roa
 | Stage | Status | Evidence already available | Remaining work |
 |---|---|---|---|
 | A0 Source audit | In progress | Eight repos pinned/inventoried; selected implementation subsystems, tests/CI inventories and licence risks inspected | Finish file-level relevant source/test/dependency/CI coverage, especially large HyperFrames, Remotion and Three.js |
-| A1 Real baseline | Blocked | Demo CI, sample MP4/manifest review, timing instrumentation | Job identity first; real AI Director dispatch and attributable render evidence |
+| A1 Real baseline | In progress — implementation PRs open | Confirmed shared-payload race and timestamp-only run matching; draft Android PR #14 and renderer PR #11 introduce immutable UUID payload branches, SHA-256 validation, exact dispatch run ID, and manifest/timing correlation | CI; controlled dispatch; verify MP4/manifest; one-, two-, three-request interleaving; device E2E and measured baseline |
 | A2 Scene contract | Proposed | Engine-neutral field set and example documented | Formal schema, fixtures, validator, legacy translation and capability/error tests |
 | A3 Controlled prototypes | Not started | Three benchmark scene briefs and candidates selected | Build comparable prototypes and measure quality/performance/resources |
 | A4 Engine decision | Blocked | Candidate roles, licence gates and scorecard documented | A0/A3 evidence and written decision |
