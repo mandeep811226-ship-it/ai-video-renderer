@@ -33,11 +33,11 @@ jobs:
       - name: Install system fonts
         run: |
           sudo apt-get update
-          sudo apt-get install -y fonts-dejavu-core fonts-noto-core fonts-stix
+          sudo apt-get install -y fonts-dejavu-core fonts-noto-core fonts-stix fonts-noto-extra
           sudo fc-cache -f
 
       - name: Install Python dependencies
-        run: pip install pillow edge-tts
+        run: pip install pillow edge-tts fontTools regex
 
       - name: Apply quality input
         env:
@@ -55,7 +55,7 @@ jobs:
               p.write_text(json.dumps(d, indent=2), encoding="utf-8")
           EOF
 
-      - name: Fetch or generate scene images
+      - name: Run typography regression test\n        run: python -m scripts.test_typography\n\n      - name: Fetch or generate scene images
         run: python scripts/generate_images.py
 
       - name: Render 9:16 MP4 with voiceover
