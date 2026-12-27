@@ -345,7 +345,7 @@ def render_frame(scene: dict, t: float, duration: float, width: int,
     if title and title_progress > 0:
         slide = int((1-title_progress)*width*.16)
         title_lines = title_font.wrap(draw, title, int(width*.84), scene_id)
-        title_font.draw(draw, (int(width*.08)-slide, int(height*.065)), "\\n".join(title_lines[:2]),
+        title_font.draw(draw, (int(width*.08)-slide, int(height*.065)), "\n".join(title_lines[:2]),
                         scene_id, fill=(246, 250, 252, 255), spacing=int(width*.010))
 
     progress = clamp(t/max(.01, duration))
