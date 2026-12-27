@@ -136,3 +136,49 @@ The user has asked for this ledger to be maintained as the project progresses.
 7. Reassess all six improvement areas against representative real renders and user acceptance before starting a new app/roadmap.
 
 Do not mark the legacy phases or six improvement areas 100% complete until their acceptance evidence exists.
+
+## Execution plan — next validation sprint (2026-12-27)
+
+This is the active execution order. It is deliberately not a new phase numbering system. Close evidence gaps first, then improve product quality, then make the completion decision.
+
+### Workstream A — close legacy Phases 1–5 acceptance
+
+| Gate | Required action | Evidence required | Status |
+|---|---|---|---|
+| L1 — renderer regression | Run the renderer regression workflow on current renderer `main`; investigate failures | Successful run URL and commit SHA | Open; latest push CI #84 passed, but repeat against the current head before sign-off |
+| L2 — real AI Director job | Trigger a workflow-dispatch render using a real AI Director-generated job/scene contract | Workflow run, job logs, manifest, output MP4 | Open |
+| L3 — media and narration | Inspect the real job manifest and MP4 streams; verify narration and scene timing | Manifest checks, ffprobe output, playback review | Open |
+| L4 — visual acceptance | Review representative scenes for semantic accuracy, continuity, layout variety and transitions | Timestamped frame/contact-sheet review and user acceptance | Open |
+| L5 — Android build and E2E | Build from current Android `main`; run plan → upload → dispatch → run match → artifact download → export → preview/share on device | APK artifact identity, workflow ID, device evidence, successful exported video | Open |
+| L6 — user acceptance | User reviews the final end-to-end output and accepts it | Explicit user sign-off | Open |
+
+**Legacy phase mapping:** Phase 1 = reliable motion renderer/audio; Phase 2 = universal scene foundation; Phase 3 = animated educational motion engine; Phase 4 = procedural visual library; Phase 5 = validated AI Director scene contract. Implementation PRs are merged, but the phases remain acceptance-open until the gates above pass. Do not confuse merged code with completed product acceptance.
+
+### Workstream B — six product-quality improvements
+
+| Priority | Improvement | Concrete implementation target | Definition of done | Status |
+|---|---|---|---|---|
+| P0 | Rendering performance | Instrument Android and renderer stages: plan, upload, dispatch, queue, render, voiceover, encode, artifact download and export. Correlate app events with workflow/job IDs before optimizing. | Stage timings captured for at least 3 real device renders; bottleneck identified; progress states truthful; measured improvement demonstrated without quality regression. | Open — plan generation is ~3–4s on device; render latency not yet decomposed |
+| P0 | Android experience | Verify workflow state machine, run matching, artifact selection, download integrity, export, preview and share; make failures actionable. | Full device E2E passes on a fresh APK from current main; no stale/wrong-run artifact; each stage reports correct status. | Open |
+| P1 | Semantic visual scenes | Build topic-aware visual primitives and compositions; first acceptance benchmark should include engine cutaway, piston, crankshaft, valves and combustion cycle rather than generic gears/circles. | At least 3 representative topics produce recognisable, accurate subject-specific visuals; user accepts sample frames. | Open |
+| P1 | Scene intelligence | Improve planning so each scene advances one explanatory idea, uses purposeful transitions and avoids repeated title/layout templates. | Multi-scene samples show a coherent beginning-to-end explanation, low repetition and accurate visual-to-narration alignment. | Open |
+| P2 | Environment and lighting | Add scene-specific context, depth, surfaces, atmosphere and lighting appropriate to the subject and setting. | Representative indoor/outdoor/mechanical/abstract topics use distinct, meaningful environments; no generic background reused by default. | Open |
+| P2 | Emotional/cinematic quality | Improve composition, focal hierarchy, camera movement, pacing and transitions while preserving educational clarity. | User accepts a representative render for visual polish and pacing; effects support rather than obscure the explanation. | Open |
+
+### Execution sequence and dependencies
+
+1. **Instrument first (P0 performance).** Do not guess at render bottlenecks or optimize based on elapsed wall-clock time alone. Add correlated timestamps and workflow/job IDs at every boundary.
+2. **Close the real renderer job gate (L2–L4).** Trigger an actual AI Director workflow-dispatch render, inspect logs/manifests/media and record visual defects against specific timestamps.
+3. **Close Android E2E (L5).** Build from current main and test the full workflow on device. Keep release signing/versioning deferred; use the current debug-build path for this validation sprint.
+4. **Fix semantic visuals and scene intelligence (P1).** Use the engine sample as the first benchmark; then test at least two other distinct topics to avoid overfitting.
+5. **Improve environment and cinematic quality (P2).** Apply only after semantic correctness and explanatory sequence are sound.
+6. **Re-run all legacy gates and six-area definitions of done.** Record evidence and user acceptance. Only then mark the six areas complete and begin a separate new-app roadmap.
+
+### Evidence and change-control rules
+
+- Every completed item must include a commit/PR, CI or workflow run, artifact/manifest evidence, and device/user evidence where applicable.
+- Keep each work item small enough to review and test independently. Prefer focused PRs; do not bundle unrelated renderer and Android changes.
+- Do not mark a workstream complete based only on a successful build or unit tests.
+- Preserve existing history and branches; no destructive resets or force-pushes.
+- Do not begin the next app until all five legacy phases have passed acceptance and all six improvement definitions of done have evidence and user sign-off.
+- This plan is a prioritized execution checklist, not a promise of delivery dates. Estimate duration only after the first instrumented render identifies actual bottlenecks.
