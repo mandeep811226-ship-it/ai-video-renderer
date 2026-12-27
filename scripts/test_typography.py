@@ -1,4 +1,4 @@
-"""Exactly three multilingual typography regression categories."""
+"""Exactly three multilingual typography regression scenes."""
 import sys
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -13,14 +13,14 @@ CASES = [
 
 def main():
     print("Pillow RAQM:", "available" if RAQM_AVAILABLE else "UNAVAILABLE — basic layout fallback; complex Hindi shaping is not guaranteed")
-    canvas = Image.new("RGB", (1800, 600), "white")
+    canvas = Image.new("RGB", (1800, 780), "white")
     draw = ImageDraw.Draw(canvas)
     missing = []
     for scene_id, category, sample in CASES:
         resolver = FontResolver(64)
-        resolver.draw(draw, (20, scene_id * 180), sample, scene_id, fill="black")
-        missing.extend(resolver.missing())
-        print(f"Scene {scene_id} — {category}: checked {len(sample)} code points")
+        resolver.draw(draw, (20, 50 + (scene_id - 1) * 240), sample, scene_id, fill="black")
+        missing.extend(resolver.missing_glyphs)
+        print(f"Scene {scene_id} — {category}: rendered regression sample")
     if missing:
         for item in missing:
             print("MISSING GLYPH:", item)
@@ -28,9 +28,9 @@ def main():
     output = Path("work/typography-regression.png")
     output.parent.mkdir(parents=True, exist_ok=True)
     canvas.save(output)
-    print("PASS: all required glyphs have cmap coverage.")
+    print("PASS: all regression strings have verified cmap coverage.")
     if not RAQM_AVAILABLE:
-        print("LIMITATION: install a Pillow build with libraqm for full Devanagari shaping.")
+        print("LIMITATION: complex Devanagari shaping is not guaranteed without libraqm.")
     return 0
 
 
