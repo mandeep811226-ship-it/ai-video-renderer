@@ -3,7 +3,7 @@ import { gsap } from "/node_modules/gsap/index.js";
 
 const params = new URLSearchParams(location.search);
 const kind = params.get("scene") || "mountain";
-const brief = JSON.parse(decodeURIComponent(params.get("brief") || "null"));
+const brief = JSON.parse(params.get("brief") || "null");
 const expectedSceneIds = {
   mountain: "a3-mountain-climb",
   forest: "a3-cinematic-environment",
@@ -115,7 +115,7 @@ if (kind === "mountain") {
   cylinderBetween(axe,[.08,.92,0],[-.2,1.02,0],.045,material(0xb9c4cb,.3,.8));
   const ledge=add(scene,new THREE.BoxGeometry(4,.35,2),material(0x63767b),-.8,1.8,3.5);
   ledge.rotation.z=-.12;
-  camera.position.set(0,3.6,17); camera.lookAt(-.5,-.1,-4);
+  camera.position.set(0,4.2,22); camera.lookAt(-.2,.1,-1.5);
   setText(brief.learning_objective || "THE CLIMB",
     brief.narration?.text || "A climber reaches for the next hold as the camera tracks upward.");
   update=t=>{
@@ -130,8 +130,8 @@ if (kind === "mountain") {
     shinL.pivot.rotation.z=-.25+Math.max(0,phase)*.35;
     legR.pivot.rotation.z=-.42*Math.sin(cycle);
     shinR.pivot.rotation.z=-.25+Math.max(0,-phase)*.35;
-    camera.position.y=3.6+t*.18; camera.position.x=.15*Math.sin(t*.22);
-    camera.lookAt(-.5+t*.04,-.1+t*.22,-4);
+    camera.position.y=4.2+t*.12; camera.position.x=.12*Math.sin(t*.22);
+    camera.lookAt(-.2+t*.04,.1+t*.12,-1.5);
   };
 } else if (kind === "forest") {
   scene.background=new THREE.Color(0x9eb9c2);
