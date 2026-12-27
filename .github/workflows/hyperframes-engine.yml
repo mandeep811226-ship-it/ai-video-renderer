@@ -1,0 +1,131 @@
+name: HyperFrames Four-Stroke Engine
+
+on:
+  push:
+    branches:
+      - step-4-hyperframes-engine-video
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render-engine-video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Install local GSAP runtime
+        working-directory: hyperframes/engine
+        run: npm install --no-audit --no-fund
+
+      - name: Install Edge TTS
+        run: python -m pip install --disable-pip-version-check edge-tts
+
+      - name: Generate timed stroke narration
+        working-directory: hyperframes/engine
+        run: |
+          mkdir -p audio output
+          python - <<'PY'
+          import asyncio
+          import edge_tts
+
+          segments = [
+              ("intro", "A four-stroke engine completes one cycle in two crankshaft revolutions."),
+              ("intake", "Intake. The piston moves down. The intake valve opens and draws in the air-fuel mixture."),
+              ("compression", "Compression. Both valves close. The rising piston squeezes the mixture."),
+              ("power", "Power. A spark ignites the mixture. Expanding gas drives the piston down."),
+              ("exhaust", "Exhaust. The exhaust valve opens. The rising piston pushes burnt gases out."),
+          ]
+
+          async def main():
+              for name, text in segments:
+                  await edge_tts.Communicate(
+                      text, "en-US-AndrewNeural", rate="+25%"
+                  ).save(f"audio/{name}.mp3")
+
+          asyncio.run(main())
+          PY
+
+      - name: Validate HyperFrames composition
+        working-directory: hyperframes/engine
+        run: |
+          npx --yes hyperframes lint .
+          npx --yes hyperframes check .
+
+      - name: Render MP4 with HyperFrames
+        working-directory: hyperframes/engine
+        run: |
+          npx --yes hyperframes render --output output/four-stroke-engine.mp4
+
+      - name: Verify video and build contact sheet
+        working-directory: hyperframes/engine
+        run: |
+          set -euo pipefail
+          test -s output/four-stroke-engine.mp4
+          ffprobe -v error -show_entries stream=width,height,r_frame_rate -show_entries format=duration -of json output/four-stroke-engine.mp4 > output/video-probe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("output/video-probe.json").read_text())
+          video = next(s for s in data["streams"] if s.get("codec_type") == "video")
+          duration = float(data["format"]["duration"])
+          assert (video["width"], video["height"]) == (720, 1280), video
+          assert abs(duration - 20.0) <= 0.25, duration
+          assert video["r_frame_rate"] == "30/1", video
+          print(f"Verified {video['width']}x{video['height']} @ {video['r_frame_rate']} for {duration:.3f}s")
+          PY
+          python - <<'PY'
+          from PIL import Image, ImageDraw
+          import subprocess
+          from pathlib import Path
+          video = "output/four-stroke-engine.mp4"
+          times = [0.5, 4.5, 8.5, 12.5, 16.5, 19.5]
+          thumbs = []
+          for t in times:
+              raw = subprocess.check_output([
+                  "ffmpeg", "-v", "error", "-ss", str(t), "-i", video,
+                  "-frames:v", "1", "-f", "image2pipe", "-vcodec", "png", "-"
+              ])
+              import io
+              frame = Image.open(io.BytesIO(raw)).convert("RGB")
+              frame.thumbnail((216, 384))
+              thumbs.append(frame.copy())
+          sheet = Image.new("RGB", (216 * 3, 414 * 2), "#0b1723")
+          draw = ImageDraw.Draw(sheet)
+          labels = ["INTRO", "INTAKE", "COMPRESSION", "POWER", "EXHAUST", "END"]
+          for i, frame in enumerate(thumbs):
+              x, y = (i % 3) * 216, (i // 3) * 414
+              sheet.paste(frame, (x, y + 24))
+              draw.text((x + 8, y + 5), labels[i], fill="white")
+          sheet.save("output/contact-sheet.jpg", quality=94)
+          PY
+
+      - name: Upload video, contact sheet and diagnostics
+        uses: actions/upload-artifact@v4
+        with:
+          name: motion-hyperframes-four-stroke-engine
+          path: |
+            hyperframes/engine/output/four-stroke-engine.mp4
+            hyperframes/engine/output/contact-sheet.jpg
+            hyperframes/engine/output/video-probe.json
+            hyperframes/engine/audio/*.mp3
+          if-no-files-found: error
+          retention-days: 14
