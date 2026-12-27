@@ -252,3 +252,14 @@ See [docs/ARCHITECTURE_AND_MIGRATION_PLAN.md](docs/ARCHITECTURE_AND_MIGRATION_PL
 - REA Video findings: retain as optional offline QA/reference analysis. Its VLM is budgeted by uncertainty; shot detection preserves VFR PTS. Optional OCR/ASR extras should not enter the critical render path. Root `tests/` presence is unresolved despite pyproject configuration.
 - Blender MCP current code is GPL-3.0-or-later; historical MIT licence only covers releases through v2.3.4. Exclude current code reuse absent licence review.
 - Decision remains: no engine selection, no production rewrite. Proceed with remaining source/test/licence inventory, then baseline real workflow dispatch and controlled prototypes before final architecture recommendation.
+
+
+## Research checkpoint — ninth pass (2026-12-27)
+
+- Source audit log updated: `ca86e56a47843792f0efbd6c37a5defd6f40b0bc`.
+- Renderer CI invokes typography, renderer, universal-scene and AI Director contract tests. The explicit contract suite checks accepted jobs and rejects unknown visuals, invalid timing, duplicate IDs and non-finite chart values.
+- Android CI currently builds a debug APK; repository tree has no separately named test files/directories. This does not prove device or Android-to-renderer E2E.
+- Renderer `build-reel.yml` dispatch branch reads `jobs/current_job.json`; push/PR branch renders fixed demos instead. The dispatch branch also enforces minimum scene count, at least one animated scene and no silent narration scenes.
+- Reference inventory: HyperFrames and Remotion have broad unit/E2E suites; Manim includes GPU readback and scene/render tests. Root MIT licence confirmed for Manim, Three.js and both Claude reference repos. Remotion custom commercial licence and Blender MCP GPL restriction remain adoption gates.
+- A real AI Director dispatch remains unrun: available GitHub connector actions here have no workflow-dispatch write capability. Do not mark L2 or Android E2E acceptance complete based on demo CI.
+- Next action requires a permitted workflow-dispatch mechanism and a confirmed payload path into `jobs/current_job.json`; then capture run timings, manifest, MP4 and visual QA evidence. No production code changed.
