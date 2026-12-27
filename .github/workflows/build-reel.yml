@@ -16,12 +16,24 @@ on:
     inputs:
       quality:
         description: "Render quality"
-        required: false
+        required: true
         default: "preview_720p"
         type: choice
         options:
           - preview_720p
           - final_1080p
+      request_id:
+        description: "Unique Android render request UUID"
+        required: true
+        type: string
+      job_path:
+        description: "Immutable request payload path"
+        required: true
+        type: string
+      payload_sha256:
+        description: "SHA-256 of the exact request payload"
+        required: true
+        type: string
 
 jobs:
   build-reel:
@@ -95,20 +107,16 @@ jobs:
       - name: Install Python dependencies
         run: pip install pillow edge-tts fontTools regex
 
-      - name: Apply quality input
+      - name: Verify immutable Android request payload
+        if: github.event_name == 'workflow_dispatch'
         env:
+          REQUEST_ID: ${{ inputs.request_id }}
+          JOB_PATH: ${{ inputs.job_path }}
+          PAYLOAD_SHA256: ${{ inputs.payload_sha256 }}
           QUALITY_INPUT: ${{ inputs.quality }}
         run: |
-          python - <<'EOF'
-          import json
-          import os
-          from pathlib import Path
-          p = Path("jobs/current_job.json")
-          if p.exists():
-              d = json.loads(p.read_text(encoding="utf-8"))
-              d["quality"] = os.environ.get("QUALITY_INPUT") or d.get("quality") or "preview_720p"
-              p.write_text(json.dumps(d, indent=2), encoding="utf-8")
-          EOF
+          set -euo pipefail
+          python -m scripts.verify_render_request
 
       - name: Run typography regression test
         run: python -m scripts.test_typography
@@ -116,10 +124,15 @@ jobs:
       - name: Run renderer regression tests
         run: |
           python -m unittest scripts.test_renderer scripts.test_universal_scene -v
-          python -m unittest discover -s tests -p 'test_ai_director_contract.py' -v
+          python -m unittest discover -s tests -p 'test_*.py' -v
 
       - name: Render submitted AI Director job
         if: github.event_name == 'workflow_dispatch'
+        env:
+          MOTION_REQUEST_ID: ${{ inputs.request_id }}
+          MOTION_PAYLOAD_SHA256: ${{ inputs.payload_sha256 }}
+          MOTION_WORKFLOW_RUN_ID: ${{ github.run_id }}
+          MOTION_RENDERER_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
           python -m scripts.generate_images

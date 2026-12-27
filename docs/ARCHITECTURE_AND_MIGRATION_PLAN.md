@@ -152,20 +152,20 @@ Do not integrate every repository. The likely minimum viable architecture is AI 
 
 ## 7. Proposed execution roadmap
 
-### Stage 0 — Complete source audit (current)
-- Review source and tests for all eight primary repositories.
-- Trace call paths, dependency manifests, browser/renderer lifecycle, audio, encoding, caching, cancellation and error handling.
-- Inspect CI, sample projects, asset directories and licences.
-- Add OpenVideoHarness, Motion Canvas, Revideo, WinkLore/cartoon-shorts-kit and other candidates only when source inspection shows a distinct advantage.
-- Produce file coverage matrix with exact commit SHAs.
-- Exit: no major recommendation based only on README or repository tree.
+### Stage 0 — Complete source audit (completed)
+- Completed a substantial source-level review of all eight primary repositories, including the major rendering, animation, orchestration, media, test/CI and licensing subsystems.
+- Findings and exact inspected-file references are recorded in the source audit log.
+- Large repositories were sampled by decision-relevant subsystem; this was not a line-by-line review of every source file.
+- Reopen specific files only when an implementation decision requires deeper evidence; do not restart the audit.
+- Exit: architecture decisions are grounded in implementation evidence rather than README/tree-only review. **Complete for proceeding to A1–A4.**
 
-### Stage 1 — Freeze existing baseline
-- Run existing renderer's real AI Director workflow-dispatch path.
-- Record timing telemetry and one canonical test job.
+### Stage 1 — Freeze existing baseline (A1)
+- Establish unique request identity and immutable payload transport before collecting baseline evidence.
+- Correlate Android submission to the exact workflow run using the dispatch response; do not infer the run from timestamps.
+- Verify payload SHA-256 before rendering and stamp request ID, digest, run ID and renderer commit into manifest/timings.
+- Run the existing renderer's real AI Director workflow-dispatch path with a canonical test job.
 - Save baseline MP4, manifest, contact sheet, stage timings and workflow details.
-- Keep current Android-to-renderer contract unchanged.
-- Exit: reproducible baseline and identified quality/performance profile.
+- Exit: reproducible, attributable baseline and identified quality/performance profile.
 
 ### Stage 2 — Define and validate scene contract
 - Draft JSON schema and compatibility rules.

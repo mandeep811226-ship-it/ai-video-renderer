@@ -1,5 +1,6 @@
 import asyncio
 import json
+import os
 import re
 import subprocess
 import sys
@@ -255,6 +256,10 @@ def main() -> None:
     stage_timings.append({"stage": "verification_and_loudness", "duration_sec": round(time.perf_counter() - verify_started, 3)})
     video = next(s for s in metadata["streams"] if s.get("codec_type") == "video")
     manifest = {
+        "request_id": os.environ.get("MOTION_REQUEST_ID") or None,
+        "payload_sha256": os.environ.get("MOTION_PAYLOAD_SHA256") or None,
+        "workflow_run_id": os.environ.get("MOTION_WORKFLOW_RUN_ID") or None,
+        "renderer_commit": os.environ.get("MOTION_RENDERER_SHA") or None,
         "duration_sec": round(final_duration, 2),
         "resolution": f'{video.get("width", width)}x{video.get("height", height)}',
         "has_audio": True,
@@ -272,6 +277,10 @@ def main() -> None:
     (OUT_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
     timing_report = {
         "schema_version": 1,
+        "request_id": os.environ.get("MOTION_REQUEST_ID") or None,
+        "payload_sha256": os.environ.get("MOTION_PAYLOAD_SHA256") or None,
+        "workflow_run_id": os.environ.get("MOTION_WORKFLOW_RUN_ID") or None,
+        "renderer_commit": os.environ.get("MOTION_RENDERER_SHA") or None,
         "stage": "render",
         "total_duration_sec": round(time.perf_counter() - pipeline_started, 3),
         "scene_count": len(scenes),
