@@ -2,34 +2,47 @@
   "job_id": "reel_app",
   "aspect_ratio": "9:16",
   "quality": "preview_720p",
+  "mode": "motion",
   "theme": {
     "font_color": "white",
-    "box_color": "black@0.65"
+    "accent": "#38BDF8",
+    "bg_color": "#0F172A"
   },
   "scenes": [
     {
       "id": 1,
       "duration_sec": 4,
-      "caption": "Sunlight hits the leaf",
-      "image_prompt": "vertical 9:16 cinematic photography of a sunbeam striking a green leaf surface, water droplets, cellular detail, high dynamic range, ultra HD",
-      "image_url": "",
-      "motion": "zoom_in"
+      "template": "hook_card",
+      "title": "Small Habits, Big Focus",
+      "bullets": [],
+      "narration": "Your focus is shaped by the habits you repeat every day.",
+      "sfx": "whoosh"
     },
     {
       "id": 2,
-      "duration_sec": 4,
-      "caption": "Chloroplasts ignite light reactions",
-      "image_prompt": "vertical 9:16 cinematic photography of a chloroplast inside a plant cell, glowing green organelles, light reactions, microscopic lens, high detail, ultra HD",
-      "image_url": "",
-      "motion": "zoom_in"
+      "duration_sec": 5,
+      "template": "bullet_list",
+      "title": "Build Better Focus",
+      "bullets": [
+        "Remove distractions",
+        "Work in short focused sessions",
+        "Take deliberate breaks"
+      ],
+      "narration": "Remove distractions, work in short focused sessions, and take deliberate breaks.",
+      "sfx": "pop"
     },
     {
       "id": 3,
-      "duration_sec": 4,
-      "caption": "Glucose forms, oxygen releases",
-      "image_prompt": "vertical 9:16 cinematic photography of glucose molecules and oxygen bubbles emerging from a green leaf, floating particles, surreal macro, high detail, ultra HD",
-      "image_url": "",
-      "motion": "zoom_in"
+      "duration_sec": 5,
+      "template": "diagram_card",
+      "title": "Make Progress Repeatable",
+      "bullets": [
+        "Choose one task",
+        "Focus without interruption",
+        "Review your progress"
+      ],
+      "narration": "Choose one task, focus without interruption, and review your progress.",
+      "sfx": "chime"
     }
   ]
 }
