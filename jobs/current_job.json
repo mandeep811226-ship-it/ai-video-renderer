@@ -1,5 +1,5 @@
 {
-  "job_id": "reel_app",
+  "job_id": "photosynthesis_motion_demo",
   "aspect_ratio": "9:16",
   "quality": "preview_720p",
   "mode": "motion",
@@ -15,45 +15,84 @@
       "template": "hook_card",
       "title": "How Plants Make Food",
       "bullets": [],
-      "narration": "Ever wonder how a tiny leaf turns sunlight into energy? It all starts with photosynthesis.",
+      "narration": "How does a plant turn sunlight into its own food? Watch what happens inside a tiny green leaf.",
+      "visuals": [
+        { "type": "sun", "x": 0.79, "y": 0.25, "size": 0.105, "start": 0.0, "duration": 0.8, "motion": "pulse", "color": "#FFC857" },
+        { "type": "plant", "x": 0.48, "y": 0.84, "size": 0.43, "start": 0.35, "duration": 3.0, "motion": "grow", "color": "#56C271" },
+        { "type": "arrow", "x": 0.72, "y": 0.37, "x2": 0.56, "y2": 0.53, "start": 1.1, "duration": 1.0, "color": "#FFD36E" },
+        { "type": "particle", "x": 0.66, "y": 0.44, "size": 0.018, "start": 1.2, "duration": 1.5, "motion": "float", "color": "#FFE29A" },
+        { "type": "particle", "x": 0.61, "y": 0.49, "size": 0.012, "start": 1.55, "duration": 1.5, "motion": "float", "color": "#FFE29A" }
+      ],
+      "callouts": [
+        { "text": "SUNLIGHT reaches the leaves", "start": 0.3, "end": 2.4, "x": 0.5, "y": 0.9 },
+        { "text": "Chlorophyll captures light energy", "start": 2.5, "end": 4.9, "x": 0.5, "y": 0.9 }
+      ],
       "sfx": "whoosh"
     },
     {
       "id": 2,
       "duration_sec": 5,
       "template": "bullet_list",
-      "title": "Ingredients Needed",
-      "bullets": [
-        "Sunlight",
-        "Carbon dioxide",
-        "Water"
+      "title": "Two Ingredients Enter",
+      "bullets": ["Carbon dioxide from air", "Water from the roots"],
+      "narration": "The leaf takes in carbon dioxide from the air. Roots absorb water from the soil and carry it up the stem.",
+      "visuals": [
+        { "type": "plant", "x": 0.52, "y": 0.84, "size": 0.4, "start": 0.0, "duration": 1.2, "motion": "grow", "color": "#56C271" },
+        { "type": "co2", "x": 0.12, "y": 0.43, "size": 0.085, "start": 0.25, "duration": 1.5, "motion": "float", "label": "CO₂", "color": "#61C8EA" },
+        { "type": "co2", "x": 0.22, "y": 0.58, "size": 0.065, "start": 0.9, "duration": 1.6, "motion": "float", "label": "CO₂", "color": "#61C8EA" },
+        { "type": "arrow", "x": 0.22, "y": 0.47, "x2": 0.43, "y2": 0.5, "start": 1.0, "duration": 0.9, "color": "#61C8EA" },
+        { "type": "droplet", "x": 0.38, "y": 0.79, "size": 0.055, "start": 1.3, "duration": 2.0, "motion": "rise", "color": "#54BCE8" },
+        { "type": "droplet", "x": 0.58, "y": 0.83, "size": 0.045, "start": 1.7, "duration": 1.8, "motion": "rise", "color": "#54BCE8" },
+        { "type": "arrow", "x": 0.4, "y": 0.76, "x2": 0.47, "y2": 0.58, "start": 2.0, "duration": 0.8, "color": "#54BCE8" }
       ],
-      "narration": "Plants need three main ingredients: sunlight, carbon dioxide from the air, and water from the soil.",
+      "callouts": [
+        { "text": "CO₂ enters through tiny leaf pores", "start": 0.4, "end": 2.4, "x": 0.5, "y": 0.9 },
+        { "text": "Water travels upward from the roots", "start": 2.5, "end": 4.9, "x": 0.5, "y": 0.9 }
+      ],
       "sfx": "pop"
     },
     {
       "id": 3,
       "duration_sec": 5,
       "template": "diagram_card",
-      "title": "The Photosynthesis Process",
-      "bullets": [
-        "Light absorbed by chlorophyll",
-        "CO2 and water enter the leaf",
-        "Glucose and oxygen are made"
+      "title": "Inside the Chloroplast",
+      "bullets": ["Light energy is converted", "Glucose is produced", "Oxygen is released"],
+      "narration": "Inside structures called chloroplasts, light energy helps combine water and carbon dioxide. The plant makes glucose and releases oxygen.",
+      "visuals": [
+        { "type": "chloroplast", "x": 0.5, "y": 0.5, "size": 0.22, "start": 0.1, "duration": 1.3, "color": "#56C271" },
+        { "type": "molecule", "x": 0.19, "y": 0.42, "size": 0.055, "start": 0.5, "duration": 1.1, "motion": "orbit", "label": "CO₂" },
+        { "type": "arrow", "x": 0.27, "y": 0.46, "x2": 0.38, "y2": 0.49, "start": 1.2, "duration": 0.7, "color": "#61C8EA" },
+        { "type": "glucose", "x": 0.72, "y": 0.44, "size": 0.1, "start": 2.2, "duration": 1.0, "motion": "pop", "label": "C₆H₁₂O₆" },
+        { "type": "arrow", "x": 0.62, "y": 0.5, "x2": 0.73, "y2": 0.44, "start": 2.2, "duration": 0.7, "color": "#FFC857" },
+        { "type": "oxygen", "x": 0.79, "y": 0.68, "size": 0.07, "start": 2.8, "duration": 1.6, "motion": "rise", "color": "#9AD8FF" },
+        { "type": "oxygen", "x": 0.9, "y": 0.77, "size": 0.055, "start": 3.3, "duration": 1.2, "motion": "rise", "color": "#9AD8FF" }
       ],
-      "narration": "Chlorophyll captures light energy. Carbon dioxide and water combine to create glucose for food, releasing oxygen into the air.",
+      "callouts": [
+        { "text": "GLUCOSE = food for the plant", "start": 0.4, "end": 2.5, "x": 0.5, "y": 0.9 },
+        { "text": "OXYGEN bubbles out into the air", "start": 2.6, "end": 4.9, "x": 0.5, "y": 0.9 }
+      ],
       "sfx": "chime"
     },
     {
       "id": 4,
       "duration_sec": 5,
       "template": "comparison",
-      "title": "The Result",
-      "bullets": [
-        "Before: sunlight goes unused",
-        "After: plant grows and air gets cleaner"
+      "title": "Food Made. Oxygen Released.",
+      "bullets": ["Glucose supports plant growth", "Oxygen enters the atmosphere"],
+      "narration": "The plant uses glucose to grow and store energy. Oxygen moves into the air, where living things can use it to breathe.",
+      "visuals": [
+        { "type": "sun", "x": 0.82, "y": 0.2, "size": 0.09, "start": 0.0, "duration": 0.6, "motion": "pulse", "color": "#FFC857" },
+        { "type": "plant", "x": 0.46, "y": 0.84, "size": 0.46, "start": 0.0, "duration": 1.0, "motion": "grow", "color": "#56C271" },
+        { "type": "glucose", "x": 0.25, "y": 0.56, "size": 0.075, "start": 0.6, "duration": 0.8, "motion": "pulse", "label": "GLUCOSE" },
+        { "type": "oxygen", "x": 0.72, "y": 0.73, "size": 0.07, "start": 0.8, "duration": 2.3, "motion": "rise", "color": "#9AD8FF" },
+        { "type": "oxygen", "x": 0.84, "y": 0.77, "size": 0.055, "start": 1.3, "duration": 2.0, "motion": "rise", "color": "#9AD8FF" },
+        { "type": "oxygen", "x": 0.65, "y": 0.8, "size": 0.05, "start": 1.8, "duration": 1.8, "motion": "rise", "color": "#9AD8FF" },
+        { "type": "particle", "x": 0.32, "y": 0.35, "size": 0.018, "start": 2.0, "duration": 1.5, "motion": "float", "color": "#B6E6A3" }
       ],
-      "narration": "Without photosynthesis, plants couldn't grow. With it, they feed themselves and help clean our air.",
+      "callouts": [
+        { "text": "The plant stores energy in glucose", "start": 0.4, "end": 2.3, "x": 0.5, "y": 0.9 },
+        { "text": "OXYGEN is released into the air", "start": 2.4, "end": 4.9, "x": 0.5, "y": 0.9 }
+      ],
       "sfx": "pop"
     }
   ]
