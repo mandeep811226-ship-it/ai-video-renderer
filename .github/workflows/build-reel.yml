@@ -136,6 +136,20 @@ jobs:
         run: |
           set -euo pipefail
           python -m scripts.generate_images
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          state_path = Path("work/manifest_state.json")
+          if not state_path.is_file():
+              raise SystemExit("App render did not produce work/manifest_state.json")
+          state = json.loads(state_path.read_text(encoding="utf-8"))
+          fallback_scenes = state.get("fallback_scenes") or []
+          if fallback_scenes:
+              raise SystemExit(
+                  "Refusing to deliver app render with fallback scenes: "
+                  + json.dumps(fallback_scenes, ensure_ascii=False)
+              )
+          PY
           python scripts/render_ffmpeg.py
           python - <<'PY'
           import json
