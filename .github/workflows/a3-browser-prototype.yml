@@ -57,6 +57,58 @@ jobs:
       - name: Render Three.js benchmark scenes
         working-directory: prototypes/a3/browser
         run: npm run render
+      - name: Validate encoded benchmark videos
+        working-directory: prototypes/a3/browser
+        run: |
+          python3 - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          output = Path("output")
+          expected = {
+              "threejs-mountain.mp4",
+              "threejs-forest.mp4",
+              "threejs-engine.mp4",
+          }
+          actual = {path.name for path in output.glob("threejs-*.mp4")}
+          if actual != expected:
+              raise SystemExit(f"Expected exactly {sorted(expected)}, found {sorted(actual)}")
+
+          for name in sorted(expected):
+              path = output / name
+              if path.stat().st_size < 50_000:
+                  raise SystemExit(f"{name}: suspiciously small output ({path.stat().st_size} bytes)")
+              probe = subprocess.run(
+                  ["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0",
+                   "-show_entries", "stream=codec_name,width,height,r_frame_rate,avg_frame_rate,nb_read_frames,pix_fmt,duration",
+                   "-of", "json", str(path)],
+                  check=True, capture_output=True, text=True,
+              )
+              streams = json.loads(probe.stdout).get("streams", [])
+              if len(streams) != 1:
+                  raise SystemExit(f"{name}: expected one video stream, found {len(streams)}")
+              stream = streams[0]
+              checks = {
+                  "codec": stream.get("codec_name") == "h264",
+                  "width": stream.get("width") == 720,
+                  "height": stream.get("height") == 1280,
+                  "frame_rate": stream.get("avg_frame_rate") == "30/1",
+                  "frames": int(stream.get("nb_read_frames", 0)) == 300,
+                  "duration": abs(float(stream.get("duration", 0)) - 10.0) <= 0.05,
+                  "pixel_format": stream.get("pix_fmt") in {"yuv420p", "yuvj420p"},
+              }
+              failed = [key for key, passed in checks.items() if not passed]
+              if failed:
+                  raise SystemExit(f"{name}: failed {failed}; ffprobe={stream}")
+              subprocess.run(
+                  ["ffmpeg", "-v", "error", "-i", str(path), "-f", "null", "-"],
+                  check=True, capture_output=True, text=True,
+              )
+              print(f"PASS {name}: H.264 720x1280 30fps 300 frames 10s; full decode clean")
+
+          print("All A3 Three.js media-integrity checks passed.")
+          PY
       - name: Upload Three.js benchmark outputs
         uses: actions/upload-artifact@v4
         with:
