@@ -78,4 +78,5 @@ jobs:
           path: |
             output/output.mp4
             output/manifest.json
+            work/typography-regression.png
           retention-days: 3
