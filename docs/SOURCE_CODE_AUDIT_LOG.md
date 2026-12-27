@@ -370,3 +370,21 @@ Some anticipated paths from the initial inventory were not present at the pinned
 - Remotion has mature frame scheduling and delivery controls, but licence eligibility must be established before it can be a viable dependency.
 - REA Video belongs in an optional offline QA/reference-analysis layer. Its shot/PTS and uncertainty-aware VLM ideas can be adopted conceptually without importing its full dependency stack.
 - No engine is selected. The decision still requires controlled prototypes and performance/quality measurements on the same workload.
+
+
+## Repository test inventory and workflow acceptance — ninth pass (2026-12-27)
+
+- Renderer repository tree has 33 entries and one explicit test module, `tests/test_ai_director_contract.py`. It checks valid jobs, unknown visual rejection, invalid timing, duplicate scene IDs and non-finite chart data. CI additionally invokes `scripts.test_typography`, `scripts.test_renderer` and `scripts.test_universal_scene`.
+- Android repository tree has 32 entries and no separately named test files/directories. Its workflow builds and uploads a debug APK; this is not UI, device or renderer end-to-end coverage.
+- Renderer `build-reel.yml` has a `workflow_dispatch` input with `preview_720p` and `final_1080p`. The dispatch branch renders the checked-out `jobs/current_job.json`, then requires at least two scenes, one animated scene and no silent narration scenes. Push/PR CI instead renders fixed demos and skips the submitted AI Director branch. A green push/PR run therefore cannot establish app-submitted job acceptance.
+- Android `build-apk.yml` manual dispatch only builds and uploads a debug APK; it does not exercise the renderer.
+- HyperFrames has a broad package test inventory covering capture, browser, retries, audio, encoding, worker transport and AWS Lambda. Remotion has broad package unit and browser E2E tests. Manim tests include readback, render comparison, coordinate systems and scene behavior. These are inventory observations, not test runs.
+- Manim, Three.js, Claude Animation Skills and Claude Animated Shorts root licences are MIT. Per-asset/font/model/shader provenance still needs review. Remotion remains under a custom eligibility-based commercial licence. REA Video configures pytest under `tests/`, but the current recursive tree did not expose that root path; no test result is claimed.
+
+### Baseline dispatch blocker
+
+The renderer dispatch workflow and its gating behavior are understood, but the available GitHub connector actions in this session expose workflow/run/artifact reads and no workflow-dispatch write action. No real AI Director render was launched in this pass. Do not substitute a push/PR demo run and call it a submitted-job test.
+
+The next valid baseline must dispatch `build-reel.yml` with the intended AI Director payload actually present in `jobs/current_job.json` at the checked-out commit (or an explicit audited job-input transport), record dispatch time and commit, then collect timing JSON, manifest and MP4. Associate a run only when `event == workflow_dispatch` and `created_at >= afterEpochMs - 5000`.
+
+No production code changed in this pass.
