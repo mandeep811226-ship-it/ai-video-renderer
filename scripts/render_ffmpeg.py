@@ -56,6 +56,11 @@ async def synth_tts(text: str, voice: str, out_mp3: Path, attempts: int = 3) -> 
     return False
 
 
+def scene_narration(scene: dict) -> str:
+    """Prefer explicit narration, then the AI Director caption, then title."""
+    return sanitize_narration(scene.get("narration") or scene.get("caption") or scene.get("title") or "")
+
+
 def sanitize_narration(value: object) -> str:
     text = str(value or "")
     text = re.sub(r"<[^>]*>", " ", text)
@@ -158,7 +163,7 @@ def main() -> None:
         else:
             from scripts.universal_scene import validate_universal_scene
             validate_universal_scene(scene)
-        spoken_text = sanitize_narration(scene.get("narration") or scene.get("title") or "")
+        spoken_text = scene_narration(scene)
         voice_path = AUDIO_DIR / f"vo_{sid:02d}.mp3"
         has_voice = False
         if spoken_text:
