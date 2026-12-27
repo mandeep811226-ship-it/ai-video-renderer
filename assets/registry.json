@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0",
+  "description": "Built-in procedural visual components. Geometry is generated locally from parameters; no third-party artwork or model assets are bundled.",
+  "components": [
+    {
+      "id": "primitive.shape",
+      "type": "shape",
+      "primitives": [
+        "circle",
+        "ellipse",
+        "rect",
+        "rounded_rect",
+        "triangle",
+        "hexagon",
+        "line",
+        "diamond"
+      ],
+      "parameters": [
+        "x",
+        "y",
+        "size",
+        "scale_x",
+        "scale_y",
+        "rotation",
+        "spin",
+        "color"
+      ]
+    },
+    {
+      "id": "mechanical.gear",
+      "type": "gear",
+      "parameters": [
+        "x",
+        "y",
+        "size",
+        "spin",
+        "color"
+      ],
+      "behaviours": [
+        "rotate",
+        "pop",
+        "grow"
+      ]
+    },
+    {
+      "id": "data.bar_chart",
+      "type": "bar_chart",
+      "parameters": [
+        "x",
+        "y",
+        "size",
+        "values",
+        "color"
+      ],
+      "behaviours": [
+        "grow",
+        "rise"
+      ]
+    },
+    {
+      "id": "science.plant",
+      "type": "plant",
+      "parameters": [
+        "x",
+        "y",
+        "size",
+        "color"
+      ],
+      "behaviours": [
+        "grow",
+        "sway"
+      ]
+    },
+    {
+      "id": "science.molecule",
+      "type": "molecule",
+      "parameters": [
+        "x",
+        "y",
+        "size",
+        "label"
+      ],
+      "behaviours": [
+        "orbit",
+        "float"
+      ]
+    },
+    {
+      "id": "interface.label",
+      "type": "label",
+      "parameters": [
+        "x",
+        "y",
+        "label",
+        "color"
+      ],
+      "behaviours": [
+        "pop",
+        "rise"
+      ]
+    }
+  ],
+  "constraints": {
+    "coordinates": "normalized 0..1",
+    "max_visuals_per_scene": 24,
+    "asset_policy": "Only locally generated primitives; externally sourced/generated image assets require explicit provenance and license metadata."
+  }
+}
