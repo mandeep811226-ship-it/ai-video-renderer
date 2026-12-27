@@ -1,0 +1,96 @@
+name: A3 Candidate Adapter Benchmark
+on:
+  push:
+    branches: [a3-candidate-adapters]
+  workflow_dispatch:
+concurrency:
+  group: a3-candidate-adapters-\${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  candidates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: prototypes/a3/browser/package.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install candidate dependencies
+        working-directory: prototypes/a3/browser
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install chromium
+          npx playwright install-deps chromium
+          python -m pip install --upgrade pip
+          python -m pip install pillow
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core
+      - name: Validate adapter source
+        run: |
+          python -m py_compile prototypes/a3/candidates/python_baseline.py
+          node --check prototypes/a3/browser/gsap.js
+          node --check prototypes/a3/browser/gsap-render.mjs
+      - name: Render Python baseline, three scored repetitions per scene
+        run: |
+          mkdir -p prototypes/a3/candidates/output
+          for scene in mountain forest engine; do
+            case "$scene" in
+              mountain) brief=scene_mountain_climb.json ;;
+              forest) brief=scene_cinematic_environment.json ;;
+              engine) brief=scene_four_stroke_engine.json ;;
+            esac
+            for run in 1 2 3; do
+              python prototypes/a3/candidates/python_baseline.py \
+                --scene "$scene" \
+                --brief "benchmarks/a3/$brief" \
+                --out "prototypes/a3/candidates/output/python-$scene-run-$run.mp4" \
+                --run "$run"
+            done
+          done
+      - name: Render GSAP candidate, warm-up plus three scored repetitions
+        working-directory: prototypes/a3/browser
+        run: node gsap-render.mjs
+      - name: Validate candidate media
+        run: |
+          python - <<'PY'
+          import subprocess, json
+          from pathlib import Path
+          files = list(Path("prototypes/a3/candidates/output").glob("*.mp4"))
+          files += list(Path("prototypes/a3/browser/output-gsap").glob("*.mp4"))
+          expected = 18
+          if len(files) != expected:
+              raise SystemExit(f"Expected {expected} candidate videos, found {len(files)}")
+          for path in files:
+              if path.stat().st_size < 20000:
+                  raise SystemExit(f"{path}: suspiciously small")
+              result = subprocess.run([
+                  "ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0",
+                  "-show_entries", "stream=codec_name,width,height,avg_frame_rate,nb_read_frames,duration,pix_fmt",
+                  "-of", "json", str(path)
+              ], check=True, capture_output=True, text=True)
+              streams = json.loads(result.stdout).get("streams", [])
+              if len(streams) != 1:
+                  raise SystemExit(f"{path}: expected one video stream")
+              s = streams[0]
+              checks = (s.get("codec_name") == "h264", s.get("width") == 720,
+                        s.get("height") == 1280, s.get("avg_frame_rate") == "30/1",
+                        int(s.get("nb_read_frames", 0)) == 300,
+                        abs(float(s.get("duration", 0)) - 10) <= .05,
+                        s.get("pix_fmt") == "yuv420p")
+              if not all(checks):
+                  raise SystemExit(f"{path}: failed media contract: {s}")
+              subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-f", "null", "-"],
+                             check=True, capture_output=True, text=True)
+              print(f"PASS {path}")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: a3-python-and-gsap-candidates
+          path: |
+            prototypes/a3/candidates/output/
+            prototypes/a3/browser/output-gsap/
