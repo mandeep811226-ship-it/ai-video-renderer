@@ -27,15 +27,15 @@ Phase numbering below follows the original renderer PR titles. Android work is r
 - Consolidated Android PR #5 merged as `3a2439a8cdc69f5994745484d5f387ff6d11c7ac`.
 - Post-merge main workflow run #45 (ID `52116864665`) passed, including Build Debug APK and Upload Debug APK.
 - Main-branch APK artifact `17978299074` (`app-debug`) was uploaded 2026-12-27 and expires 2026-12-28T13:40:28Z.
-- Device-to-renderer E2E remains unverified.
+- Device-to-renderer E2E remains unverified. The current APK was downloaded and verified at 8,500,245 bytes (SHA-256 `fd3e0ef890754dedef59bda6fe1433241219ee1896ce4aff0c9018e799382b0f`).
 
 ## Current renderer CI
 
 - The renderer workflow previously did not run on pushes to `main`, so the exact merged main commit was not getting a fresh push regression run.
 - Fixed in commit `4c0044edd9525b29ae0ffa95f2fce65d2a2e8bad` by adding `main` to the workflow push branches.
-- New main push run #84 (ID `52117294252`) is currently in progress. Its regression tests and demo renders must pass before being recorded as verified.
+- New main push run #84 (ID `52117294252`) completed successfully on commit `4c0044edd9525b29ae0ffa95f2fce65d2a2e8bad`. Typography regression, renderer regression tests, universal gearbox demo, legacy render, animated demo, generic visual library demo, final MP4/audio verification and artifact upload all passed. The AI Director workflow-dispatch render step was skipped because this was a push event; that acceptance gate remains open.
 
-## Observed product defects from the user-tested MP4
+## Observed product defects from user and CI sample MP4 inspection
 
 - Topic-specific objects are absent (example: car-engine topic produces generic shapes/gears/charts rather than a recognisable car and engine mechanism).
 - Scene composition is repetitive and does not communicate a clear educational sequence.
@@ -51,8 +51,8 @@ Phase numbering below follows the original renderer PR titles. Android work is r
 
 1. Renderer unit/regression tests pass on the exact merged main commit.
 2. A workflow-dispatch render of a real AI Director job completes successfully.
-3. The manifest confirms expected scenes, animation and narration; output MP4 is non-empty and playable.
-4. The actual MP4 is inspected for topic-specific visuals, coherent scene progression, lighting/context, typography, transitions and absence of redundant per-scene progress UI.
+3. The generic visual demo and legacy render manifests confirm scenes, animation and narration; MP4 files are non-empty and contain H.264 video plus AAC audio. The sample renders had no warnings, fallback scenes, missing glyphs or silent narration. However, these are demo jobs, not a real AI Director-submitted job.
+4. Sample MP4s were inspected. They confirm rendering works, but also show repeated title/layout composition, generic gear/shape imagery, and a decorative progress strip. Topic-specific mechanism illustration and scene variety are not yet acceptable.
 5. Android app builds from final `main` and points to renderer `main`. Main APK CI run #45 now passes.
 6. Android device E2E verifies plan generation → upload → workflow dispatch → run matching → artifact selection/download → export → preview/share.
 7. UI status accurately distinguishes plan generation, upload, queueing, rendering, downloading, completion and failure.
@@ -84,3 +84,14 @@ These are not yet implemented. Validate each with representative real renders an
 Only after legacy Phases 1–5 are verified and accepted, and the six-area improvement track is completed, create a new versioned roadmap beginning at Phase 1. Keep the legacy phase history archived above. Do not start or renumber the new roadmap prematurely.
 
 The user has asked for this ledger to be maintained as the project progresses.
+
+
+## CI artifact inspection — 2026-12-27
+
+- Renderer main run #84 uploaded artifact `17978962607` (`reel-output`).
+- Legacy sample: 5 scenes, 22.2 seconds, 720x1280, audio present, 5 voice scenes, 5 animated scenes, 13 animated visuals, no warnings/fallbacks/missing glyphs/silent narration.
+- Generic visual library sample: 3 scenes, 15.2 seconds, 720x1280, audio present, 3 voice scenes, 3 animated scenes, 12 animated visuals, no warnings/fallbacks/missing glyphs/silent narration.
+- Universal gearbox sample: 1 scene, 5.1 seconds, 720x1280, audio present, no warnings/fallbacks/missing glyphs/silent narration.
+- `ffprobe` confirmed H.264 video and AAC audio in all three MP4 samples.
+- Visual frame inspection found the same title/layout repeated across the generic visual library sample and legacy engine-cycle sample; gear/vector primitives remain visually generic. The existing product-quality defects are therefore confirmed, not resolved.
+- The workflow-dispatch AI Director render remains untested. Run #84 was triggered by push and correctly skipped that step.
