@@ -105,6 +105,8 @@ def verify_final_video(path: Path) -> tuple[dict, float]:
     mean_volume = float(mean_values[-1])
     if mean_volume <= -60:
         raise ValueError(f"Final audio is silent (mean volume {mean_volume:.1f} dB)")
+    if mean_volume > -5:
+        raise ValueError(f"Final audio is unexpectedly loud (mean volume {mean_volume:.1f} dB)")
     return metadata, duration
 
 
@@ -116,6 +118,8 @@ def main() -> None:
     scenes = job.get("scenes", [])
     if not scenes:
         raise ValueError("Job contains no scenes")
+    if not isinstance(scenes, list) or len(scenes) > 60:
+        raise ValueError("Job scenes must be a list containing at most 60 scenes")
 
     state = json.loads(STATE_PATH.read_text(encoding="utf-8")) if STATE_PATH.exists() else {}
     warnings = list(state.get("warnings", []))
@@ -139,6 +143,9 @@ def main() -> None:
         if isinstance(raw_duration, bool) or not isinstance(raw_duration, (int, float)) or not 2.5 <= raw_duration <= 60:
             raise ValueError(f"Scene {sid} duration must be between 2.5 and 60 seconds")
         duration = float(raw_duration)
+        template = str(scene.get("template") or "hook_card").strip().lower()
+        if template not in {"hook_card", "bullet_list", "diagram_card", "comparison"}:
+            raise ValueError(f"Scene {sid} has unsupported template: {template}")
         spoken_text = sanitize_narration(scene.get("narration") or scene.get("title") or "")
         voice_path = AUDIO_DIR / f"vo_{sid:02d}.mp3"
         has_voice = False
@@ -148,8 +155,11 @@ def main() -> None:
                 voice_successes += 1
                 duration = max(duration, probe_duration(voice_path) + 0.35)
             else:
-                warnings.append(f"Scene {sid}: narration synthesis failed after retries; silence inserted")
                 silent_narration_scenes.append(sid)
+                raise RuntimeError(
+                    f"Scene {sid}: narration synthesis failed after {3} attempts; "
+                    "refusing to publish a video with missing narration"
+                )
 
         image_path = IMG_DIR / f"scene_{sid:02d}.jpg"
         if not image_path.exists():
@@ -185,7 +195,15 @@ def main() -> None:
     merged_video = CLIP_DIR / "merged_video.mp4"
     merged_audio = AUDIO_DIR / "merged_audio.m4a"
     run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(video_list), "-c", "copy", str(merged_video)])
-    run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(audio_list), "-c", "copy", str(merged_audio)])
+    # Decode and re-encode the concatenated AAC segments to remove per-file
+    # encoder-delay timestamp discontinuities before the final mux.
+    run([
+        "ffmpeg", "-y", "-fflags", "+genpts", "-f", "concat", "-safe", "0",
+        "-i", str(audio_list),
+        "-af", "aresample=async=1:first_pts=0,asetpts=N/SR/TB",
+        "-c:a", "pcm_s16le", str(AUDIO_DIR / "merged_audio.wav")
+    ])
+    merged_audio = AUDIO_DIR / "merged_audio.wav"
 
     output = OUT_DIR / "output.mp4"
     run([
