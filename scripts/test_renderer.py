@@ -79,6 +79,37 @@ class RendererValidationTests(unittest.TestCase):
         later = render_frame(scene, 2.8, 4.0, 360, 640, 1)
         self.assertIsNotNone(ImageChops.difference(first, later).getbbox())
 
+    def test_generic_visual_shapes_render(self):
+        from scripts.motion_engine import render_frame
+        for shape in ("circle", "ellipse", "rect", "rounded_rect", "triangle", "hexagon", "line", "diamond"):
+            scene = {"visuals": [{"type": "shape", "shape": shape, "x": .5, "y": .5,
+                                  "size": .12, "start": 0, "duration": 1, "motion": "grow"}]}
+            first = render_frame(scene, .1, 2, 240, 426, 3)
+            later = render_frame(scene, 1.2, 2, 240, 426, 3)
+            self.assertIsNotNone(ImageChops.difference(first, later).getbbox())
+
+    def test_gear_and_bar_chart_render(self):
+        from scripts.motion_engine import render_frame
+        scene = {"visuals": [
+            {"type": "gear", "x": .32, "y": .5, "size": .12, "spin": 1.2, "start": 0, "duration": 1},
+            {"type": "bar_chart", "x": .7, "y": .5, "size": .1, "values": [2, 5, 3, 8], "start": 0, "duration": 1}
+        ]}
+        first = render_frame(scene, .1, 2, 360, 640, 4)
+        later = render_frame(scene, 1.3, 2, 360, 640, 4)
+        self.assertIsNotNone(ImageChops.difference(first, later).getbbox())
+
+    def test_rejects_unsupported_generic_shape(self):
+        job = valid_job()
+        job["scenes"][0]["visuals"] = [{"type": "shape", "shape": "starburst"}]
+        with self.assertRaisesRegex(ValueError, "unsupported shape"):
+            validate_job(job)
+
+    def test_rejects_invalid_bar_chart_values(self):
+        job = valid_job()
+        job["scenes"][0]["visuals"] = [{"type": "bar_chart", "values": [1, -2, 3]}]
+        with self.assertRaisesRegex(ValueError, "bar_chart values"):
+            validate_job(job)
+
     def test_rejects_duplicate_scene_ids(self):
         job = valid_job()
         job["scenes"].append(dict(job["scenes"][0]))
