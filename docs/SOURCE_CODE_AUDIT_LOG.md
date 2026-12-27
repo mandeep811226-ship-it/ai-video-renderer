@@ -480,3 +480,30 @@ No production code changed. These items are added to the architecture acceptance
 6. Compare operational cost and cleanup complexity against a minimal backend queue/object store before selecting production transport.
 
 No production code changed.
+
+
+## Queue design refinement — twelfth pass (2026-12-27)
+
+### Existing Android handoff confirmed
+
+- Android main `GitHubRenderClient.kt` currently uploads to shared `jobs/current_job.json`, then dispatches `build-reel.yml` with only `quality`, then searches the latest five workflow runs by event and timestamp. It does not pass a request ID, job path or payload digest.
+- Renderer workflow checks out the dispatch ref and reads shared `jobs/current_job.json`; it mutates the file to apply quality. This confirms the overwrite race is real in the current implementation.
+- AI Director contract requires `job_id == "reel_app"`; keep that field as the app/contract marker. Introduce a separate `request_id` rather than changing its meaning.
+
+### Simpler GitHub-only candidate (preferred prototype)
+
+1. Android creates a cryptographically random request ID (UUID) and immutable payload file, e.g. `jobs/requests/<request_id>.json`, committed to the existing main branch. Never update or reuse a request path.
+2. Compute SHA-256 over exact UTF-8 payload bytes. Include request ID, path, digest and quality as workflow_dispatch inputs. Keep quality out of any shared mutable rewrite; pass as an input and use as a validated render override.
+3. Workflow checks out the dispatched ref, validates that the path is under `jobs/requests/`, verifies payload SHA-256 and that payload request_id matches input, then renders that exact file. Do not copy it into or mutate `jobs/current_job.json`.
+4. Add workflow-level concurrency group for the renderer with `queue: max` (current GitHub docs support up to 100 pending runs). This serializes renders and avoids two runners consuming the same render resources. GitHub documents ordering by time runs start waiting on the concurrency group, not exact dispatch timestamp; strict FIFO by client submission sequence is therefore not guaranteed. For typical low-volume 2–3 user usage, this may be adequate if we expose queue position as approximate, but do not promise strict FIFO without an explicit sequence/dispatcher.
+5. Dispatch API current docs (2026-03-10) specify a response containing `workflow_run_id`, `run_url`, and `html_url`. Android currently pins API version `2022-11-28`; verify response under that version or deliberately upgrade after compatibility test. Store returned run ID, then poll that exact run; do not guess from recent timestamps.
+6. Workflow writes request ID, digest, renderer commit and run ID into manifest/timing metadata. Android accepts MP4 only if manifest identity matches the submitted request.
+7. Keep request files immutable and add retention/cleanup policy only after artifact/manifest verification and terminal status are safely recorded.
+
+### Important GitHub concurrency finding
+
+- Do not use default concurrency behavior: GitHub documents only one pending run per group by default, with newer pending runs replacing older pending runs.
+- `queue: max` allows up to 100 pending runs. GitHub notes order is based on when each run started waiting on the concurrency group, not when dispatched, so dispatch-time strict FIFO is not guaranteed.
+- This is a better first prototype than per-request branches: one immutable path per request on main plus explicit inputs avoids branch proliferation. Each workflow's event SHA snapshots the branch at dispatch; validate exact payload presence in the run before rendering.
+
+No production code changed. This is a prototype design, not yet runtime-tested.
