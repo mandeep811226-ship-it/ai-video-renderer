@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import math
 import subprocess
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +22,11 @@ SUPPORTED_VISUALS = {
 }
 
 
+@lru_cache(maxsize=12)
+def _font(size: int, bold: bool) -> FontResolver:
+    return FontResolver(size, bold)
+
+
 def clamp(value: float, low: float = 0.0, high: float = 1.0) -> float:
     return max(low, min(high, value))
 
@@ -28,11 +34,6 @@ def clamp(value: float, low: float = 0.0, high: float = 1.0) -> float:
 def ease_out(value: float) -> float:
     t = clamp(value)
     return 1.0 - (1.0 - t) ** 3
-
-
-def smooth(value: float) -> float:
-    t = clamp(value)
-    return t * t * (3.0 - 2.0 * t)
 
 
 def rgba(hex_color: str, alpha: int = 255) -> tuple[int, int, int, int]:
@@ -46,13 +47,11 @@ def rgba(hex_color: str, alpha: int = 255) -> tuple[int, int, int, int]:
 
 
 def point(item: dict[str, Any], key: str, default: float, extent: int) -> int:
-    value = float(item.get(key, default))
-    return int(clamp(value) * extent)
+    return int(clamp(float(item.get(key, default))) * extent)
 
 
 def _draw_leaf(draw: ImageDraw.ImageDraw, cx: float, cy: float, size: float,
                angle: float, fill: tuple[int, int, int, int]) -> None:
-    # A tapered, vector-like leaf with a visible midrib.
     length = max(10, size)
     half = length * 0.34
     dx, dy = math.cos(angle), math.sin(angle)
@@ -92,7 +91,6 @@ def _draw_plant(draw: ImageDraw.ImageDraw, item: dict, local: float,
     top_y = base_y - max_height * growth
     stem_color = rgba(item.get("color", "#56C271"))
     stem_width = max(5, int(width * .018))
-    # Curved stem as a sequence of connected segments.
     pts = []
     for i in range(18):
         p = i / 17
@@ -101,7 +99,6 @@ def _draw_plant(draw: ImageDraw.ImageDraw, item: dict, local: float,
         pts.append((xx, yy))
     draw.line(pts, fill=(22, 92, 62, 255), width=stem_width + 5)
     draw.line(pts, fill=stem_color, width=stem_width)
-    # Leaves unfold one after another as the stem grows.
     for index, fraction in enumerate((.28, .48, .68, .86)):
         leaf_progress = clamp((growth - fraction * .42) / .32)
         if leaf_progress <= 0:
@@ -113,7 +110,6 @@ def _draw_plant(draw: ImageDraw.ImageDraw, item: dict, local: float,
         angle = (-.35 if side < 0 else math.pi + .35) + sway
         _draw_leaf(draw, x + side * width * .025, anchor, size, angle,
                    (45, 164 + index * 9, 83, 255))
-    # New shoot at the top.
     if growth > .82:
         tip_r = width * .017 * clamp((growth - .82) / .18)
         draw.ellipse((x-tip_r, top_y-tip_r, x+tip_r, top_y+tip_r),
@@ -122,7 +118,6 @@ def _draw_plant(draw: ImageDraw.ImageDraw, item: dict, local: float,
 
 def _draw_droplet(draw: ImageDraw.ImageDraw, cx: float, cy: float, radius: int,
                   color: tuple[int, int, int, int]) -> None:
-    # Rounded droplet silhouette, not an emoji/font glyph.
     draw.ellipse((cx-radius*.72, cy-radius*.15, cx+radius*.72, cy+radius*1.28), fill=color)
     draw.polygon([(cx, cy-radius), (cx-radius*.72, cy+radius*.35),
                   (cx+radius*.72, cy+radius*.35)], fill=color)
@@ -144,8 +139,7 @@ def _draw_bubble(draw: ImageDraw.ImageDraw, cx: int, cy: int, radius: int,
 
 
 def _draw_chloroplast(draw: ImageDraw.ImageDraw, cx: int, cy: int,
-                      width: int, height: int, font: FontResolver, scene_id: int,
-                      local: float) -> None:
+                      width: int, height: int, local: float) -> None:
     scale = .5 + .5 * ease_out(local)
     rx, ry = width * .21 * scale, height * .115 * scale
     draw.ellipse((cx-rx, cy-ry, cx+rx, cy+ry), fill=(25, 99, 68, 255),
@@ -207,7 +201,6 @@ def _draw_visual(draw: ImageDraw.ImageDraw, item: dict, t: float,
     size = max(10, int(width * float(item.get("size", .08))))
     color = rgba(item.get("color", "#62D9A8"))
     motion = str(item.get("motion", "pop")).lower()
-    drift = (1.0 - ease_out(local)) * .12
     if motion in {"rise", "float"}:
         y = int(y + (1.0 - ease_out(local)) * height * .14 - math.sin(t*2.2) * height*.018)
     elif motion == "slide":
@@ -230,12 +223,7 @@ def _draw_visual(draw: ImageDraw.ImageDraw, item: dict, t: float,
         _draw_droplet(draw, x, y, size//2, color)
     elif kind in {"bubble", "co2", "oxygen"}:
         label = item.get("label") or {"co2": "CO₂", "oxygen": "O₂"}.get(kind)
-        bubble_color = color
-        if kind == "co2":
-            bubble_color = rgba(item.get("color", "#55BFE8"))
-        elif kind == "oxygen":
-            bubble_color = rgba(item.get("color", "#A7D9FF"))
-        _draw_bubble(draw, x, y, int(size*.62), bubble_color, label, font, scene_id)
+        _draw_bubble(draw, x, y, int(size*.62), color, label, font, scene_id)
     elif kind == "glucose":
         r = size * .62
         pts = [(x + math.cos(math.pi/3*i-math.pi/6)*r,
@@ -244,7 +232,7 @@ def _draw_visual(draw: ImageDraw.ImageDraw, item: dict, t: float,
         font.draw(draw, (x, y), item.get("label", "C₆H₁₂O₆"), scene_id,
                   fill=(42, 37, 25, 255), anchor="mm")
     elif kind == "chloroplast":
-        _draw_chloroplast(draw, x, y, width, height, font, scene_id, local)
+        _draw_chloroplast(draw, x, y, width, height, local)
     elif kind == "arrow":
         _draw_arrow(draw, item, local, width, height)
     elif kind == "molecule":
@@ -257,8 +245,7 @@ def _draw_visual(draw: ImageDraw.ImageDraw, item: dict, t: float,
         if text:
             pad = int(width*.025)
             bb = draw.textbbox((0, 0), text, font=font.fonts[0][3])
-            tw = bb[2] - bb[0]
-            th = bb[3] - bb[1]
+            tw, th = bb[2] - bb[0], bb[3] - bb[1]
             box = (x-tw//2-pad, y-th//2-pad, x+tw//2+pad, y+th//2+pad)
             draw.rounded_rectangle(box, radius=int(width*.018),
                                    fill=(10, 25, 42, int(220*ease_out(local))),
@@ -284,7 +271,6 @@ def _draw_callouts(draw: ImageDraw.ImageDraw, callouts: list[dict],
         box_pad = int(width*.035)
         bb = draw.textbbox((0, 0), text, font=font.fonts[0][3])
         tw, th = bb[2]-bb[0], bb[3]-bb[1]
-        # Keep captions inside the safe margins.
         max_w = int(width*.84)
         if tw > max_w:
             text = text[:max(8, int(len(text)*max_w/tw)-1)] + "…"
@@ -299,7 +285,6 @@ def _draw_callouts(draw: ImageDraw.ImageDraw, callouts: list[dict],
 
 def render_frame(scene: dict, t: float, duration: float, width: int,
                  height: int, scene_id: int) -> Image.Image:
-    # Premium science-explainer palette with a subtle moving ambient glow.
     base = Image.new("RGB", (width, height))
     px = base.load()
     for y in range(height):
@@ -310,13 +295,11 @@ def render_frame(scene: dict, t: float, duration: float, width: int,
             px[x, y] = color
     overlay = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay, "RGBA")
-    # Ambient halo shifts slowly; this keeps the hold frames visually alive.
     glow_x = int(width*(.78 + .05*math.sin(t*.5)))
     glow_y = int(height*(.24 + .035*math.cos(t*.7)))
     glow_r = int(width*.34)
     draw.ellipse((glow_x-glow_r, glow_y-glow_r, glow_x+glow_r, glow_y+glow_r),
                  fill=(42, 149, 133, 22))
-    # Subtle ground plane for plant/root scenes.
     ground_y = int(height*.84)
     draw.line((0, ground_y, width, ground_y), fill=(76, 135, 112, 100), width=2)
     for i in range(13):
@@ -324,10 +307,9 @@ def render_frame(scene: dict, t: float, duration: float, width: int,
         draw.line((xx, ground_y, xx+width*.014, ground_y+height*.025),
                   fill=(63, 110, 87, 90), width=2)
 
-    # Motion objects are drawn in order so foreground elements can cover paths.
-    visual_font = FontResolver(max(15, int(width*.026)), True)
-    title_font = FontResolver(max(24, int(width*.064)), True)
-    subtitle_font = FontResolver(max(16, int(width*.032)), False)
+    visual_font = _font(max(15, int(width*.026)), True)
+    title_font = _font(max(24, int(width*.064)), True)
+    subtitle_font = _font(max(16, int(width*.032)), False)
     title = str(scene.get("title") or "").strip()
     title_progress = ease_out(t/.45)
     if title and title_progress > 0:
@@ -338,7 +320,6 @@ def render_frame(scene: dict, t: float, duration: float, width: int,
         _draw_visual(draw, visual, t, width, height, visual_font, scene_id)
     _draw_callouts(draw, scene.get("callouts", []), t, width, height, subtitle_font, scene_id)
 
-    # A restrained progress line communicates timing without a PowerPoint step bar.
     progress = clamp(t/max(.01, duration))
     bar_y = int(height*.965)
     draw.rounded_rectangle((int(width*.08), bar_y, int(width*.92), bar_y+5),
@@ -349,13 +330,15 @@ def render_frame(scene: dict, t: float, duration: float, width: int,
 
 
 def render_animated_clip(scene: dict, out_path: Path, width: int, height: int,
-                         duration: float, fps: int = 24, scene_id: int = 1) -> None:
+                         duration: float, fps: int = 30, scene_id: int = 1) -> None:
     """Render a scene's animated visual layers to H.264 using a raw-frame pipe."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    fade_out_start = max(0.0, duration - .28)
     command = [
         "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
         "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{width}x{height}",
         "-r", str(fps), "-i", "-", "-an",
+        "-vf", f"fade=t=in:st=0:d=0.28,fade=t=out:st={fade_out_start:.3f}:d=0.28",
         "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "veryfast",
         "-crf", "20", "-movflags", "+faststart", str(out_path),
     ]
