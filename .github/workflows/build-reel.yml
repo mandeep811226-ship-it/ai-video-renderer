@@ -139,7 +139,26 @@ jobs:
           python -m unittest scripts.test_renderer scripts.test_universal_scene -v
           python -m unittest discover -s tests -p 'test_ai_director_contract.py' -v
 
+      - name: Render submitted AI Director job
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          set -euo pipefail
+          python -m scripts.generate_images
+          python scripts/render_ffmpeg.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("output/manifest.json").read_text(encoding="utf-8"))
+          if manifest.get("total_scenes", 0) < 2:
+              raise SystemExit("Submitted job did not render the expected scenes")
+          if manifest.get("animated_scenes", 0) < 1:
+              raise SystemExit("Submitted Director job contains no animated scenes")
+          if manifest.get("silent_narration_scenes"):
+              raise SystemExit("Submitted job has silent narration scenes")
+          PY
+
       - name: Render universal gearbox example
+        if: github.event_name != 'workflow_dispatch'
         run: |
           set -euo pipefail
           mkdir -p work output
@@ -159,12 +178,15 @@ jobs:
           cp work/legacy_job.json jobs/current_job.json
 
       - name: Fetch or generate legacy scene images
+        if: github.event_name != 'workflow_dispatch'
         run: python -m scripts.generate_images
 
       - name: Render legacy 9:16 MP4 with voiceover
+        if: github.event_name != 'workflow_dispatch'
         run: python scripts/render_ffmpeg.py
 
       - name: Preserve legacy render and run animated scene demo
+        if: github.event_name != 'workflow_dispatch'
         run: |
           set -euo pipefail
           cp output/output.mp4 output/legacy-output.mp4
@@ -181,6 +203,7 @@ jobs:
           PY
 
       - name: Render generic visual library demo
+        if: github.event_name != 'workflow_dispatch'
         run: |
           set -euo pipefail
           cp jobs/generic_visual_library_demo.json jobs/current_job.json
