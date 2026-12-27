@@ -3,6 +3,7 @@ name: Build Reel
 on:
   push:
     branches:
+      - main
       - phase-2-universal-scene-foundation
       - phase-3-universal-motion-integration
       - phase-4-generic-visual-library
@@ -47,7 +48,6 @@ jobs:
             echo "ImageVersion=${ImageVersion:-unknown}"
             echo "Kernel=$(uname -a)"
             echo
-
             echo "=== PRE-INSTALL CHECKS ==="
             NEED_APT=0
             if command -v ffmpeg >/dev/null 2>&1; then
@@ -57,13 +57,7 @@ jobs:
               echo "FFMPEG_PREINSTALLED=false"
               NEED_APT=1
             fi
-
-            FONT_PACKAGES=(
-              fonts-dejavu-core
-              fonts-noto-core
-              fonts-stix
-              fonts-noto-extra
-            )
+            FONT_PACKAGES=(fonts-dejavu-core fonts-noto-core fonts-stix fonts-noto-extra)
             MISSING_FONT_PACKAGES=()
             for package in "${FONT_PACKAGES[@]}"; do
               if dpkg-query -W -f='${Status}' "$package" 2>/dev/null | grep -q "install ok installed"; then
@@ -74,31 +68,17 @@ jobs:
                 NEED_APT=1
               fi
             done
-
-            echo
-            echo "=== INSTALL DECISION ==="
             if [ "$NEED_APT" -eq 1 ]; then
-              echo "APT_INSTALL_REQUIRED=true"
-              echo "Installing only missing system packages..."
               sudo apt-get update
-              if ! command -v ffmpeg >/dev/null 2>&1; then
-                sudo apt-get install -y ffmpeg
-              fi
-              if [ "${#MISSING_FONT_PACKAGES[@]}" -gt 0 ]; then
-                sudo apt-get install -y "${MISSING_FONT_PACKAGES[@]}"
-              fi
-            else
-              echo "APT_INSTALL_REQUIRED=false"
-              echo "FFmpeg and required font packages were already available."
+              if ! command -v ffmpeg >/dev/null 2>&1; then sudo apt-get install -y ffmpeg; fi
+              if [ "${#MISSING_FONT_PACKAGES[@]}" -gt 0 ]; then sudo apt-get install -y "${MISSING_FONT_PACKAGES[@]}"; fi
             fi
-
             echo
             echo "=== FINAL PACKAGE VERSIONS ==="
             ffmpeg -version | head -n 2
             for package in "${FONT_PACKAGES[@]}"; do
               dpkg-query -W -f='${binary:Package} ${Version} ${Status}\n' "$package" 2>/dev/null || true
             done
-
             echo
             echo "=== FONT RESOLUTION ==="
             fc-cache -f
@@ -107,7 +87,6 @@ jobs:
             fc-match "STIX Two Math"
             fc-match "DejaVu Sans"
           } 2>&1 | tee "$REPORT"
-
           {
             echo "### System setup diagnostics"
             cat "$REPORT"
@@ -124,7 +103,6 @@ jobs:
           import json
           import os
           from pathlib import Path
-
           p = Path("jobs/current_job.json")
           if p.exists():
               d = json.loads(p.read_text(encoding="utf-8"))
