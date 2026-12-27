@@ -423,3 +423,34 @@ Reviewed current Android main at `4f96d05bc004aa3e265856728aea7ab34f5b6d2f` and 
 ### Scope decision
 
 This is an architecture/correctness finding, not a production change. Do not patch the current shared-file workflow as a quick fix without agreeing the immutable job transport and trust boundary. No production code changed in this pass.
+
+
+## Job identity, payload integrity and credential boundary — eleventh pass (2026-12-27)
+
+### Additional contract findings
+
+- Current AI Director validator hard-requires `job_id == "reel_app"`; this is an application marker, not a unique render request ID. It must not be repurposed as a per-run correlation ID without a schema-versioned contract change.
+- Current final `output/manifest.json` records duration, resolution, audio/loudness, warnings, fallbacks, missing glyphs and scene counts, but no request ID, payload digest, source commit or renderer version. The render timing JSON likewise has stage durations and output bytes but no job identity. The current artifacts therefore cannot independently prove payload-to-output identity.
+- The renderer currently reads a job from a path constant in `generate_images.py` / `render_ffmpeg.py`; the workflow mutates the shared file's quality in place. Both the path and mutation need to become explicit dispatch parameters or immutable job metadata.
+
+### Safer GitHub-native prototype (design only)
+
+A viable low-infrastructure prototype can avoid the shared-file race without introducing a server immediately:
+
+1. Generate a UUID request ID in Android and validate the job JSON locally.
+2. Upload JSON to a unique immutable path such as `jobs/requests/<request-id>.json`; never overwrite an existing request path.
+3. Capture the exact Git commit SHA returned by the upload commit. Dispatch `build-reel.yml` with `ref` set to that exact commit SHA (after confirming GitHub workflow-dispatch SHA-ref behavior in a controlled test), and inputs `request_id`, `job_path`, and `payload_sha256`.
+4. Workflow checks out the exact SHA, validates that the path is under the approved request directory, recomputes SHA-256, and fails if the ID/path/digest disagree. Quality should be part of the immutable payload or an explicitly validated dispatch input; avoid rewriting the checked-out request file.
+5. Workflow writes request ID, payload digest, source commit SHA, renderer commit SHA/version, and run ID to manifest and timing reports, and names or labels the artifact with the request ID.
+6. Android polls for a run whose event is `workflow_dispatch`, whose head SHA matches the uploaded commit, and whose `inputs.request_id` matches the UUID; it then downloads that run's artifact and verifies manifest ID/digest before export.
+7. Retain request payloads/artifacts only as long as needed; define cleanup and privacy policy. Do not log API keys or user-sensitive script content.
+
+This is a candidate prototype, not a claim that SHA refs and workflow input propagation have been tested. If GitHub API/permissions or workflow semantics make it unsuitable, use a backend queue/object store with immutable payloads and scoped credentials.
+
+### Credential security finding
+
+- Android `KeyVault.kt` stores the GitHub personal access token and provider keys in ordinary app-private SharedPreferences. App-private storage reduces casual access but is not encrypted storage. The settings UI itself labels this a prototype and warns that privileged GitHub access should move behind a secure backend.
+- The app currently needs repository Contents write and Actions workflow-dispatch permissions on a personal token. A distributed client containing a long-lived repository-write PAT is a significant compromise/blast-radius risk. Do not treat obfuscation or local preference storage as a security boundary.
+- Before public distribution, move GitHub write/dispatch credentials to a backend or use a narrowly scoped, short-lived credential issuance design; separate user/provider secrets from service credentials; document retention, revocation and abuse limits. Android Keystore-backed encryption is only a local-storage mitigation, not a substitute for removing shared privileged credentials from the client.
+
+No production code changed. These items are added to the architecture acceptance gates.
