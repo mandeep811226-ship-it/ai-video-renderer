@@ -111,7 +111,7 @@ class FontResolver:
             # Split oversized tokens by grapheme, so URLs/long identifiers
             # cannot silently extend beyond the card.
             chunk = ""
-            for cluster in regex.findall(r"\\X", word):
+            for cluster in regex.findall(r"\X", word):
                 trial = chunk + cluster
                 if chunk and self.measure(draw, trial, scene_id) > max_width:
                     lines.append(chunk)
