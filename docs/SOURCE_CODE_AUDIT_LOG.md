@@ -100,3 +100,29 @@ The following files were fetched from the pinned repository branches. This is an
 - No engine is selected based on repository popularity or demo appearance alone.
 - No claim of complete line-by-line review until file coverage is demonstrable.
 - Do not merge the research PR without the user's explicit approval.
+
+
+## Additional source inspection — HyperFrames and Remotion
+
+### HyperFrames
+- `package.json` — Bun 1.4.4 monorepo; workspace build and test graph; lint gates include package cycles, workspace contracts, CLI process ownership, cache paths and tracked-artifact checks.
+- `packages/core/package.json` — core package exposes a large modular API for composition contracts, timelines, browser/runtime safety, media processing, audio mixing, parallel rendering, FFmpeg execution, HDR and cache/ownership utilities.
+- `packages/producer/src/index.ts` — exports render orchestration, compile, capture session, media localization, file server and distributed plan/chunk/assemble APIs.
+- The producer package describes itself as framework-agnostic HTML-to-video using Chrome BeginFrame API, with hooks for GSAP, Lottie, Three.js, CSS and arbitrary web content.
+- The package export surface shows an engineering focus on deterministic capture, parallel/distributed rendering, font localization, media extraction, cancellation, process ownership, cache lifecycle, GPU parity and render observability. These need to be traced into implementation and tests before adoption.
+- The full core package manifest is 1,603 lines; it was fetched but requires a dedicated dependency/export review. Do not treat a manifest fetch as review of every exported implementation.
+
+### Remotion
+- `packages/renderer/src/render-media.ts` — 1,223-line render entry/orchestrator. It validates codec/bitrate/pixel-format settings, resolves concurrency, prepares a working directory, probes shared-memory support, manages cancellation, reports progress and coordinates frame rendering/FFmpeg stitching.
+- `packages/renderer/src/render-frames.ts` — frame capture implementation fetched; detailed line-by-line pass pending.
+- `packages/renderer/src/get-concurrency.ts` — default concurrency is bounded to max(1, min(8, CPU count / 2)); explicit numeric or percentage settings are validated against available CPU count.
+- `packages/core/src/Composition.tsx` — typed React composition registration, metadata calculation, lazy component loading and separate Studio/render environment paths.
+- `packages/licensing/src/index.ts` — exposes usage registration and usage-query APIs; licensing is an active product subsystem, not a simple static licence header.
+- `packages/renderer/package.json` — renderer is version 4.0.551, has its own package licence file, React peer dependencies and platform-specific native compositor optional dependencies.
+- Remotion's render pipeline is not just screenshot capture followed by a single FFmpeg command: it has frame scheduling, browser lifecycle, parallel encoding, optional shared-memory capture, asset downloading, audio and muxing. A full adoption decision must include the native compositor and licence dependencies.
+
+## Next targeted work
+
+- HyperFrames: trace `packages/core/src` composition/timeline model; `packages/engine` runtime and browser contracts; `packages/producer/src/services/renderOrchestrator.ts`, `frameCapture.ts`, `compileProject.ts`; CLI render/snapshot commands; FFmpeg/media paths; representative tests and CI workflows.
+- Remotion: inspect complete `render-media.ts` and `render-frames.ts` in line chunks; browser pool/FrameManager; bundle pipeline; audio mixing and FFmpeg stitch; native compositor; tests and exact licence documents.
+- Finish full source and test coverage for the five smaller repositories before marking any one complete.
