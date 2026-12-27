@@ -23,7 +23,7 @@
 <g id="exValve"><path d="M374 105V158" stroke="#ffe0ad" stroke-width="8"/><path id="exHead" d="M352 160Q374 174 396 160L391 151H357Z" fill="#ffad62" stroke="#ffe5ba" stroke-width="3"/></g>
 <g><path d="M316 90V148" stroke="#e6eef3" stroke-width="12"/><path d="M304 90H328" stroke="#e6eef3" stroke-width="6"/><path id="spark" d="M316 151L306 178L320 173L313 196L334 164L321 169Z" fill="#fff0a0" opacity="0"/></g>
 <g id="mechanism"><rect id="piston" x="230" y="275" width="176" height="64" rx="8" class="metal"/><path d="M232 288H404M232 300H404" stroke="#304c60" stroke-width="5"/><circle id="wrist" cx="318" cy="307" r="12" fill="#132a3a" stroke="#e5eef4" stroke-width="5"/><path id="rod" d="M318 307L350 540" stroke="#dce7ee" stroke-width="23" stroke-linecap="round"/><path id="rodLine" d="M318 307L350 540" stroke="#668297" stroke-width="6" stroke-linecap="round"/><circle id="crankPin" cx="350" cy="540" r="17" fill="#f3bd68" stroke="#fff0c8" stroke-width="5"/></g>
-<g id="crank"><path d="M318 540H455" stroke="#91a7b6" stroke-width="17" stroke-linecap="round"/><circle cx="455" cy="540" r="42" fill="#203b50" stroke="#a5bac7" stroke-width="6"/><circle cx="455" cy="540" r="14" fill="#e0e9ef"/><path d="M455 540L488 565Q466 604 430 578Z" fill="#607d91" stroke="#b7c8d2" stroke-width="4"/></g>
+<g id="crank"><path d="M318 540H455" stroke="#91a7b6" stroke-width="17" stroke-linecap="round"/><circle cx="318" cy="540" r="42" fill="#203b50" stroke="#a5bac7" stroke-width="6"/><circle cx="318" cy="540" r="14" fill="#e0e9ef"/><path id="crankWeb" d="M318 540L318 448" stroke="#a5bac7" stroke-width="20" stroke-linecap="round"/><path d="M318 540L351 565Q329 604 293 578Z" fill="#607d91" stroke="#b7c8d2" stroke-width="4"/></g>
 <text class="small" x="38" y="220">INTAKE VALVE</text><path class="leader" d="M154 215L240 164"/><text class="small" x="442" y="220">EXHAUST VALVE</text><path class="leader" d="M452 226L390 164"/><text class="small" x="42" y="388">PISTON</text><path class="leader" d="M118 382L230 310"/><text class="small" x="442" y="388">CONNECTING ROD</text><path class="leader" d="M443 395L345 428"/><text class="small" x="416" y="614">CRANKSHAFT</text><text class="small" x="42" y="614">CYLINDER</text><text class="small" x="266" y="78">SPARK PLUG</text><text class="small" x="40" y="638" id="cycleText">2 REVOLUTIONS PER CYCLE</text>
 </svg>
 <div id="caption">Watch the piston, valves and crankshaft work together.</div><div id="bar"><div id="fill"></div></div><div id="foot"><span>720 × 1280 / 30 FPS</span><span>2 CRANK TURNS</span></div>
@@ -40,7 +40,7 @@ function draw(){
  const rodPath="M"+pistonX+" "+wy+" L"+crankX+" "+crankY;
  q("#piston").setAttribute("y",py);q("#wrist").setAttribute("cy",wy);
  q("#rod").setAttribute("d",rodPath);q("#rodLine").setAttribute("d",rodPath);
- q("#crankPin").setAttribute("cx",crankX);q("#crankPin").setAttribute("cy",crankY);
+ q("#crankPin").setAttribute("cx",crankX);q("#crankPin").setAttribute("cy",crankY);q("#crankWeb").setAttribute("d","M318 540 L"+crankX+" "+crankY);
  const phase=((a%(Math.PI*4))+Math.PI*4)%(Math.PI*4);
  const stroke=Math.min(3,Math.floor(phase/Math.PI));
  const intake=stroke===0,exhaust=stroke===3;
