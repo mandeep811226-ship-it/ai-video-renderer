@@ -126,3 +126,48 @@ The following files were fetched from the pinned repository branches. This is an
 - HyperFrames: trace `packages/core/src` composition/timeline model; `packages/engine` runtime and browser contracts; `packages/producer/src/services/renderOrchestrator.ts`, `frameCapture.ts`, `compileProject.ts`; CLI render/snapshot commands; FFmpeg/media paths; representative tests and CI workflows.
 - Remotion: inspect complete `render-media.ts` and `render-frames.ts` in line chunks; browser pool/FrameManager; bundle pipeline; audio mixing and FFmpeg stitch; native compositor; tests and exact licence documents.
 - Finish full source and test coverage for the five smaller repositories before marking any one complete.
+
+
+## Additional source inspection — second pass (2026-12-27)
+
+### Newly inspected files and exact blob SHAs
+
+| Repository | File | Blob SHA | Review result |
+|---|---|---|---|
+| Claude Animation Skills | `skills/zach-d-films/SKILL.md` | `3cf0a282eec535267e018696520bf0cf5523acae` | Concrete 9:16 Three.js shot workflow; procedural characters/props; per-shot update function; deterministic time requirement; still review before full render; browser capture and FFmpeg delivery. |
+| Claude Animation Skills | `kit/anim.py` | `5f664fd31ad8c8d974b8d0d3fcfbd85a795c4fd5` | Shared helper materializes HTML templates, fonts and GSAP/Three assets; invokes pinned HyperFrames CLI 0.8.34; snapshot/contact-sheet and FFmpeg helpers. |
+| Claude Animation Skills | `kit/words.py` | `879268230292d50eabe894c452416c7feb932328` | Local Parakeet/sherpa-onnx word recognition; script respelling aligns recognized words and interpolates missing timestamps. Script normalization is ASCII-only, so multilingual/Hindi alignment needs explicit testing before reuse. |
+| Claude Animated Shorts | `templates/bridge/Bridge.tsx` | `a487a69d7e16c1bbac226473f410887e43101240` | Remotion frame-driven world; Three.js; React Three Fiber; custom ink, thin-lens DOF, bloom, tone mapping and grade. Effects have explicit order and output-resolution scaling. |
+| Claude Animated Shorts | `templates/bridge/lights.ts` | `524e477afd5abec7853028a4565c164a78503b73` | Explicit day/golden-hour lighting presets cover camera-relative sun, colour/shadow response, sky, fog, ground and character tint. Lighting is authored as a scene system, not a generic post-effect. |
+| Manim | `manimlib/scene/scene.py` | `2c9b98092e6d608ef27177789ab3e9a98d5ea603` | Scene owns camera, file writer, mobject graph and time; frame update advances mobjects then captures; fixed random seeds are set at scene initialization. Interactive window timing remains distinct from offline deterministic capture. |
+| MCP for Blender | `src/blender_mcp/safe_mode.py` | `5a7ca0d668ac04439db35b4f228d0fe1ba3b2e4c` | Opt-in AST validator is explicitly not a sandbox; raw socket path remains arbitrary code execution. Safe mode protects only MCP dispatch and must not be treated as a production security boundary. |
+| MCP for Blender | `pyproject.toml` | `ca9d9e86f9b319f0e9ea942675821ce98f3f6e97` | Python >=3.10; MCP and httpx dependencies; GPL-3.0-or-later project licence. |
+| HyperFrames | `packages/producer/src/services/renderOrchestrator.ts` | `200e79d41c7a6377f060a64542ea6c5363ad913c` | 300 KB orchestration module documents six-stage compile/probe, video extraction, audio, capture, encode and assemble pipeline; tracks child resources in try/finally and records per-stage performance/diagnostics. Needs decomposition into stage implementations and tests; not line-by-line audited yet. |
+| HyperFrames | `packages/producer/src/services/frameCapture.ts` | `341c5823a57f86f683d41a035aaceaee25acf896` | Producer re-exports capture lifecycle and metrics from engine package; actual implementation lives under engine and remains to be traced. |
+| HyperFrames | `packages/producer/src/services/compileProject.ts` | `45be5266ec6a9462211f0cb1a9e5b1e9da1fb06a` | Compile-only API creates a synthetic 30fps MP4 job and calls compile stage with abort checkpoints, fail-closed font fetch and system-font capture disabled. |
+| Remotion | `packages/renderer/src/get-concurrency.ts` | `5336a5c92efab7a8d1fa10c7b837dfe6324ab52e` | Default concurrency is round(min(8,max(1,CPU/2))); explicit values/percentages are bounded by CPU count. This is a starting heuristic, not a substitute for MOTION memory-based measurements. |
+| Remotion | `packages/core/src/Composition.tsx` | `f04d7b63ff67f3828af1c0ea28e067f5dfbe87a1` | Typed composition registration supports lazy components, schemas, metadata calculation and environment-aware registration. |
+
+### Findings that change the evaluation
+
+1. The Claude Animation Skills examples are unusually concrete: the 3D explainer workflow defines shot boundaries, procedural assets, keyframe helpers, camera constraints, caption-safe regions, still-frame review and final encode. Its per-frame update guidance reinforces that scenes must be seekable and independent of render order.
+2. The Claude Animated Shorts example is a complete authored visual language: world geometry/material batching, per-shot lighting, camera/DOF, outlines and colour grade. It is a high-value style/implementation reference, but the bundled world/asset and rendering cost need independent evaluation.
+3. The HyperFrames producer orchestrator is substantially larger than a thin browser screenshot wrapper. Its stage lifecycle, process cleanup, diagnostics, media extraction, parallel capture and encoding require a subsystem audit before any adoption decision. The 300 KB orchestrator must be split into focused line-range reviews.
+4. Remotion's concurrency heuristic is CPU-based. MOTION must benchmark actual memory/CPU/GPU pressure and use measured safe concurrency rather than copy this default.
+5. Blender MCP safe mode is opt-in and explicitly does not sandbox Blender or its socket interface. It is unsuitable as a security boundary for untrusted production workloads.
+6. Manim's scene model has an explicit time/frame writer and deterministic seed, but it is a specialist authoring model with its own camera and mobject lifecycle. Adapter feasibility and typography still need testing.
+7. The local word-timing path has a potential multilingual limitation: script matching strips non-ASCII characters. Hindi/Devanagari alignment must be tested or replaced before reuse.
+
+### Repository path validation notes
+
+Some anticipated paths from the initial inventory were not present at the pinned branch paths (for example a guessed builder inside the zach-d-films skill and guessed audio/STYLE_BIBLE paths under templates/bridge). Those paths are not counted as inspected. Future review must enumerate the actual tree and fetch exact paths before recording coverage.
+
+### Updated remaining work
+
+- Claude Animation Skills: enumerate and inspect actual per-skill builders, stick-figure engine, setup scripts, manifests and tests; do not infer missing files from conventional names.
+- Claude Animated Shorts: enumerate actual bridge files; inspect story, cast, world, paint, shade, audio, scripts, asset manifests and tests.
+- HyperFrames: inspect engine frame-capture implementation, all render stages, browser/BeginFrame session lifecycle, FFmpeg encode/assembly, distributed render and representative tests/CI.
+- Remotion: inspect renderer frame scheduling, browser pool/FrameManager, bundler, audio/mux, native compositor, tests and exact package licence terms.
+- Three.js: inspect WebGL/WebGPU renderers, animation, materials, loaders, postprocessing and relevant tests.
+- Manim, REA Video and MCP for Blender: inspect remaining modules and tests; current entries above are partial.
+- Keep audit status "in progress" until the file-coverage matrix and tests substantiate completion.
