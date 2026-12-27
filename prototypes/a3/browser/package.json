@@ -1,0 +1,14 @@
+{
+  "name": "motion-a3-render-prototypes",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "gsap": "^3.14.2",
+    "playwright": "^1.57.0",
+    "three": "^0.182.0"
+  }
+}
