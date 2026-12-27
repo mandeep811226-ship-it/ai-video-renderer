@@ -273,3 +273,12 @@ See [docs/ARCHITECTURE_AND_MIGRATION_PLAN.md](docs/ARCHITECTURE_AND_MIGRATION_PL
 - Source audit updated in commit `168536342718fc0f2e460cb5be167383fd0342c1`.
 - This is a production correctness blocker. Required direction: immutable per-job payload transport, unique request ID and checksum propagated through workflow, manifest and artifact, exact run correlation, and concurrency tests. Do not patch the shared-file race with workflow serialization alone.
 - No production code changed. Legacy real-render and Android E2E acceptance remain open.
+
+
+## Job identity and credential security — eleventh pass (2026-12-27)
+
+- Current contract hard-codes `job_id = reel_app`; this is not a unique request identity. Manifest and render timing reports currently omit request ID, payload digest and source commit, so artifacts cannot independently prove which payload they rendered.
+- Candidate GitHub-native prototype: UUID per request; immutable `jobs/requests/<uuid>.json`; capture upload commit SHA; dispatch against that exact SHA with request ID/path/SHA-256 inputs; renderer verifies digest and writes identity into manifest/timing; Android matches run by exact SHA + request ID and verifies artifact manifest. This requires controlled validation of workflow_dispatch SHA-ref behavior and inputs before implementation.
+- Android stores GitHub PAT and provider keys in ordinary app-private SharedPreferences. This is not encrypted credential storage. A distributed app holding a long-lived repository Contents-write + Actions-dispatch PAT is a major security risk; public distribution should move privileged GitHub access behind a backend or narrowly scoped short-lived credential system. Keystore encryption alone does not solve shared PAT exposure.
+- Source audit updated in commit `489d833e1e80db8a0e3f47c8e253116621824462`.
+- No production code changed. Next research step: verify GitHub dispatch API ref/input semantics and prototype the immutable payload/run-correlation path in isolation, with overlapping-request tests. Credential boundary is a separate pre-public-release gate.
