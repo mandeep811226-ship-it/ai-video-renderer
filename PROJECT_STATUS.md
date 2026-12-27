@@ -263,3 +263,13 @@ See [docs/ARCHITECTURE_AND_MIGRATION_PLAN.md](docs/ARCHITECTURE_AND_MIGRATION_PL
 - Reference inventory: HyperFrames and Remotion have broad unit/E2E suites; Manim includes GPU readback and scene/render tests. Root MIT licence confirmed for Manim, Three.js and both Claude reference repos. Remotion custom commercial licence and Blender MCP GPL restriction remain adoption gates.
 - A real AI Director dispatch remains unrun: available GitHub connector actions here have no workflow-dispatch write capability. Do not mark L2 or Android E2E acceptance complete based on demo CI.
 - Next action requires a permitted workflow-dispatch mechanism and a confirmed payload path into `jobs/current_job.json`; then capture run timings, manifest, MP4 and visual QA evidence. No production code changed.
+
+
+## Handoff correctness finding — tenth pass (2026-12-27)
+
+- Reviewed Android `GitHubRenderClient.kt` and render orchestration in `StudioScreen.kt` against renderer `build-reel.yml`.
+- Confirmed Android writes all requests to shared mutable `jobs/current_job.json` on `main`, then dispatches a workflow with only a quality input. Concurrent requests can overwrite the payload before checkout.
+- Run matching uses event plus a timestamp lower bound, not a unique request ID. It can associate a request with another nearby dispatch. The artifact is selected by matched run ID, but that does not prove that the run rendered the initiating payload.
+- Source audit updated in commit `168536342718fc0f2e460cb5be167383fd0342c1`.
+- This is a production correctness blocker. Required direction: immutable per-job payload transport, unique request ID and checksum propagated through workflow, manifest and artifact, exact run correlation, and concurrency tests. Do not patch the shared-file race with workflow serialization alone.
+- No production code changed. Legacy real-render and Android E2E acceptance remain open.
