@@ -34,42 +34,41 @@ try {
     const dir = join(out, scene);
     await mkdir(dir, { recursive: true });
     const captureStarted = performance.now();
-    const capture = await page.evaluate(async ({ fps, frames, batchSize }) => {
-      const canvas = document.querySelector("canvas");
-      if (!canvas) throw new Error("Three.js canvas not found");
-      const renderMs = [], pngEncodeMs = [], batches = [];
-      for (let start = 0; start < frames; start += batchSize) {
-        const batch = [];
+    const renderSamples = [], jpegEncodeSamples = [];
+    const diagnostics = await page.evaluate(() => window.motionDiagnostics || {});
+    for (let start = 0; start < frames; start += batchSize) {
+      const batch = await page.evaluate(async ({ fps, start, frames, batchSize, jpegQuality }) => {
+        const canvas = document.querySelector("canvas");
+        if (!canvas) throw new Error("Three.js canvas not found");
+        const output = [], renderMs = [], jpegEncodeMs = [];
         for (let i = start; i < Math.min(start + batchSize, frames); i++) {
           const t0 = performance.now();
           window.renderAt(i / fps);
           renderMs.push(performance.now() - t0);
           const t1 = performance.now();
           const blob = await new Promise((resolve, reject) =>
-            canvas.toBlob(value => value ? resolve(value) : reject(new Error("canvas.toBlob returned null")), "image/png"));
-          pngEncodeMs.push(performance.now() - t1);
+            canvas.toBlob(value => value ? resolve(value) : reject(new Error("canvas.toBlob returned null")), "image/jpeg", jpegQuality));
+          jpegEncodeMs.push(performance.now() - t1);
           const bytes = new Uint8Array(await blob.arrayBuffer());
           let binary = "";
           for (let offset = 0; offset < bytes.length; offset += 0x8000)
             binary += String.fromCharCode(...bytes.subarray(offset, Math.min(offset + 0x8000, bytes.length)));
-          batch.push({ index: i, base64: btoa(binary) });
+          output.push({ index: i, base64: btoa(binary) });
         }
-        batches.push(batch);
-      }
-      const summary = values => {
-        const sorted = [...values].sort((a,b)=>a-b);
-        return { mean_ms: Number((values.reduce((a,b)=>a+b,0)/values.length).toFixed(2)),
-          p95_ms: Number(sorted[Math.floor(values.length*.95)].toFixed(2)) };
-      };
-      return { batches, render: summary(renderMs), png_encode: summary(pngEncodeMs),
-        diagnostics: window.motionDiagnostics || {} };
-    }, { fps, frames, batchSize });
-    for (const batch of capture.batches) {
-      for (const frame of batch) {
+        return { frames: output, renderMs, jpegEncodeMs };
+      }, { fps, start, frames, batchSize, jpegQuality });
+      renderSamples.push(...batch.renderMs);
+      jpegEncodeSamples.push(...batch.jpegEncodeMs);
+      for (const frame of batch.frames) {
         await writeFile(join(dir, "frame-" + String(frame.index).padStart(4, "0") + ".jpg"),
           Buffer.from(frame.base64, "base64"));
       }
     }
+    const summary = values => {
+      const sorted = [...values].sort((a,b)=>a-b);
+      return { mean_ms: Number((values.reduce((a,b)=>a+b,0)/values.length).toFixed(2)),
+        p95_ms: Number(sorted[Math.min(sorted.length-1, Math.floor(sorted.length*.95))].toFixed(2)) };
+    };
     const captureWall = (performance.now() - captureStarted) / 1000;
     const encodeStarted = performance.now();
     const mp4 = join(out, "threejs-" + scene + ".mp4");
@@ -86,12 +85,12 @@ try {
       browser_capture_wall_seconds: Number(captureWall.toFixed(3)),\n      frame_format: "jpeg", jpeg_quality: jpegQuality,
       browser_render: capture.render, png_encode: capture.png_encode,
       encode_wall_seconds: Number(encodeWall.toFixed(3)), output_bytes: file.size,
-      node_rss_bytes: process.memoryUsage().rss, browser: capture.diagnostics,
+      node_rss_bytes: process.memoryUsage().rss, browser: diagnostics,
       platform: os.platform(), arch: os.arch() });
     await page.close();
     await rm(dir, { recursive: true, force: true });
   }
 } finally { await browser.close(); server.close(); }
 await writeFile(join(out, "threejs-benchmark.json"),
-  JSON.stringify({ candidate: "threejs", capture_pipeline: "browser-side render + batched JPEG transfer to Node", runs: results }, null, 2));
+  JSON.stringify({ candidate: "threejs", capture_pipeline: "browser-side render + bounded JPEG batches transferred to Node", runs: results }, null, 2));
 console.log(JSON.stringify(results, null, 2));
