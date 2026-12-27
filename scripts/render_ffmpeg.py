@@ -191,7 +191,8 @@ def main() -> None:
         "has_audio": True,
         "loudness_lufs": round(loudness, 1),
         "warnings": warnings,
-        "fallback_scenes": fallback_scenes
+        "fallback_scenes": fallback_scenes,
+        "missing_glyphs": state.get("missing_glyphs", [])
     }
     (OUT_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"Done! Rendered {output}; manifest={OUT_DIR / 'manifest.json'}; voice_scenes={voice_successes}")
