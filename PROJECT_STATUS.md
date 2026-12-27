@@ -358,3 +358,23 @@ No reliable overall percentage: stages have unequal scope and most are not compl
 - Architecture and migration plan: `docs/ARCHITECTURE_AND_MIGRATION_PLAN.md` (includes Sections 14–15 for job handoff and phase ledger).
 - Source audit: `docs/SOURCE_CODE_AUDIT_LOG.md`.
 - No production code changed in this documentation update. New production PRs remain subject to CI and review; no merge without explicit user approval.
+
+
+
+## A1 real Android-to-renderer handoff — 2026-12-27
+
+- Renderer A1 PR #11 merged as `5548a874a4d1a8731a4b5ee14ff858bacaba4f64`; renderer main push run #127 (ID `52135754605`) passed.
+- Android A1 PR #14 merged as `1ce7f987d0c96dc993aeb90ca3edd824f7f7817b`; branch-head Android CI run #66 (ID `52134249855`) passed before merge.
+- User device run completed successfully: workflow run ID `52135968766`; request ID `3e9144cc-3d8d-4385-aff2-9fd78115c248`; payload SHA-256 `607617c72d89c15c6b5943d383922a9c954b5ffe11280cdfc7f426d572f4b656`.
+- Device log confirms exact workflow run ID returned, successful renderer conclusion, artifact download, manifest request/run identity verification, MP4 extraction/export and request-branch cleanup. Total pipeline duration 100.073 seconds.
+- User-provided MP4: 720x1280, 30 FPS, approximately 17.5 seconds, H.264/AAC. This confirms one real end-to-end request, not multi-request concurrency correctness or visual product acceptance.
+- A1 remains open for two-/three-request interleaving, duplicate/retry/failure/cancel/cleanup scenarios, measured stage-level baseline and user visual acceptance. Do not mark A1 fully accepted yet.
+
+## A2 scene contract implementation — 2026-12-27
+
+- Draft PR #12: https://github.com/mandeep811226-ship-it/ai-video-renderer/pull/12
+- Branch `a2-scene-contract`; head `680418f1626685a2aa4cb9bf5ddd4c7a52ee691b`.
+- Added JSON Schema v1, dependency-free validator, canonical scene hash, legacy Director scene translator, adapter capability compatibility checks, engine-intake fixture and unit tests.
+- Translator preserves the full legacy scene verbatim under `extensions.x-motion-legacy`; missing camera/environment/lighting semantics are explicitly marked unspecified rather than invented.
+- New contract is not connected to production rendering. No engine selected and no production output changed.
+- CI run is pending. A2 is draft/in progress, not complete; exit requires CI green, schema/validator/compatibility tests, and legacy workflow regression evidence.
