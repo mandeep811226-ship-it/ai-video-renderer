@@ -69,3 +69,13 @@ document.querySelector("#sub").textContent="Intake → compression → power →
 }
 window.renderAt=(t)=>{gsap.globalTimeline.time(t,false);renderer.render(scene,camera)};
 window.renderAt(0);
+const gl = renderer.getContext();
+const debugInfo = gl.getExtension("WEBGL_debug_renderer_info");
+window.motionDiagnostics = {
+  webgl_version: gl.getParameter(gl.VERSION),
+  shading_language: gl.getParameter(gl.SHADING_LANGUAGE_VERSION),
+  renderer: debugInfo ? gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) : "unavailable",
+  vendor: debugInfo ? gl.getParameter(debugInfo.UNMASKED_VENDOR_WEBGL) : "unavailable",
+  antialias: gl.getContextAttributes()?.antialias ?? null,
+  max_texture_size: gl.getParameter(gl.MAX_TEXTURE_SIZE)
+};
