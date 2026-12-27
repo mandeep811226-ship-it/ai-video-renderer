@@ -32,10 +32,10 @@ These phase names are taken from existing PR titles and descriptions where avail
 
 ### Android
 
-- PR #2 — Phase 2 UI and renderer integration: open draft; APK CI passed; superseded by Android PR #5.
-- PR #3 — Phase 5 AI Director output contract: open draft; superseded by Android PR #5.
-- PR #4 — Phase 5 AI Director studio integration: open draft; superseded by Android PR #5.
-- PR #5 — Consolidated Phase 2–5 Android integration: open; targets renderer `main`; APK CI pending.
+- PR #2 — Phase 2 UI and renderer integration: closed as superseded.
+- PR #3 — Phase 5 AI Director output contract: closed as superseded.
+- PR #4 — Phase 5 AI Director studio integration: closed as superseded.
+- PR #5 — Consolidated Phase 2–5 Android integration: merged as `3a2439a8cdc69f5994745484d5f387ff6d11c7ac`; PR-head APK CI run #43 passed. A post-merge main-branch APK CI run #45 is in progress.
 
 ## Observed product defects from the user-tested MP4
 
@@ -55,7 +55,7 @@ These phase names are taken from existing PR titles and descriptions where avail
 2. A workflow-dispatch render of a real AI Director job completes successfully.
 3. The manifest confirms expected scenes, animation and narration; output MP4 is non-empty and playable.
 4. The actual MP4 is inspected for topic-specific visuals, coherent scene progression, lighting/context, typography, transitions and absence of redundant per-scene progress UI.
-5. Android app builds from the final branch and points to renderer `main`, not a temporary phase branch.
+5. Android app builds from the final branch and points to renderer `main`, not a temporary phase branch. Consolidated Android PR #5 is merged; PR-head APK CI passed; post-merge main CI is still running.
 6. Android device E2E verifies plan generation → upload → workflow dispatch → run matching → artifact selection/download → export → preview/share.
 7. UI status accurately distinguishes plan generation, upload, queueing, rendering, downloading, completion and failure.
 8. User reviews the output and accepts it. CI success alone is not product acceptance.
