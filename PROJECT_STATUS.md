@@ -313,3 +313,48 @@ See [docs/ARCHITECTURE_AND_MIGRATION_PLAN.md](docs/ARCHITECTURE_AND_MIGRATION_PL
 - Research record commit: `e955033d0c5368441dc1aacfc6bde3743e78bd47`.
 - No production code changed and no real workflow dispatch launched; current connector lacks workflow-dispatch write action.
 - Next permitted work: create an isolated prototype branch and test contract changes only after explicit implementation approval; don't merge or deploy without authorization.
+
+
+## Unified research-driven phases and job handoff — 2026-12-27
+
+The six job-management concerns are integrated into the A0–A8 architecture roadmap, not tracked as a disconnected backend project. No paid backend is planned for the current private/small-use direction. The job/API contract, immutable payload, exact run correlation and artifact identity are prerequisites to A1 and required again in A7/A8.
+
+### Job identity and queue design
+
+- Confirmed current Android code overwrites shared `jobs/current_job.json`, dispatches only quality, then guesses the run by event/timestamp. Renderer reads the same shared file. This is a correctness blocker for concurrent requests.
+- Target: UUID `request_id` separate from existing contract marker `job_id = "reel_app"`; immutable `jobs/requests/<request_id>.json`; SHA-256; workflow inputs for request ID/path/digest/quality; workflow validates and renders exact payload; manifest/timings record request ID, digest, renderer commit and run ID; Android polls exact run and verifies manifest before export.
+- Preferred GitHub-only prototype: unique temporary branch per request from a captured main commit, containing its immutable request file. Dispatch `ref` is branch/tag, not raw SHA. Clean branch only after terminal status and verified delivery.
+- Use GitHub concurrency `queue: max` for one active render and pending runs. Do not promise strict submission FIFO: GitHub documents order by when runs begin waiting, not exact submit time. Strict FIFO would need durable sequencing and a central dispatcher.
+- Test dispatch response under Android's pinned API version before using returned `workflow_run_id`; exact branch/ref and request input are fallback correlation fields. Timestamp/event are secondary only.
+- Acceptance: single job, 2/3 concurrent jobs, duplicate/retry, invalid path/digest/ID, failure/timeout/cancel/cleanup, exact manifest/artifact match and Android device E2E.
+
+### A0–A8 phase status (truthful snapshot)
+
+| Stage | Status | Evidence already available | Remaining work |
+|---|---|---|---|
+| A0 Source audit | In progress | Eight repos pinned/inventoried; selected implementation subsystems, tests/CI inventories and licence risks inspected | Finish file-level relevant source/test/dependency/CI coverage, especially large HyperFrames, Remotion and Three.js |
+| A1 Real baseline | Blocked | Demo CI, sample MP4/manifest review, timing instrumentation | Job identity first; real AI Director dispatch and attributable render evidence |
+| A2 Scene contract | Proposed | Engine-neutral field set and example documented | Formal schema, fixtures, validator, legacy translation and capability/error tests |
+| A3 Controlled prototypes | Not started | Three benchmark scene briefs and candidates selected | Build comparable prototypes and measure quality/performance/resources |
+| A4 Engine decision | Blocked | Candidate roles, licence gates and scorecard documented | A0/A3 evidence and written decision |
+| A5 Adapter integration | Not started | Adapter boundaries proposed | Integrate only benchmark-selected adapter; retain legacy contract |
+| A6 AI Director intelligence | Not started | Semantic/causal/narration requirements documented | Three-topic semantic QA |
+| A7 Performance + Android E2E | Partially prepared | Timing instrumentation merged; current handoff defect identified | Implement identity/queue, run correlation, manifest verification, concurrency/device tests and measured optimization |
+| A8 Product acceptance | Not started | Acceptance checklist and visual scorecard documented | Regression, media, visual, multi-request, device and user sign-off |
+
+No reliable overall percentage: stages have unequal scope and most are not complete. Planning/research documents do not count as implementation or acceptance.
+
+### Immediate execution order
+
+1. Finish A0's remaining relevant source/test/licence coverage.
+2. Implement the smallest safe job-identity and immutable-payload change in a reviewable PR; include workflow inputs, validation and manifest identity.
+3. Add exact dispatch/run correlation and serialized concurrency with truthful FIFO caveat.
+4. Run CI and then real one-, two- and three-request workflow tests; verify artifacts and Android delivery.
+5. Close A1 only after real baseline evidence exists.
+6. Continue A2–A4 prototypes and engine decision; do not begin production adapter migration before benchmark/licence gates.
+
+### Updated plan source
+
+- Architecture and migration plan: `docs/ARCHITECTURE_AND_MIGRATION_PLAN.md` (includes Sections 14–15 for job handoff and phase ledger).
+- Source audit: `docs/SOURCE_CODE_AUDIT_LOG.md`.
+- No production code changed in this documentation update. New production PRs remain subject to CI and review; no merge without explicit user approval.
