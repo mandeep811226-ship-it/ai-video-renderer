@@ -4,6 +4,7 @@ import unicodedata
 from pathlib import Path
 from PIL import Image, ImageDraw
 from scripts.typography import FontResolver, MISSING_GLYPHS
+from scripts.universal_scene import render_universal_scene, validate_universal_scene
 
 JOB_PATH = Path("jobs/current_job.json")
 IMG_DIR = Path("work/images")
@@ -41,6 +42,9 @@ def validate_job(job: dict) -> list[dict]:
     for index, scene in enumerate(scenes):
         if not isinstance(scene, dict):
             raise ValueError(f"Scene {index + 1} must be an object")
+        if scene.get("schema_version") is not None:
+            validate_universal_scene(scene)
+            continue
         sid = scene.get("id", index + 1)
         if isinstance(sid, bool) or not isinstance(sid, int) or sid < 1 or sid > 9999:
             raise ValueError(f"Scene {index + 1} has an invalid id")
@@ -82,6 +86,10 @@ def draw_background(width: int, height: int) -> Image.Image:
 
 
 def render_scene(scene, out_path, width, height, index):
+    if scene.get("schema_version") is not None:
+        render_universal_scene(scene, width, height, out_path,
+                               font_resolver=lambda size, bold: FontResolver(size, bold))
+        return
     scene_id = int(scene.get("id", index + 1))
     accent = str(scene.get("_theme", {}).get("accent") or "#38BDF8")
     if not re.fullmatch(r"#[0-9A-Fa-f]{6}", accent):
