@@ -2,7 +2,7 @@
 <script src="./node_modules/gsap/dist/gsap.min.js"></script><link rel="stylesheet" href="../shared/layout.css"><link rel="stylesheet" href="../shared/titles.css"><link rel="stylesheet" href="../shared/labels.css">
 <style>.scene-label{position:absolute;left:48px;right:48px;top:1080px;text-align:center;color:#f7f1e5;font:24px Arial,sans-serif}.ground{position:absolute;left:35px;right:35px;top:900px;border-top:6px solid #77b89a}</style></head><body>
 <div id="root" data-composition-id="asset-walk-test" data-start="0" data-duration="10" data-width="720" data-height="1280"><div class="motion-grid"></div><h1 class="motion-title">ASSET WALK TEST</h1><div class="motion-phase" style="position:absolute;left:50px;top:210px">10 SECOND DETERMINISTIC SCENE</div><div class="ground"></div><div class="scene-label">Man walks to the house · bird flies past · tree sways</div></div>
-<script src="../shared/assets.js"></script><script>
+<script src="shared/assets.js"></script><script>
 (async()=>{
  const root=document.querySelector("#root"),tl=gsap.timeline({paused:true});
  const tree=await MotionAssets.add(tl,{name:"tree",x:470,y:650,size:190,facing:"right",action:"sway",start:0,duration:10,container:root,preview:true});
