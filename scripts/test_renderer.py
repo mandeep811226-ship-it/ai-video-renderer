@@ -98,8 +98,8 @@ class RendererValidationTests(unittest.TestCase):
         )
 
         rendered_text = font.draw.call_args.args[2]
-        self.assertEqual(rendered_text, "First caption line\\nSecond caption line")
-        self.assertEqual(rendered_text.count("\\n"), 1)
+        self.assertEqual(rendered_text, "First caption line\nSecond caption line")
+        self.assertEqual(rendered_text.count("\n"), 1)
 
     def test_generic_visual_shapes_render(self):
         from scripts.motion_engine import render_frame
