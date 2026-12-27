@@ -169,12 +169,12 @@ if (kind === "mountain") {
       -9+i*4.5,7,-20-i*3);
     beam.rotation.z=.24; beam.rotation.x=-.12;
   }
-  camera.position.set(0,1.2,18); camera.lookAt(0,1,-22);
+  camera.position.set(0,2.0,25); camera.lookAt(0,1,-22);
   setText("A WORLD IN LAYERS","Foreground foliage, varied tree crowns and distant haze create depth.");
   update=t=>{
     camera.position.x=1.6*Math.sin(t*.22);
-    camera.position.z=18-t*.68;
-    camera.position.y=1.2+.28*Math.sin(t*.5);
+    camera.position.z=25-t*.45;
+    camera.position.y=2.0+.22*Math.sin(t*.5);
     camera.lookAt(.4*Math.sin(t*.18),.5,-22);
     trees.forEach(({crown,phase})=>{crown.rotation.z=.035*Math.sin(t*1.7+phase);crown.rotation.x=.025*Math.cos(t*1.3+phase)});
   };
