@@ -90,6 +90,7 @@ jobs:
           assert (video["width"], video["height"]) == (720, 1280), video
           assert abs(duration - 20.0) <= 0.25, duration
           assert video["r_frame_rate"] == "30/1", video
+          assert any(s.get("codec_type") == "audio" for s in data["streams"]), data["streams"]
           print(f"Verified {video['width']}x{video['height']} @ {video['r_frame_rate']} for {duration:.3f}s")
           PY
           python - <<'PY'
