@@ -74,7 +74,7 @@ def validate_director_job(job: dict) -> dict:
                 values = visual.get("values")
                 if not isinstance(values, list) or not 1 <= len(values) <= 8:
                     raise ValueError(f"scene {sid} bar_chart requires 1..8 values")
-                if any(isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0 for v in values) or max(values) <= 0:
+                if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or v < 0 for v in values) or max(values) <= 0:
                     raise ValueError(f"scene {sid} bar_chart values must be non-negative and not all zero")
         callouts = scene.get("callouts", [])
         if not isinstance(callouts, list) or len(callouts) > 12:
