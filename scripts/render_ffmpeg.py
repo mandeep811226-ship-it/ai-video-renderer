@@ -5,7 +5,11 @@ import subprocess
 from pathlib import Path
 
 import edge_tts
-from scripts.motion_engine import render_animated_clip
+
+try:
+    from scripts.motion_engine import render_animated_clip
+except ModuleNotFoundError:  # Support: python scripts/render_ffmpeg.py
+    from motion_engine import render_animated_clip
 
 JOB_PATH = Path("jobs/current_job.json")
 IMG_DIR = Path("work/images")
