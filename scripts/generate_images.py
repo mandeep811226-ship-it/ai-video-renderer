@@ -72,6 +72,17 @@ def validate_job(job: dict) -> list[dict]:
             visual_type = str(visual.get("type", "")).lower()
             if visual_type not in SUPPORTED_VISUALS:
                 raise ValueError(f"Scene {sid} has unsupported visual type: {visual_type}")
+            if visual_type == "shape":
+                from scripts.motion_engine import SUPPORTED_SHAPES
+                shape = str(visual.get("shape", "circle")).lower()
+                if shape not in SUPPORTED_SHAPES:
+                    raise ValueError(f"Scene {sid} visual {visual_index + 1} has unsupported shape: {shape}")
+            if visual_type == "bar_chart":
+                values = visual.get("values", [3, 5, 4, 8])
+                if not isinstance(values, list) or not values or len(values) > 8:
+                    raise ValueError(f"Scene {sid} visual {visual_index + 1} bar_chart values must contain 1 to 8 numbers")
+                if any(isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0 for v in values) or max(values, default=0) <= 0:
+                    raise ValueError(f"Scene {sid} visual {visual_index + 1} bar_chart values must be non-negative and not all zero")
             motion = str(visual.get("motion", "pop")).lower()
             if motion not in SUPPORTED_MOTIONS:
                 raise ValueError(f"Scene {sid} visual {visual_index + 1} has unsupported motion: {motion}")
