@@ -2,7 +2,7 @@
 import unittest
 
 from scripts.generate_images import validate_job
-from scripts.render_ffmpeg import sanitize_narration, choose_voice
+from scripts.render_ffmpeg import sanitize_narration, choose_voice, scene_narration
 from PIL import ImageChops
 from scripts.motion_engine import render_frame
 
@@ -181,6 +181,11 @@ class RendererValidationTests(unittest.TestCase):
             first = render_frame(scene, .1, 2, 240, 426, 2)
             later = render_frame(scene, 1.4, 2, 240, 426, 2)
             self.assertIsNotNone(ImageChops.difference(first, later).getbbox())
+
+    def test_ai_director_caption_is_used_as_narration_fallback(self):
+        self.assertEqual(scene_narration({"caption": "Explain this clearly", "title": "Short title"}), "Explain this clearly")
+        self.assertEqual(scene_narration({"title": "Title only"}), "Title only")
+        self.assertEqual(scene_narration({"narration": "Explicit voiceover", "caption": "Caption"}), "Explicit voiceover")
 
     def test_sanitizes_narration_markup(self):
         self.assertEqual(sanitize_narration("**Hello** <b>world</b>"), "Hello world")
