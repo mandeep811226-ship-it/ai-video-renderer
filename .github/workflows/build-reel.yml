@@ -59,7 +59,7 @@ jobs:
         run: python -m scripts.test_typography
 
       - name: Fetch or generate scene images
-        run: python scripts/generate_images.py
+        run: python -m scripts.generate_images
 
       - name: Render 9:16 MP4 with voiceover
         run: python scripts/render_ffmpeg.py
