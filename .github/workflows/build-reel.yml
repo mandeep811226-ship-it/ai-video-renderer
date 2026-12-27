@@ -212,6 +212,8 @@ jobs:
           path: |
             output/output.mp4
             output/manifest.json
+            output/render_timings.json
+            work/image_generation_timings.json
             output/universal-gearbox.mp4
             output/universal-gearbox-manifest.json
             output/legacy-output.mp4
