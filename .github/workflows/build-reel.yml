@@ -6,6 +6,7 @@ on:
       - phase-2-universal-scene-foundation
       - phase-3-universal-motion-integration
       - phase-4-generic-visual-library
+      - phase-5-ai-director-contract
   pull_request:
     branches:
       - main
@@ -134,7 +135,9 @@ jobs:
         run: python -m scripts.test_typography
 
       - name: Run renderer regression tests
-        run: python -m unittest scripts.test_renderer scripts.test_universal_scene -v\n          python -m unittest discover -s tests -p 'test_ai_director_contract.py' -v
+        run: |
+          python -m unittest scripts.test_renderer scripts.test_universal_scene -v
+          python -m unittest discover -s tests -p 'test_ai_director_contract.py' -v
 
       - name: Render universal gearbox example
         run: |
