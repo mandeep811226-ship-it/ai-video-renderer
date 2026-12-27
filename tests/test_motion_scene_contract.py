@@ -1,7 +1,7 @@
 import copy
 import unittest
 
-from scripts.motion_scene_contract import canonical_json_sha256, translate_legacy_director_scene, validate_scene
+from scripts.motion_scene_contract import canonical_json_sha256, translate_legacy_director_scene, validate_adapter_compatibility, validate_scene
 
 
 def valid_scene():
@@ -49,6 +49,19 @@ class MotionSceneContractTests(unittest.TestCase):
         canonical = translate_legacy_director_scene(legacy)
         self.assertEqual(canonical["extensions"]["x-motion-legacy"], legacy)
         self.assertEqual(canonical["duration_frames"], 150)
+
+    def test_rejects_adapter_missing_required_feature(self):
+        scene = valid_scene()
+        scene["required_features"] = ["camera_motion", "depth_layers"]
+        result = validate_adapter_compatibility(scene, {"adapter_id": "flat", "supported_scene_kinds": ["scientific_visual"], "supported_fps": [30], "max_duration_frames": 300, "features": ["camera_motion"]})
+        self.assertFalse(result["compatible"])
+        self.assertEqual(result["missing_features"], ["depth_layers"])
+
+    def test_accepts_compatible_adapter(self):
+        scene = valid_scene()
+        scene["required_features"] = ["camera_motion"]
+        result = validate_adapter_compatibility(scene, {"adapter_id": "3d", "supported_scene_kinds": ["scientific_visual"], "supported_fps": [30], "max_duration_frames": 300, "features": ["camera_motion"]})
+        self.assertTrue(result["compatible"])
 
     def test_canonical_hash_is_stable(self):
         scene = valid_scene()
