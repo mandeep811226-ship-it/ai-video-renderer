@@ -2,34 +2,59 @@
   "job_id": "reel_app",
   "aspect_ratio": "9:16",
   "quality": "preview_720p",
+  "mode": "motion",
   "theme": {
     "font_color": "white",
-    "box_color": "black@0.65"
+    "accent": "#8B7CFF",
+    "bg_color": "#0F172A"
   },
   "scenes": [
     {
       "id": 1,
-      "duration_sec": 4,
-      "caption": "Sunlight hits the leaf",
-      "image_prompt": "vertical 9:16 cinematic photography of a sunbeam striking a green leaf surface, water droplets, cellular detail, high dynamic range, ultra HD",
-      "image_url": "",
-      "motion": "zoom_in"
+      "duration_sec": 5,
+      "template": "hook_card",
+      "title": "How Plants Make Food",
+      "bullets": [],
+      "narration": "Ever wonder how a tiny leaf turns sunlight into energy? It all starts with photosynthesis.",
+      "sfx": "whoosh"
     },
     {
       "id": 2,
-      "duration_sec": 4,
-      "caption": "Chloroplasts ignite light reactions",
-      "image_prompt": "vertical 9:16 cinematic photography of a chloroplast inside a plant cell, glowing green organelles, light reactions, microscopic lens, high detail, ultra HD",
-      "image_url": "",
-      "motion": "zoom_in"
+      "duration_sec": 5,
+      "template": "bullet_list",
+      "title": "Ingredients Needed",
+      "bullets": [
+        "Sunlight",
+        "Carbon dioxide",
+        "Water"
+      ],
+      "narration": "Plants need three main ingredients: sunlight, carbon dioxide from the air, and water from the soil.",
+      "sfx": "pop"
     },
     {
       "id": 3,
-      "duration_sec": 4,
-      "caption": "Glucose forms, oxygen releases",
-      "image_prompt": "vertical 9:16 cinematic photography of glucose molecules and oxygen bubbles emerging from a green leaf, floating particles, surreal macro, high detail, ultra HD",
-      "image_url": "",
-      "motion": "zoom_in"
+      "duration_sec": 5,
+      "template": "diagram_card",
+      "title": "The Photosynthesis Process",
+      "bullets": [
+        "Light absorbed by chlorophyll",
+        "CO2 and water enter the leaf",
+        "Glucose and oxygen are made"
+      ],
+      "narration": "Chlorophyll captures light energy. Carbon dioxide and water combine to create glucose for food, releasing oxygen into the air.",
+      "sfx": "chime"
+    },
+    {
+      "id": 4,
+      "duration_sec": 5,
+      "template": "comparison",
+      "title": "The Result",
+      "bullets": [
+        "Before: sunlight goes unused",
+        "After: plant grows and air gets cleaner"
+      ],
+      "narration": "Without photosynthesis, plants couldn't grow. With it, they feed themselves and help clean our air.",
+      "sfx": "pop"
     }
   ]
 }

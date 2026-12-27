@@ -24,11 +24,87 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Setup FFmpeg
-        uses: FedericoCarboni/setup-ffmpeg@v3
+      - name: Check and install FFmpeg and system fonts
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p diagnostics
+          REPORT="diagnostics/system-setup.txt"
 
-      - name: Install dependencies
-        run: pip install pillow edge-tts
+          {
+            echo "=== RUNNER ==="
+            echo "ImageOS=${ImageOS:-unknown}"
+            echo "ImageVersion=${ImageVersion:-unknown}"
+            echo "Kernel=$(uname -a)"
+            echo
+
+            echo "=== PRE-INSTALL CHECKS ==="
+            NEED_APT=0
+            if command -v ffmpeg >/dev/null 2>&1; then
+              echo "FFMPEG_PREINSTALLED=true"
+              ffmpeg -version | head -n 2
+            else
+              echo "FFMPEG_PREINSTALLED=false"
+              NEED_APT=1
+            fi
+
+            FONT_PACKAGES=(
+              fonts-dejavu-core
+              fonts-noto-core
+              fonts-stix
+              fonts-noto-extra
+            )
+            MISSING_FONT_PACKAGES=()
+            for package in "${FONT_PACKAGES[@]}"; do
+              if dpkg-query -W -f='${Status}' "$package" 2>/dev/null | grep -q "install ok installed"; then
+                echo "FONT_PACKAGE_PRESENT=$package"
+              else
+                echo "FONT_PACKAGE_MISSING=$package"
+                MISSING_FONT_PACKAGES+=("$package")
+                NEED_APT=1
+              fi
+            done
+
+            echo
+            echo "=== INSTALL DECISION ==="
+            if [ "$NEED_APT" -eq 1 ]; then
+              echo "APT_INSTALL_REQUIRED=true"
+              echo "Installing only missing system packages..."
+              sudo apt-get update
+              if ! command -v ffmpeg >/dev/null 2>&1; then
+                sudo apt-get install -y ffmpeg
+              fi
+              if [ "${#MISSING_FONT_PACKAGES[@]}" -gt 0 ]; then
+                sudo apt-get install -y "${MISSING_FONT_PACKAGES[@]}"
+              fi
+            else
+              echo "APT_INSTALL_REQUIRED=false"
+              echo "FFmpeg and required font packages were already available."
+            fi
+
+            echo
+            echo "=== FINAL PACKAGE VERSIONS ==="
+            ffmpeg -version | head -n 2
+            for package in "${FONT_PACKAGES[@]}"; do
+              dpkg-query -W -f='${binary:Package} ${Version} ${Status}\n' "$package" 2>/dev/null || true
+            done
+
+            echo
+            echo "=== FONT RESOLUTION ==="
+            fc-cache -f
+            fc-match "Noto Sans"
+            fc-match "Noto Sans Devanagari"
+            fc-match "STIX Two Math"
+            fc-match "DejaVu Sans"
+          } 2>&1 | tee "$REPORT"
+
+          {
+            echo "### System setup diagnostics"
+            cat "$REPORT"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Install Python dependencies
+        run: pip install pillow edge-tts fontTools regex
 
       - name: Apply quality input
         env:
@@ -46,15 +122,32 @@ jobs:
               p.write_text(json.dumps(d, indent=2), encoding="utf-8")
           EOF
 
+      - name: Run typography regression test
+        run: python -m scripts.test_typography
+
+      - name: Run renderer regression tests
+        run: python -m unittest scripts.test_renderer -v
+
       - name: Fetch or generate scene images
-        run: python scripts/generate_images.py
+        run: python -m scripts.generate_images
 
       - name: Render 9:16 MP4 with voiceover
         run: python scripts/render_ffmpeg.py
 
-      - name: Upload MP4 artifact
+      - name: Verify final render
+        run: |
+          test -s output/output.mp4
+          test -s output/manifest.json
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_type -of csv=p=0 output/output.mp4 | grep -q video
+          ffprobe -v error -select_streams a:0 -show_entries stream=codec_type -of csv=p=0 output/output.mp4 | grep -q audio
+
+      - name: Upload render artifacts
         uses: actions/upload-artifact@v4
         with:
           name: reel-output
-          path: output/output.mp4
+          path: |
+            output/output.mp4
+            output/manifest.json
+            work/typography-regression.png
+            diagnostics/system-setup.txt
           retention-days: 3
