@@ -123,10 +123,22 @@ def main() -> None:
     clip_paths: list[Path] = []
     audio_paths: list[Path] = []
     voice_successes = 0
+    silent_narration_scenes: list[int] = []
+    seen_scene_ids = set()
+    if not isinstance(scenes, list) or not scenes:
+        raise ValueError("Job must contain a non-empty scenes list")
 
     for index, scene in enumerate(scenes):
-        sid = int(scene.get("id", index + 1))
-        duration = max(2.5, float(scene.get("duration_sec", 4)))
+        if not isinstance(scene, dict):
+            raise ValueError(f"Scene {index + 1} must be an object")
+        sid = scene.get("id", index + 1)
+        if isinstance(sid, bool) or not isinstance(sid, int) or sid < 1 or sid in seen_scene_ids:
+            raise ValueError(f"Invalid or duplicate scene id: {sid}")
+        seen_scene_ids.add(sid)
+        raw_duration = scene.get("duration_sec", 4)
+        if isinstance(raw_duration, bool) or not isinstance(raw_duration, (int, float)) or not 2.5 <= raw_duration <= 60:
+            raise ValueError(f"Scene {sid} duration must be between 2.5 and 60 seconds")
+        duration = float(raw_duration)
         spoken_text = sanitize_narration(scene.get("narration") or scene.get("title") or "")
         voice_path = AUDIO_DIR / f"vo_{sid:02d}.mp3"
         has_voice = False
@@ -136,7 +148,8 @@ def main() -> None:
                 voice_successes += 1
                 duration = max(duration, probe_duration(voice_path) + 0.35)
             else:
-                warnings.append(f"Scene {sid}: narration synthesis failed after retries")
+                warnings.append(f"Scene {sid}: narration synthesis failed after retries; silence inserted")
+                silent_narration_scenes.append(sid)
 
         image_path = IMG_DIR / f"scene_{sid:02d}.jpg"
         if not image_path.exists():
@@ -192,7 +205,10 @@ def main() -> None:
         "loudness_lufs": round(loudness, 1),
         "warnings": warnings,
         "fallback_scenes": fallback_scenes,
-        "missing_glyphs": state.get("missing_glyphs", [])
+        "missing_glyphs": state.get("missing_glyphs", []),
+        "silent_narration_scenes": silent_narration_scenes,
+        "voice_scenes": voice_successes,
+        "total_scenes": len(scenes)
     }
     (OUT_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"Done! Rendered {output}; manifest={OUT_DIR / 'manifest.json'}; voice_scenes={voice_successes}")
