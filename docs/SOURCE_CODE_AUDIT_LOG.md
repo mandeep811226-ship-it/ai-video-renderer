@@ -267,3 +267,38 @@ Some anticipated paths from the initial inventory were not present at the pinned
 - HyperFrames: capture module line-range review, browser process management, distributed workers, tests/CI and dependency cycle remediation remain open.
 - Claude Animation Skills / Claude Animated Shorts / Manim: complete targeted test, asset, licence and lifecycle review.
 - Audit remains in progress; source sampling is not exhaustive review, and no engine is selected.
+
+
+## Additional source inspection — sixth pass (2026-12-27)
+
+| Repository | File | Blob SHA | Findings |
+|---|---|---|---|
+| HyperFrames | `packages/engine/src/services/browserManager.ts` | `e3c8be546d61ae433c7731637abe03e2cdfb7baf` | Browser manager resolves Chrome, configures launch environment/sandbox/network restrictions, probes hardware WebGL, and uses pooled browser leases. It distinguishes software WebGL implementations and has GPU probe timeout handling. This is materially more operationally mature than a bare Puppeteer launch, but host-specific GPU and sandbox branches increase support surface. |
+| HyperFrames | `packages/engine/src/services/browserLeasePool.ts` | `f2e37af5fd1342a42fd29905cc1c07985447783c` | Browser leases are keyed by a launch fingerprint including executable, args, timeouts, capture mode and network profile. Refcounts, abortable acquisition, drain/close and force-close handling reduce accidental browser teardown and leaks. This is a strong reusable lifecycle pattern. |
+| HyperFrames | `packages/engine/src/services/beginFramePlatform.ts` | `3a90242071e3fa549180a1a6bdcf3b80377afab0` | BeginFrame is enabled on Linux and conditionally on Windows; other platforms require a different capture path. MOTION CI should pin Linux Chromium and explicitly test fallback behavior rather than assume BeginFrame universally works. |
+| HyperFrames | `packages/producer/src/services/render/stages/captureStage.ts` | `bed0054cb03963be28f5a34d174123a8b1c74d87` | Capture stage supports sequential capture, multi-worker adaptive retry, fresh-session recovery from first missing frame, progress reporting and capture attempt metrics. It documents a dependency cycle where the stage imports adaptive retry helpers from the orchestrator; this remains a maintainability concern. |
+| Remotion | `packages/renderer/src/pool.ts` | `e891d1f3de6d3bd7d22dfa6a6661b7fc17477b59` | Simple FIFO page pool hands free browser pages to waiters and avoids returning closed pages. This is only one layer of scheduling; browser crash replacement and frame retry live in the higher-level render loop. |
+| Remotion | `packages/renderer/src/prepare-server.ts` | `f524c9ab0721f0cbc9133df8c41d656bc178ac85` | Prepares local or remote bundle serving, download maps, source maps, compositor and cleanup. It closes resources and cleans temporary download maps on server shutdown, with cleanup on startup failure. The renderer lifecycle includes asset-serving and compositor resources, not just page rendering. |
+| Remotion | `packages/renderer/src/preprocess-audio-track.ts` | `c117e6025366a8f7c530e533b6b07afc05a57dc1` | Audio is preprocessed as part of the renderer pipeline; audio asset preparation is a distinct stage from frame capture and final mux. Further line-level review is still required before adopting its exact strategy. |
+| Remotion | `packages/renderer/src/stitch-frames-to-video.ts` | `89ab6e699284ff4619fcb90b57fc8126e2c1ee7f` | Stitching has explicit codec, pixel format, hardware acceleration, audio, cancellation, bitrate, metadata and output options. It wraps FFmpeg delivery as a configurable stage. This overlaps with MOTION's existing FFmpeg layer; reuse should be limited to validated ideas rather than wholesale adoption. |
+| REA Video | `rea_video/pipeline.py` | `6e891775856ba8ccb23d007bc5933dc5926ab77b` | End-to-end analysis combines source hashing, shot-level features, audio, OCR, face/entity tracking, motion, optional VLM and report/plan generation. VLM calls are budgeted and prioritised toward uncertain shots rather than simply processing the first N. This is an analysis/forensics pipeline, not a rendering engine. |
+| REA Video | `rea_video/shots.py` | `642126accc955671d5f4daa0863027be7dec246a` | Shot detection combines thumbnail colour-histogram distance and pixel difference, with adaptive local thresholds and explicit fade/dissolve/wipe handling. It tracks actual per-frame PTS for variable-frame-rate footage and distinguishes short shots/jump cuts. Useful for post-render scene-boundary and transition QA, but not a substitute for semantic scene planning. |
+| Blender MCP | `src/blender_mcp/renderboy.py` | `18ca26763cc890541d08b3f03123af85175c3b32` | RenderBoy integration submits cloud Cycles jobs with idempotency keys, resumable handles, spend/GPU limits and polling. It is a third-party paid cloud dependency, not local Blender batch rendering; exclude from MOTION core unless cost, data handling and provider terms are separately approved. |
+| Blender MCP | `src/blender_mcp/blender_scripts.py` | `5ff22b3648a47c7d79d6229e6d7737f0b218c643` | Observation tools are generated as Python scripts and executed inside Blender through `execute_code`, with JSON arguments and a result marker. This confirms that the integration is a code-execution bridge and reinforces the requirement to keep it isolated from untrusted user/job content. |
+
+### Additional conclusions
+
+- HyperFrames is currently the strongest browser-capture reference for MOTION: deterministic BeginFrame capture, browser leases, adaptive recovery and explicit GPU/sandbox diagnostics. It is still a large, complex framework; benchmark a narrow adapter, not a wholesale migration.
+- HyperFrames' BeginFrame platform support is not universal. Our first benchmark target should be Linux CI with pinned Chromium and bundled fonts; fallback capture must be reported and scored separately.
+- Remotion offers a cohesive rendering control plane, asset-serving/compositor lifecycle and configurable FFmpeg delivery. It remains a candidate, but no evidence yet proves it outperforms our current renderer or HyperFrames for our scenes.
+- REA Video can inform QA tooling: shot boundaries, transition classification, actual PTS handling, uncertain-shot prioritisation and source provenance. Its large CV/ASR/VLM stack should stay offline and optional.
+- Blender MCP is useful for interactive authoring/inspection and may inform a separate Blender batch adapter. Its RenderBoy cloud feature is out of scope for the core design because it introduces paid external GPU infrastructure and separate data/cost considerations.
+
+### Remaining audit items
+
+- HyperFrames: inspect capture lifecycle's remaining implementation sections, streaming encode gate, worker distribution, test fixtures/CI and dependency-cycle boundaries.
+- Remotion: inspect browser creation/reuse, frame manager and retry tests, FFmpeg audio mux, licensing terms in current docs/package metadata and test matrix.
+- REA Video: inspect VLM/OCR/ASR adapter boundaries, `tests/` inventory and representative tests; determine which dependencies are truly required for a minimal offline analysis mode.
+- Blender MCP: inspect bundled addon socket listener/dispatch, safe-mode invocation coverage, test inventory and exact scope of `LICENSE` versus `LICENSE-MIT`.
+- Other repositories: finish targeted lifecycle, asset provenance, tests and licence checks for Claude Animation Skills, Claude Animated Shorts, Manim and candidate alternatives.
+- No engine has been selected; no production code has been changed.
