@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "fps": 30,
+  "duration_seconds": 20,
+  "segments": [
+    {"id":"intro","start":0,"duration":4,"text":"A four-stroke engine completes one cycle in two crankshaft revolutions."},
+    {"id":"intake","start":4,"duration":4,"text":"Intake. The piston moves down. The intake valve opens and draws in the air-fuel mixture."},
+    {"id":"compression","start":8,"duration":4,"text":"Compression. Both valves close. The rising piston squeezes the mixture."},
+    {"id":"power","start":12,"duration":4,"text":"Power. A spark ignites the mixture. Expanding gas drives the piston down."},
+    {"id":"exhaust","start":16,"duration":4,"text":"Exhaust. The exhaust valve opens. The rising piston pushes burnt gases out."}
+  ]
+}
