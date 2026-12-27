@@ -36,8 +36,8 @@ jobs:
         working-directory: hyperframes/engine
         run: npm install --no-audit --no-fund
 
-      - name: Install Edge TTS
-        run: python -m pip install --disable-pip-version-check edge-tts
+      - name: Install render verification dependencies
+        run: python -m pip install --disable-pip-version-check edge-tts pillow
 
       - name: Generate timed stroke narration
         working-directory: hyperframes/engine
