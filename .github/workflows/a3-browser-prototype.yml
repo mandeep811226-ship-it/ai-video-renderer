@@ -26,6 +26,11 @@ jobs:
       - name: Install Chromium and runtime dependencies
         working-directory: prototypes/a3/browser
         run: npx playwright install --with-deps chromium
+      - name: Install FFmpeg encoder
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          ffmpeg -version | head -n 2
       - name: Install English, Devanagari and math fonts
         run: |
           sudo apt-get update
