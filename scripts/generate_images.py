@@ -2,7 +2,8 @@ import json
 import re
 import unicodedata
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
+from scripts.typography import FontResolver
 
 JOB_PATH = Path("jobs/current_job.json")
 IMG_DIR = Path("work/images")
@@ -24,36 +25,8 @@ def sanitize_text(value: object) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
-def load_font(size: int, bold: bool = False, devanagari: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
-    latin = [
-        "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-    ]
-    hindi = [
-        "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf" if bold else "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf",
-        "/usr/share/fonts/truetype/noto/NotoSansDevanagariUI-Bold.ttf" if bold else "/usr/share/fonts/truetype/noto/NotoSansDevanagariUI-Regular.ttf",
-    ]
-    candidates = hindi + latin if devanagari else latin
-    for candidate in candidates:
-        if Path(candidate).exists():
-            return ImageFont.truetype(candidate, size=size)
-    return ImageFont.load_default()
-
-
-def wrap_text(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.ImageFont, max_width: int) -> list[str]:
-    words = text.split()
-    lines: list[str] = []
-    current = ""
-    for word in words:
-        test = f"{current} {word}".strip()
-        if draw.textbbox((0, 0), test, font=font)[2] <= max_width or not current:
-            current = test
-        else:
-            lines.append(current)
-            current = word
-    if current:
-        lines.append(current)
-    return lines or [""]
+def wrap_text(draw: ImageDraw.ImageDraw, text: str, resolver: FontResolver, max_width: int, scene_id: int = 0) -> list[str]:
+    return resolver.wrap(draw, text, max_width, scene_id)
 
 
 def draw_background(width: int, height: int) -> Image.Image:
@@ -87,9 +60,9 @@ def render_scene(scene: dict, out_path: Path, width: int, height: int, index: in
     small_font = load_font(int(width * .026), True, False)
 
     draw.rounded_rectangle((margin, int(height * .075), margin + int(width * .17), int(height * .083)), radius=8, fill=accent)
-    draw.text((margin, int(height * .105)), f"IDEA {index + 1:02d}", font=small_font, fill=(160, 190, 215, 255))
+    small_font.draw(draw, (margin, int(height * .105)), f"IDEA {index + 1:02d}", scene_id, fill=(160, 190, 215, 255))
     title_y = int(height * .20)
-    title_lines = wrap_text(draw, title, title_font, int(width * .82))
+    title_lines = wrap_text(draw, title, title_font, int(width * .82), scene_id)
     draw.multiline_text((margin, title_y), "\n".join(title_lines), font=title_font, fill=(248, 250, 252, 255), spacing=int(width * .018))
 
     content_top = title_y + len(title_lines) * int(width * .095) + int(height * .045)
@@ -108,7 +81,7 @@ def render_scene(scene: dict, out_path: Path, width: int, height: int, index: in
             x = (width - node_w) // 2
             draw.rounded_rectangle((x, y, x + node_w, y + node_h), radius=22, fill=(24, 53, 77, 255), outline=accent, width=3)
             label_font = load_font(int(width * .039), False, any("\u0900" <= ch <= "\u097F" for ch in label))
-            lines = wrap_text(draw, label, label_font, node_w - 42)
+            lines = wrap_text(draw, label, label_font, node_w - 42, scene_id)
             bbox = draw.multiline_textbbox((0, 0), "\n".join(lines), font=label_font, spacing=5, align="center")
             th = bbox[3] - bbox[1]
             draw.multiline_text((width // 2, y + (node_h - th) // 2), "\n".join(lines), font=label_font, fill=(245, 249, 252, 255), anchor="ma", align="center", spacing=5)
@@ -125,15 +98,15 @@ def render_scene(scene: dict, out_path: Path, width: int, height: int, index: in
         y = content_top + int(height * .045)
         for item in items:
             draw.ellipse((margin + 24, y + 10, margin + 48, y + 34), fill=accent)
-            lines = wrap_text(draw, item, body_font, int(width * .68))
+            lines = wrap_text(draw, item, body_font, int(width * .68), scene_id)
             draw.multiline_text((margin + 75, y), "\n".join(lines), font=body_font, fill=(235, 242, 248, 255), spacing=8)
             y += row_h
     else:
-        draw.text((margin + 30, content_top + int(height * .09)), "REMEMBER THIS", font=small_font, fill=accent)
-        short_lines = wrap_text(draw, title, body_font, int(width * .72))
+        small_font.draw(draw, (margin + 30, content_top + int(height * .09)), "REMEMBER THIS", scene_id, fill=accent)
+        short_lines = wrap_text(draw, title, body_font, int(width * .72), scene_id)
         draw.multiline_text((margin + 30, content_top + int(height * .16)), "\n".join(short_lines), font=body_font, fill=(235, 242, 248, 255), spacing=10)
 
-    draw.text((margin, int(height * .93)), "AI VIDEO STUDIO", font=small_font, fill=(145, 165, 185, 220))
+    small_font.draw(draw, (margin, int(height * .93)), "AI VIDEO STUDIO", scene_id, fill=(145, 165, 185, 220))
     image.save(out_path, quality=94)
 
 
@@ -146,6 +119,7 @@ def main() -> None:
 
     fallback_scenes: list[int] = []
     warnings: list[str] = []
+    missing_glyphs: list[dict[str, str]] = []
     for index, scene in enumerate(scenes):
         sid = int(scene.get("id", index + 1))
         out_path = IMG_DIR / f"scene_{sid:02d}.jpg"
@@ -162,7 +136,7 @@ def main() -> None:
             render_scene(fallback_scene, out_path, width, height, index)
 
     STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    STATE_PATH.write_text(json.dumps({"warnings": warnings, "fallback_scenes": fallback_scenes}, indent=2), encoding="utf-8")
+    STATE_PATH.write_text(json.dumps({"warnings": warnings, "fallback_scenes": fallback_scenes, "missing_glyphs": missing_glyphs}, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"Rendered {len(scenes)} scene cards at {width}x{height}; fallbacks={fallback_scenes}")
 
 
