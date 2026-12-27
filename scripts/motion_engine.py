@@ -16,6 +16,11 @@ from typing import Any
 from PIL import Image, ImageDraw
 
 try:
+    from scripts.motion_rules import ease_out as rule_ease_out, seeded, spring, wave
+except ModuleNotFoundError:
+    from motion_rules import ease_out as rule_ease_out, seeded, spring, wave
+
+try:
     from scripts.typography import FontResolver
 except ModuleNotFoundError:  # Support imports when the script directory is sys.path[0].
     from typography import FontResolver
@@ -36,8 +41,7 @@ def clamp(value: float, low: float = 0.0, high: float = 1.0) -> float:
 
 
 def ease_out(value: float) -> float:
-    t = clamp(value)
-    return 1.0 - (1.0 - t) ** 3
+    return rule_ease_out(value)
 
 
 def rgba(hex_color: str, alpha: int = 255) -> tuple[int, int, int, int]:
@@ -216,15 +220,36 @@ def _draw_visual(draw: ImageDraw.ImageDraw, item: dict, t: float,
     size = max(10, int(width * float(item.get("size", .08))))
     color = rgba(item.get("color", "#62D9A8"))
     motion = str(item.get("motion", "pop")).lower()
-    if motion in {"rise", "float"}:
-        y = int(y + (1.0 - ease_out(local)) * height * .14 - math.sin(t*2.2) * height*.018)
+    # A stable per-object phase prevents a crowd of particles from moving in lockstep.
+    phase = seeded(int(item.get("seed", scene_id * 97)), 13)
+    if motion == "rise":
+        y = int(y + (1.0 - ease_out(local)) * height * .14)
+    elif motion == "float":
+        y = int(y + (1.0 - ease_out(local)) * height * .10
+                - wave(t, 4.8, phase) * height * .012)
+        x += int(wave(t, 6.2, phase + .31) * width * .008)
     elif motion == "slide":
         x = int(x - (1.0 - ease_out(local)) * width * .2)
     elif motion == "pulse":
-        size = int(size * (1 + .09 * math.sin(t * 4.0)))
+        size = int(size * (1 + .045 * wave(t, 1.55, phase)))
     elif motion == "orbit":
-        x += int(math.cos(t*1.5) * width*.035)
-        y += int(math.sin(t*1.5) * height*.025)
+        x += int(math.cos(t * 1.5 + phase * math.tau) * width * .035)
+        y += int(math.sin(t * 1.5 + phase * math.tau) * height * .025)
+    elif motion == "pop":
+        size = max(1, int(size * (.35 + .65 * spring(local, 10.0, 10.0))))
+    elif motion == "grow":
+        size = max(1, int(size * (.12 + .88 * ease_out(local))))
+    elif motion == "breathe":
+        size = max(1, int(size * (1 + .025 * wave(t, 3.6, phase))))
+    elif motion == "sway":
+        x += int(math.sin(t * 1.7 + phase * math.tau) * width * .012)
+    elif motion == "drift":
+        x += int(wave(t, 7.0, phase) * width * .018)
+        y += int(wave(t, 8.5, phase + .27) * height * .012)
+    elif motion == "fall":
+        y += int(height * .28 * local * local)
+    elif motion == "spring":
+        size = max(1, int(size * (.45 + .55 * spring(local, 7.0, 13.0))))
 
     if kind == "sun":
         _draw_sun(draw, item, local, t, width, height)
