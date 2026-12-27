@@ -289,3 +289,64 @@ A prototype failing subject recognisability or action clarity cannot win solely 
 6. Whether REA Video adds enough value for routine analysis or remains optional.
 
 These decisions remain open until source audit and controlled prototypes are complete.
+
+
+## 14. Job identity, queueing and Android handoff (cross-cutting requirement)
+
+This is not a separate backend phase. It is part of the job/API contract and must be completed before baseline renders and final Android acceptance.
+
+### Current defect
+
+The current Android client writes every request to `jobs/current_job.json`, dispatches with only a quality input, then finds a workflow by event and timestamp. The workflow checks out a branch and reads the shared file. Concurrent requests can overwrite one another before checkout; timestamp matching can associate a request with the wrong run. The manifest does not currently prove which request payload was rendered.
+
+### Target contract
+
+- Preserve existing `job_id = "reel_app"` as the application/contract marker. Add a separate UUID `request_id` for each render.
+- Store each request as immutable `jobs/requests/<request_id>.json`; never overwrite a request payload.
+- Include `request_id`, `job_path`, `payload_sha256`, and validated quality in workflow dispatch inputs.
+- Use a per-request ref/branch or another proven immutable transport. The current preferred GitHub-only prototype is a unique temporary branch created from a captured main commit, containing that request's payload. Workflow dispatch `ref` must be a branch or tag; do not assume raw commit SHA is accepted.
+- Workflow validates path allowlist, payload digest and request ID before render. It renders the exact payload and does not mutate shared `current_job.json`.
+- Record request ID, payload digest, renderer commit/version and workflow run ID in manifest and timing metadata.
+- Android correlates to the exact workflow run ID when the dispatch response supports it; otherwise match by exact request input and head ref/SHA. Event and timestamp are secondary safeguards only.
+- Android verifies manifest request ID and digest before accepting/exporting the MP4.
+- Remove temporary request branches only after terminal status and verified delivery; cleanup must be retryable.
+- Serialize render execution with GitHub Actions concurrency `queue: max` and one active renderer. GitHub queue order is not guaranteed to equal exact submission order. If strict FIFO becomes a hard requirement, introduce a durable sequence and central dispatcher; do not promise strict FIFO from concurrency alone.
+
+### Acceptance tests
+
+1. Single request: payload ID/digest, workflow input, manifest and Android result all match.
+2. Two and then three requests submitted close together: each workflow reads its own immutable payload and each Android request receives only its matching MP4.
+3. Duplicate/retried submission: idempotency prevents accidental duplicate render or cross-association.
+4. Invalid path, wrong digest, missing payload and mismatched request ID fail before rendering with clear diagnostics.
+5. Workflow failure, timeout, cancellation and cleanup failure preserve truthful job state and do not return another request's artifact.
+6. Verify queue behavior. Report actual execution order; do not assert strict submission FIFO unless central dispatch sequencing is implemented.
+7. Run manifest/artifact checks and full Android device E2E.
+
+### Phase mapping
+
+- Stage 1 baseline: complete identity/immutable-payload/run-correlation minimum first so the baseline is attributable to its exact input.
+- Stage 5 adapters/composition: preserve request identity and one final artifact contract across all engines.
+- Stage 7 performance/Android integration: complete queue, retries, artifact verification, telemetry and multi-request/device E2E.
+- Stage 8 acceptance: require the multi-request acceptance suite and user-approved output.
+
+### Research confidence and unresolved items
+
+The current source review is sufficient to identify the race and define the target contract, but not to mark the implementation complete. The following still require controlled validation: workflow_dispatch response shape under the app's pinned API version; per-request ref checkout behavior; concurrency queue semantics in actual runs; artifact manifest propagation; branch cleanup permissions; and concurrent request results. GitHub connector currently exposes no workflow-dispatch write action, so no real run has been launched in this research pass.
+
+## 15. Phase-by-phase completion ledger
+
+Statuses below are evidence-based. A phase is not complete because its design is written; it is complete only when its exit evidence exists.
+
+| Stage | Current status | Completed evidence | Remaining exit work |
+|---|---|---|---|
+| A0 Source audit | In progress | Eight repositories pinned and inventoried; key subsystem files and licence constraints inspected | Finish relevant file/test/dependency/CI coverage matrix, especially large HyperFrames, Remotion and Three.js subsystems |
+| A1 Baseline | Blocked | Existing demo CI, media inspection and stage timing instrumentation | Implement request identity first; execute real AI Director dispatch; capture attributable MP4, manifest, contact sheet and timings |
+| A2 Scene contract | Proposed | Draft engine-neutral field set and illustrative example | Formal schema, validator, fixtures, legacy translation and capability/error tests |
+| A3 Prototypes | Not started | Prototype scene briefs and candidate set defined | Build matched prototypes and collect human QA + performance/resource measurements |
+| A4 Engine selection | Blocked | Candidate roles, licence constraints and scorecard documented | Complete A0/A3; publish evidence-based decision record |
+| A5 Adapter integration | Not started | Adapter boundary and minimum viable architecture proposed | Implement only selected adapter and preserve legacy output contract |
+| A6 AI Director intelligence | Not started | Semantic scene and narration alignment requirements documented | Three-topic semantic QA with recognisable subjects and correct causal actions |
+| A7 Performance + Android E2E | Partially prepared | Android/renderer timing instrumentation merged; known handoff defect documented | Request identity/queue implementation, exact run correlation, verified artifact, three-request/device E2E and measured optimization |
+| A8 Product acceptance | Not started | Acceptance checklist and visual scorecard defined | Regression, visual, media, multi-request, device and user sign-off evidence |
+
+Do not calculate a misleading percentage from these unequal stages. Report stage statuses and evidence. No stage may be marked complete based on planning or documentation alone.
