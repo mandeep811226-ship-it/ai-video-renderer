@@ -302,3 +302,37 @@ Some anticipated paths from the initial inventory were not present at the pinned
 - Blender MCP: inspect bundled addon socket listener/dispatch, safe-mode invocation coverage, test inventory and exact scope of `LICENSE` versus `LICENSE-MIT`.
 - Other repositories: finish targeted lifecycle, asset provenance, tests and licence checks for Claude Animation Skills, Claude Animated Shorts, Manim and candidate alternatives.
 - No engine has been selected; no production code has been changed.
+
+
+## Additional source inspection — seventh pass (2026-12-27)
+
+| Repository | File | Blob SHA | Findings |
+|---|---|---|---|
+| Blender MCP | `src/blender_mcp/bundled/addon.py` | `e19ab5c8a3aacc969d3842f392daf100cfc74600` | The bundled Blender addon explicitly carries `SPDX-License-Identifier: GPL-3.0-or-later`. This is the actual code packaged for Blender, not merely a wrapper package. The root `LICENSE-MIT` clarifies MIT applies only through v2.3.4 / commit `6105436`; v2.4.0 onward is GPL-3.0-or-later. Current code reuse therefore requires GPL-compatible distribution decisions; do not assume MIT permission from the presence of `LICENSE-MIT`. |
+| Blender MCP | `pyproject.toml` | `ca9d9e86f9b319f0e9ea942675821ce98f3f6e97` | Package metadata independently declares GPL-3.0-or-later and includes both historical MIT and current GPL licence files. |
+| Blender MCP | `tests/` inventory | multiple file SHAs listed in GitHub tree | Tests cover addon startup/compatibility, connection/socket threading, safe mode, image-input security, generation, scene snapshots/animation, cloud rendering and tool schemas. This is a substantial integration test suite, but it does not change the GPL restriction or make the MCP server a hardened execution sandbox. |
+| Manim | `manimlib/camera/camera.py` | `cc4cb8d9ce350cf057394fcaad547723d9914306` | Current camera uses wgpu and includes a pipelined `FrameStream`: GPU texture copy is requested while the next frame is drawn, and a prior frame is read/written on a later step. It explicitly accounts for 256-byte row alignment and allocates multiple readback buffers; 4K buffers are large. This is a useful asynchronous readback pattern, but not a drop-in video encoder. |
+| Manim | `manimlib/camera/camera_frame.py` | `49c67a65253b4f28ee2f02c52ebb0788f68a416f` | Camera frame is itself an animatable mobject; orientation and field of view are interpolated as scene state and converted to view matrices. This is a strong conceptual pattern for deterministic camera choreography. |
+| Three.js | `src/renderers/webgpu/WebGPURenderer.js` | `5c36491866b8aa0c32599c85253d1b93ec0083c3` | WebGPURenderer selects WebGPU when supported and otherwise falls back to WebGL2; initialization is asynchronous and must complete before direct render calls. Device limits can trigger fallback. Benchmarks must record the actual selected backend and initialization time. |
+| Claude Animated Shorts | `templates/bridge/world.ts` | `8a1a433902f6e39a8ca01e1b1f5f4c1f3ca5cfdf` | The sample world is a coherent authored environment (bridge, river, town, park, sky, water, foliage, props and cast), with story-physics-driven geometry. GLTF assets are loaded as a kit; failed asset loads are silently converted to null and filtered, which can degrade the scene without a hard error. MOTION should surface missing asset fallbacks in manifests/QA rather than silently omit required props. |
+| Claude Animated Shorts | `templates/bridge/paint.ts` | `2634aa20663299b3c2fdee4d2094ef5c9c0f50be` | Procedural cached canvas textures and seeded variation add surface detail and reduce repetitive tiling. Deterministic per-key pseudo-randomness is a reusable way to make generated materials repeatable. |
+| Claude Animated Shorts | `templates/bridge/shade.ts` | `2866d9abda2334cac511807219a67979f7ad7d7a` | Stylized two-tone shading integrates shadow visibility, sun direction, sky response, bounce and saturation at the material-lighting level. It modifies Three.js shader chunks and asserts an expected shader snippet, which is powerful but version-sensitive; any equivalent MOTION adapter needs pinned Three.js and shader regression tests. |
+| Claude Animation Skills | `kit/words.py` | `879268230292d50eabe894c452416c7feb932328` | Local Parakeet/sherpa-onnx word timing is aligned back to a supplied script with sequence matching; missing words receive interpolated timestamps. Normalization is ASCII-only (`a-z0-9`), so Devanagari/Hindi script alignment is not established. Hindi narration needs a separate multilingual alignment test or another aligner. |
+| Claude Animation Skills | `kit/anim.py` | `5f664fd31ad8c8d974b8d0d3fcfbd85a795c4fd5` | Builder helper pins HyperFrames CLI 0.8.34, creates 1080x1920/30fps work folders, copies fonts/GSAP/Three assets and invokes npx. This is a practical lightweight authoring workflow, but external npx resolution and runtime dependency downloads are unsuitable for reproducible production unless pinned, cached and integrity-checked. |
+
+### Additional conclusions
+
+- Blender MCP's current code is GPL-3.0-or-later; the MIT file is explicitly historical. Exclude direct code reuse from MOTION unless a qualified licence review approves the distribution model. A clean-room protocol-level integration or Blender's own scripting interface is a separate option.
+- Manim's GPU readback pipeline and camera-as-animatable-state are useful patterns for a specialist technical-diagram engine. It remains a narrow engine, not a general cinematic scene system.
+- Three.js WebGPU fallback is convenient but can conceal backend changes. Capture actual backend and GPU renderer in every benchmark manifest; compare WebGPU and WebGL2 independently.
+- The animated-shorts example demonstrates that strong visual quality comes from authored environments, props, materials, lighting and story-driven motion—not from post effects alone. Its asset loader currently suppresses individual asset errors, so MOTION must improve fallback visibility.
+- Hindi/Devanagari word alignment is a real product requirement, not an optional typography detail. The reviewed skill's ASCII normalization is insufficient evidence for Hindi support.
+
+### Remaining audit items
+
+- Complete HyperFrames frame-capture implementation, streaming encode and distributed worker control paths; inventory representative tests and CI/browser setup.
+- Complete Remotion browser pool/frame manager and mux/audio implementation; inspect `LICENSE.md` and package-specific licensing/terms before considering use.
+- Inspect REA Video tests under its actual repository layout (the guessed `tests/` root does not exist); enumerate root and package scripts and inspect relevant test fixtures.
+- Finish Claude Animation Skills builder/skill inventory and Claude Animated Shorts test/dependency inventory.
+- Inspect Manim GPU pipeline, writer/encoder and tests beyond the camera surface.
+- No production code changed; engine choice remains open.
