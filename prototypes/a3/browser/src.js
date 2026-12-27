@@ -243,12 +243,12 @@ if (kind === "mountain") {
     const stroke= Math.floor(deg/Math.PI);
     const local=(deg%Math.PI)/Math.PI;
     const intakeOpen=stroke===0, exhaustOpen=stroke===3;
-    intakeValve.position.y=4.65+(intakeOpen?.42:0);
-    exhaustValve.position.y=4.65+(exhaustOpen?.42:0);
+    intakeValve.position.y=4.65+(intakeOpen ? 0.42 : 0);
+    exhaustValve.position.y=4.65+(exhaustOpen ? 0.42 : 0);
     flame.material.opacity=stroke===2?(.35+.55*Math.sin(local*Math.PI)):0;
     glow.intensity=stroke===2?2.2*Math.sin(local*Math.PI):0;
-    flowIn.material.opacity=intakeOpen?.7:0;
-    flowOut.material.opacity=exhaustOpen?.7:0;
+    flowIn.material.opacity=intakeOpen ? 0.7 : 0;
+    flowOut.material.opacity=exhaustOpen ? 0.7 : 0;
     flowIn.position.y=4.25-.6*local;
     flowOut.position.y=4.25+.6*local;
     phaseRing.material.color.set(stroke===0?0x48bce8:stroke===1?0xe4bd58:stroke===2?0xff7747:0xd47a62);
