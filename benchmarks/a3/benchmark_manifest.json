@@ -1,6 +1,6 @@
 {
   "benchmark_id": "motion-a3-v1",
-  "status": "specification_only",
+  "status": "threejs_repeated_render_pipeline_implemented",
   "canvas": {
     "width": 720,
     "height": 1280,
