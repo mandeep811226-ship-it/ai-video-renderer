@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "scene_id": "engine-intake-01",
+  "sequence_index": 0,
+  "scene_kind": "scientific_visual",
+  "duration_frames": 150,
+  "fps": 30,
+  "narration": {"segment_id": "narration-01", "text": "The intake valve opens as the piston moves down."},
+  "learning_objective": "Explain how the intake stroke fills the cylinder.",
+  "key_claims": ["The intake valve opens during the intake stroke."],
+  "subject": {"entity": "four-stroke engine cutaway", "description": "A cutaway engine cylinder with visible piston, intake valve and crankshaft.", "required_attributes": ["cylinder", "piston", "intake valve", "crankshaft"]},
+  "action": {"description": "The descending piston draws the air-fuel mixture into the cylinder.", "start_state": "piston near top; intake valve closed", "steps": ["intake valve opens", "piston moves down", "mixture enters cylinder"], "end_state": "cylinder contains incoming mixture", "causal_links": ["piston descent reduces cylinder pressure", "pressure difference draws mixture through open intake valve"]},
+  "environment": {"setting": "technical studio cutaway", "depth_layers": 3, "atmosphere": "clean controlled studio", "surfaces": ["machined metal"]},
+  "camera": {"shot": "medium cutaway", "angle": "three-quarter side", "movement": "slow push in", "focus_target": "piston and intake valve", "constraints": ["keep valve and piston visible"]},
+  "lighting": {"key": "soft cool key", "fill": "low neutral fill", "rim": "subtle edge light", "exposure_intent": "preserve metal detail", "colour_temperature": "cool neutral", "time_of_day": "studio"},
+  "style_profile": "motion_technical_cinematic_v1",
+  "assets": [],
+  "layers": [{"layer_id": "engine-cutaway", "role": "subject", "z_index": 10}],
+  "transitions": {"in": "cut", "out": "match_cut", "continuity": ["preserve engine orientation"]},
+  "quality_requirements": ["piston movement must be visible", "intake valve state must be unambiguous", "labels must not obscure moving parts"]
+}
