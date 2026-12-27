@@ -20,12 +20,12 @@ function animate(tl,asset,action,start,duration){
  const get=id=>asset.querySelector("#"+asset.dataset.prefix+"_"+id);
  const part=id=>{const n=get(id);required(n,"Asset action '"+action+"' requires missing part '"+id+"'");return n;};
  const repeat=Math.max(0,Math.floor(duration/0.8)-1);
- const add=(target,from,to,at=start)=>tl.fromTo(target,from,{...to,duration:duration,ease:"none"},at);
+ const add=(target,from,to,at=start,cycle=duration)=>tl.fromTo(target,from,{...to,duration:cycle,ease:"none"},at);
  switch(action){
  case "static": break;
  case "idle":
-   add(part("leftArm"),{rotation:0},{rotation:4,repeat:Math.max(0,Math.floor(duration/2)-1),yoyo:true},start);
-   add(part("rightArm"),{rotation:0},{rotation:-4,repeat:Math.max(0,Math.floor(duration/2)-1),yoyo:true},start);
+   add(part("leftArm"),{rotation:0},{rotation:4,repeat:Math.max(0,Math.floor(duration/1)-1),yoyo:true},start,1);
+   add(part("rightArm"),{rotation:0},{rotation:-4,repeat:Math.max(0,Math.floor(duration/2)-1),yoyo:true},start,2);
    break;
  case "walk":
    ["leftLeg","rightLeg","leftArm","rightArm"].forEach((id,i)=>{
@@ -35,7 +35,7 @@ function animate(tl,asset,action,start,duration){
    });
    break;
  case "fly":
-   add(part("wing"),{rotation:-20},{rotation:28,repeat:Math.max(0,Math.floor(duration/0.45)-1),yoyo:true},start);
+   add(part("wing"),{rotation:-20},{rotation:28,repeat:Math.max(0,Math.floor(duration/0.45)-1),yoyo:true},start,0.45);
    tl.fromTo(asset,{y:0},{y:-Math.min(24,asset.clientHeight*.15),duration:duration/2,ease:"sine.inOut",yoyo:true,repeat:1},start);
    break;
  case "sway":
