@@ -1,7 +1,7 @@
 /* MOTION local inline-SVG asset loader. All motion is authored on the caller's paused GSAP timeline. */
 (function(global){
 "use strict";
-const catalogUrl="../assets/catalog.json";
+const catalogUrl="assets/catalog.json";
 const prefixFor=()=> "motionAsset"+(++global.MotionAssets._instance);
 function required(condition,message){if(!condition)throw new Error(message);}
 function rewriteIds(svg,prefix){
@@ -64,7 +64,7 @@ async function add(timeline,options){
  const catalog=await response.json(),entry=catalog.assets.find(a=>a.name===name);
  required(entry,"Asset '"+name+"' is missing from catalog.");
  required(preview===true||entry.approved===true, "Asset "+name+" is not approved for production use.");
- const path="../assets/"+entry.category+"/"+name+".svg";
+ const path="assets/"+entry.category+"/"+name+".svg";
  const svgResponse=await fetch(path);required(svgResponse.ok,"Asset '"+name+"' is missing at "+path);
  const markup=await svgResponse.text(),parsed=new DOMParser().parseFromString(markup,"image/svg+xml");
  required(!parsed.querySelector("parsererror"),"Invalid SVG for asset '"+name+"'.");
