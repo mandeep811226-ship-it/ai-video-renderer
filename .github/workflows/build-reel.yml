@@ -5,6 +5,7 @@ on:
     branches:
       - phase-2-universal-scene-foundation
       - phase-3-universal-motion-integration
+      - phase-3-universal-motion-integration
   pull_request:
     branches:
       - main
