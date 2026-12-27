@@ -28,8 +28,8 @@ def validate_universal_scene(scene):
         raise ValueError("Universal scene must be an object")
     if scene.get("schema_version") != SCHEMA_VERSION:
         raise ValueError(f"Universal scene schema_version must be {SCHEMA_VERSION}")
-    if not isinstance(scene.get("id"), (str, int)) or isinstance(scene.get("id"), bool):
-        raise ValueError("Universal scene requires a string or integer id")
+    if isinstance(scene.get("id"), bool) or not isinstance(scene.get("id"), int) or scene["id"] < 1:
+        raise ValueError("Universal scene requires a positive integer id")
     if not isinstance(scene.get("duration_sec", 4), (int, float)) or isinstance(scene.get("duration_sec", 4), bool):
         raise ValueError("Universal scene duration_sec must be numeric")
     duration = _number(scene.get("duration_sec", 4), "duration_sec", 2.5, 60)
