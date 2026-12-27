@@ -30,7 +30,7 @@ jobs:
       - name: Install system fonts
         run: |
           sudo apt-get update
-          sudo apt-get install -y fonts-dejavu-core fonts-noto-core fonts-noto-math fonts-stix
+          sudo apt-get install -y fonts-dejavu-core fonts-noto-core fonts-stix
           sudo fc-cache -f
 
       - name: Install Python dependencies
