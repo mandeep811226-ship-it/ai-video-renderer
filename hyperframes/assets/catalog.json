@@ -1,0 +1,227 @@
+{
+  "schema_version": 1,
+  "style": {
+    "name": "MOTION Flat Storybook",
+    "palette": {
+      "ink": "#17324D",
+      "teal": "#2F8F83",
+      "amber": "#F2B45B",
+      "cream": "#F7F1E5",
+      "coral": "#E47C63",
+      "sage": "#77B89A"
+    },
+    "outline_color": "#17324D",
+    "outline_width": 7
+  },
+  "assets": [
+    {
+      "name": "man",
+      "category": "people",
+      "tags": [
+        "person",
+        "human",
+        "male-presenting",
+        "character"
+      ],
+      "actions": [
+        "idle",
+        "walk"
+      ],
+      "size": {
+        "width": 160,
+        "height": 240
+      },
+      "anchor": [
+        80,
+        136
+      ],
+      "source": "Original MOTION asset, authored for this repository",
+      "licence": "CC0-1.0 (original work; dedicated to public domain)",
+      "approved": false
+    },
+    {
+      "name": "woman",
+      "category": "people",
+      "tags": [
+        "person",
+        "human",
+        "female-presenting",
+        "character"
+      ],
+      "actions": [
+        "idle",
+        "walk"
+      ],
+      "size": {
+        "width": 160,
+        "height": 240
+      },
+      "anchor": [
+        80,
+        151
+      ],
+      "source": "Original MOTION asset, authored for this repository",
+      "licence": "CC0-1.0 (original work; dedicated to public domain)",
+      "approved": false
+    },
+    {
+      "name": "bird",
+      "category": "animals",
+      "tags": [
+        "animal",
+        "bird",
+        "flying"
+      ],
+      "actions": [
+        "fly"
+      ],
+      "size": {
+        "width": 180,
+        "height": 120
+      },
+      "anchor": [
+        90,
+        60
+      ],
+      "source": "Original MOTION asset, authored for this repository",
+      "licence": "CC0-1.0 (original work; dedicated to public domain)",
+      "approved": false
+    },
+    {
+      "name": "tree",
+      "category": "nature",
+      "tags": [
+        "plant",
+        "tree",
+        "outdoors"
+      ],
+      "actions": [
+        "sway"
+      ],
+      "size": {
+        "width": 180,
+        "height": 240
+      },
+      "anchor": [
+        91,
+        220
+      ],
+      "source": "Original MOTION asset, authored for this repository",
+      "licence": "CC0-1.0 (original work; dedicated to public domain)",
+      "approved": false
+    },
+    {
+      "name": "sun",
+      "category": "nature",
+      "tags": [
+        "sun",
+        "day",
+        "weather"
+      ],
+      "actions": [
+        "glow"
+      ],
+      "size": {
+        "width": 180,
+        "height": 180
+      },
+      "anchor": [
+        90,
+        90
+      ],
+      "source": "Original MOTION asset, authored for this repository",
+      "licence": "CC0-1.0 (original work; dedicated to public domain)",
+      "approved": false
+    },
+    {
+      "name": "cloud",
+      "category": "weather",
+      "tags": [
+        "cloud",
+        "weather",
+        "sky"
+      ],
+      "actions": [
+        "drift"
+      ],
+      "size": {
+        "width": 200,
+        "height": 120
+      },
+      "anchor": [
+        100,
+        60
+      ],
+      "source": "Original MOTION asset, authored for this repository",
+      "licence": "CC0-1.0 (original work; dedicated to public domain)",
+      "approved": false
+    },
+    {
+      "name": "house",
+      "category": "buildings",
+      "tags": [
+        "house",
+        "home",
+        "building"
+      ],
+      "actions": [],
+      "size": {
+        "width": 220,
+        "height": 190
+      },
+      "anchor": [
+        110,
+        178
+      ],
+      "source": "Original MOTION asset, authored for this repository",
+      "licence": "CC0-1.0 (original work; dedicated to public domain)",
+      "approved": false
+    },
+    {
+      "name": "arrow",
+      "category": "ui",
+      "tags": [
+        "arrow",
+        "direction",
+        "pointer"
+      ],
+      "actions": [
+        "draw"
+      ],
+      "size": {
+        "width": 180,
+        "height": 90
+      },
+      "anchor": [
+        10,
+        45
+      ],
+      "source": "Original MOTION asset, authored for this repository",
+      "licence": "CC0-1.0 (original work; dedicated to public domain)",
+      "approved": false
+    },
+    {
+      "name": "label",
+      "category": "ui",
+      "tags": [
+        "label",
+        "callout",
+        "text-card"
+      ],
+      "actions": [
+        "appear"
+      ],
+      "size": {
+        "width": 240,
+        "height": 90
+      },
+      "anchor": [
+        120,
+        45
+      ],
+      "source": "Original MOTION asset, authored for this repository",
+      "licence": "CC0-1.0 (original work; dedicated to public domain)",
+      "approved": false
+    }
+  ]
+}
