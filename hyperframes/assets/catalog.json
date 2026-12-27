@@ -164,7 +164,9 @@
         "home",
         "building"
       ],
-      "actions": [],
+      "actions": [
+        "static"
+      ],
       "size": {
         "width": 220,
         "height": 190
