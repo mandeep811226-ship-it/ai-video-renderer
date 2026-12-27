@@ -3,6 +3,8 @@ import unittest
 
 from scripts.generate_images import validate_job
 from scripts.render_ffmpeg import sanitize_narration, choose_voice
+from PIL import ImageChops
+from scripts.motion_engine import render_frame
 
 
 def valid_job():
@@ -22,6 +24,60 @@ def valid_job():
 class RendererValidationTests(unittest.TestCase):
     def test_accepts_valid_job(self):
         self.assertEqual(len(validate_job(valid_job())), 1)
+
+    def test_accepts_animated_visuals_and_timed_callouts(self):
+        job = valid_job()
+        job["scenes"][0]["visuals"] = [
+            {"type": "sun", "x": 0.8, "y": 0.2, "start": 0.0, "duration": 1.0},
+            {"type": "plant", "x": 0.5, "y": 0.8, "size": 0.4, "start": 0.2, "duration": 2.0}
+        ]
+        job["scenes"][0]["callouts"] = [
+            {"text": "Light reaches the leaf", "start": 0.2, "end": 3.5, "x": 0.5, "y": 0.9}
+        ]
+        self.assertEqual(len(validate_job(job)), 1)
+
+    def test_rejects_unsupported_visual_type(self):
+        job = valid_job()
+        job["scenes"][0]["visuals"] = [{"type": "spaceship", "x": 0.5, "y": 0.5}]
+        with self.assertRaisesRegex(ValueError, "unsupported visual type"):
+            validate_job(job)
+
+    def test_rejects_visual_coordinate_outside_canvas(self):
+        job = valid_job()
+        job["scenes"][0]["visuals"] = [{"type": "sun", "x": 1.5, "y": 0.5}]
+        with self.assertRaisesRegex(ValueError, "between 0 and 1"):
+            validate_job(job)
+
+    def test_rejects_unsupported_motion_behaviour(self):
+        job = valid_job()
+        job["scenes"][0]["visuals"] = [{"type": "sun", "motion": "teleport", "x": .5, "y": .5}]
+        with self.assertRaisesRegex(ValueError, "unsupported motion"):
+            validate_job(job)
+
+    def test_rejects_non_integer_motion_seed(self):
+        job = valid_job()
+        job["scenes"][0]["visuals"] = [{"type": "particle", "motion": "drift", "seed": 1.5}]
+        with self.assertRaisesRegex(ValueError, "seed must be an integer"):
+            validate_job(job)
+
+    def test_rejects_invalid_callout_timing(self):
+        job = valid_job()
+        job["scenes"][0]["callouts"] = [{"text": "Too late", "start": 8, "end": 9}]
+        with self.assertRaisesRegex(ValueError, "invalid timing"):
+            validate_job(job)
+
+    def test_motion_engine_changes_frames_over_time(self):
+        scene = {
+            "title": "A plant grows",
+            "visuals": [
+                {"type": "sun", "x": 0.78, "y": 0.2, "size": 0.1, "start": 0, "duration": 0.8},
+                {"type": "plant", "x": 0.5, "y": 0.84, "size": 0.42, "start": 0, "duration": 2.5}
+            ],
+            "callouts": [{"text": "Sunlight", "start": 0.2, "end": 3.8, "x": 0.5, "y": 0.9}]
+        }
+        first = render_frame(scene, 0.2, 4.0, 360, 640, 1)
+        later = render_frame(scene, 2.8, 4.0, 360, 640, 1)
+        self.assertIsNotNone(ImageChops.difference(first, later).getbbox())
 
     def test_rejects_duplicate_scene_ids(self):
         job = valid_job()
@@ -58,6 +114,42 @@ class RendererValidationTests(unittest.TestCase):
         job["scenes"] = [dict(job["scenes"][0], id=i) for i in range(1, 62)]
         with self.assertRaisesRegex(ValueError, "60-scene"):
             validate_job(job)
+
+
+    def test_motion_primitives_are_deterministic_and_seekable(self):
+        from scripts.motion_rules import seeded, segment, track, wave
+        self.assertEqual(seeded(7, 3), seeded(7, 3))
+        self.assertEqual(segment(-1, 0, 1), 0)
+        self.assertEqual(segment(2, 0, 1), 1)
+        self.assertAlmostEqual(track(.5, [(0, 0), (1, 10)], "linear"), 5)
+        self.assertAlmostEqual(wave(0, 2), wave(2, 2))
+
+    def test_flow_passes_through_key_poses_without_overshoot(self):
+        from scripts.motion_rules import flow
+        keys = [(0, 0), (1, 10), (2, 15), (3, 30)]
+        self.assertAlmostEqual(flow(1, keys), 10)
+        values = [flow(i / 10, keys) for i in range(31)]
+        self.assertTrue(all(a <= b for a, b in zip(values, values[1:])))
+        self.assertGreaterEqual(min(values), 0)
+        self.assertLessEqual(max(values), 30)
+
+    def test_motion_primitives_reject_invalid_timing(self):
+        from scripts.motion_rules import segment, track, wave
+        with self.assertRaises(ValueError):
+            segment(0, 1, 1)
+        with self.assertRaises(ValueError):
+            track(0, [(1, 0), (1, 2)])
+        with self.assertRaises(ValueError):
+            wave(0, 0)
+
+    def test_new_motion_behaviours_render_distinct_frames(self):
+        from scripts.motion_engine import render_frame
+        for behaviour in ("breathe", "sway", "drift", "fall", "spring", "grow"):
+            scene = {"visuals": [{"type": "particle", "x": .5, "y": .3, "size": .08,
+                                  "start": 0, "duration": 1, "motion": behaviour, "seed": 19}]}
+            first = render_frame(scene, .1, 2, 240, 426, 2)
+            later = render_frame(scene, 1.4, 2, 240, 426, 2)
+            self.assertIsNotNone(ImageChops.difference(first, later).getbbox())
 
     def test_sanitizes_narration_markup(self):
         self.assertEqual(sanitize_narration("**Hello** <b>world</b>"), "Hello world")

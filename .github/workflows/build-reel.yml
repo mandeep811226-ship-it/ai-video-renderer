@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - phase-2-universal-scene-foundation
+      - phase-3-universal-motion-integration
   pull_request:
     branches:
       - main
@@ -159,6 +160,22 @@ jobs:
       - name: Render legacy 9:16 MP4 with voiceover
         run: python scripts/render_ffmpeg.py
 
+      - name: Preserve legacy render and run animated scene demo
+        run: |
+          set -euo pipefail
+          cp output/output.mp4 output/legacy-output.mp4
+          cp output/manifest.json output/legacy-manifest.json
+          cp jobs/photosynthesis_motion_demo.json jobs/current_job.json
+          python -m scripts.generate_images
+          python scripts/render_ffmpeg.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("output/manifest.json").read_text(encoding="utf-8"))
+          if manifest.get("animated_scenes", 0) <= 0 or manifest.get("animated_visuals", 0) <= 0:
+              raise SystemExit("Animated demo did not render animated visuals")
+          PY
+
       - name: Verify final render
         run: |
           test -s output/output.mp4
@@ -175,6 +192,8 @@ jobs:
             output/manifest.json
             output/universal-gearbox.mp4
             output/universal-gearbox-manifest.json
+            output/legacy-output.mp4
+            output/legacy-manifest.json
             work/typography-regression.png
             diagnostics/system-setup.txt
           retention-days: 1
