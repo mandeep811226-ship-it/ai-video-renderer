@@ -18,23 +18,24 @@ These phase names are taken from existing PR titles and descriptions where avail
 | 1 | Universal scene foundation / renderer schema | Foundation PR #1 was reported merged before the current audit | Re-verify schema and renderer compatibility as part of final integration |
 | 2 | Android studio integration and UI redesign | Not complete | Android PR #2 is open; UI APK CI passed, but device-to-renderer E2E remains unverified. Newer Phase 5 app work overlaps with this PR and must be consolidated |
 | 3 | Deterministic motion engine integration | Merged | Renderer PR #4 merged as commit `c27587e57523f19af9fd316cf0f9a18a47e05809`; CI passed on the PR head |
-| 4 | Generic visual / asset library | Consolidation in progress | Original renderer PR #5 overlaps Phase 3 history and became non-mergeable after Phase 3 merge. Its content is being transplanted onto current main in renderer PR #7 |
-| 5 | AI Director structured scene contract | Consolidation in progress | Original renderer PR #6 overlaps earlier phase history. Its content is included in renderer PR #7. Android PRs #3 and #4 remain to be consolidated and verified |
+| 4 | Generic visual / asset library | Merged (automated CI passed) | Consolidated renderer PR #7 merged as `ceebc86a44594c96b8648a1dd825cba3e6a10967`; push CI run #82 passed. Original PR #5 was closed as superseded. |
+| 5 | AI Director structured scene contract (renderer side) | Merged (automated CI passed) | Consolidated renderer PR #7 merged as `ceebc86a44594c96b8648a1dd825cba3e6a10967`; push CI run #82 passed. Note: the workflow-dispatch AI Director job was skipped in this push run; end-to-end acceptance remains pending. Original PR #6 was closed as superseded. |
 
 ## Current GitHub pull requests
 
 ### Renderer
 
 - PR #4 — Phase 3 motion integration: merged.
-- PR #5 — Phase 4 generic visual library: open draft, superseded by consolidated PR #7.
-- PR #6 — Phase 5 AI Director contract: open draft, superseded by consolidated PR #7.
-- PR #7 — Consolidated Phase 4–5 integration: open; CI and mergeability must be verified before merge.
+- PR #5 — Phase 4 generic visual library: closed as superseded by consolidated PR #7.
+- PR #6 — Phase 5 AI Director contract: closed as superseded by consolidated PR #7.
+- PR #7 — Consolidated Phase 4–5 integration: merged; push CI run #82 passed.
 
 ### Android
 
-- PR #2 — Phase 2 UI and renderer integration: open draft; APK CI passed; device E2E not verified.
-- PR #3 — Phase 5 AI Director output contract: open draft; no PR workflow run was returned in the audit.
-- PR #4 — Phase 5 AI Director studio integration: open draft; APK CI passed. It currently targets renderer branch `phase-5-ai-director-contract`; this must be changed to renderer `main` after Phase 4–5 renderer integration is merged and verified.
+- PR #2 — Phase 2 UI and renderer integration: open draft; APK CI passed; superseded by Android PR #5.
+- PR #3 — Phase 5 AI Director output contract: open draft; superseded by Android PR #5.
+- PR #4 — Phase 5 AI Director studio integration: open draft; superseded by Android PR #5.
+- PR #5 — Consolidated Phase 2–5 Android integration: open; targets renderer `main`; APK CI pending.
 
 ## Observed product defects from the user-tested MP4
 
