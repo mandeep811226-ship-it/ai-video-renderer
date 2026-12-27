@@ -5,6 +5,7 @@ import subprocess
 from pathlib import Path
 
 import edge_tts
+from scripts.motion_engine import render_animated_clip
 
 JOB_PATH = Path("jobs/current_job.json")
 IMG_DIR = Path("work/images")
@@ -165,13 +166,21 @@ def main() -> None:
         if not image_path.exists():
             raise FileNotFoundError(f"Scene image/card missing: {image_path}")
         clip_path = CLIP_DIR / f"clip_{sid:02d}.mp4"
-        run([
-            "ffmpeg", "-y", "-loop", "1", "-i", str(image_path),
-            "-vf", build_motion_vf(width, height, duration, fps, index),
-            "-t", f"{duration:.2f}", "-r", str(fps),
-            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "veryfast",
-            "-movflags", "+faststart", str(clip_path)
-        ])
+        if scene.get("visuals"):
+            # Real animated objects and timed callouts; no static-image zoom workaround.
+            render_animated_clip(scene, clip_path, width, height, duration, fps=fps, scene_id=sid)
+        else:
+            # Keep legacy jobs working while smoothly fading their static-card shots.
+            fade_out_start = max(0.0, duration - 0.28)
+            legacy_vf = build_motion_vf(width, height, duration, fps, index)
+            legacy_vf += f",fade=t=out:st={fade_out_start:.3f}:d=0.28"
+            run([
+                "ffmpeg", "-y", "-loop", "1", "-i", str(image_path),
+                "-vf", legacy_vf,
+                "-t", f"{duration:.2f}", "-r", str(fps),
+                "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "veryfast",
+                "-movflags", "+faststart", str(clip_path)
+            ])
         clip_paths.append(clip_path)
 
         scene_audio = AUDIO_DIR / f"scene_{sid:02d}.m4a"
@@ -226,7 +235,10 @@ def main() -> None:
         "missing_glyphs": state.get("missing_glyphs", []),
         "silent_narration_scenes": silent_narration_scenes,
         "voice_scenes": voice_successes,
-        "total_scenes": len(scenes)
+        "total_scenes": len(scenes),
+        "animated_scenes": sum(1 for scene in scenes if scene.get("visuals")),
+        "animated_visuals": sum(len(scene.get("visuals", [])) for scene in scenes),
+        "timed_callouts": sum(len(scene.get("callouts", [])) for scene in scenes)
     }
     (OUT_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"Done! Rendered {output}; manifest={OUT_DIR / 'manifest.json'}; voice_scenes={voice_successes}")
