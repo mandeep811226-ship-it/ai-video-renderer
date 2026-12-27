@@ -24,17 +24,60 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Setup FFmpeg
+      - name: Check and install FFmpeg and system fonts
+        shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
-          ffmpeg -version
+          set -euo pipefail
+          echo "Runner image: ${ImageOS:-unknown} / ${ImageVersion:-unknown}"
 
-      - name: Install system fonts
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y fonts-dejavu-core fonts-noto-core fonts-stix fonts-noto-extra
+          NEED_APT=0
+
+          if command -v ffmpeg >/dev/null 2>&1; then
+            echo "FFMPEG_PREINSTALLED=true"
+            ffmpeg -version | head -n 2
+          else
+            echo "FFMPEG_PREINSTALLED=false"
+            NEED_APT=1
+          fi
+
+          FONT_PACKAGES=(
+            fonts-dejavu-core
+            fonts-noto-core
+            fonts-stix
+            fonts-noto-extra
+          )
+          MISSING_FONT_PACKAGES=()
+          for package in "${FONT_PACKAGES[@]}"; do
+            if dpkg-query -W -f='${Status}' "$package" 2>/dev/null | grep -q "install ok installed"; then
+              echo "FONT_PACKAGE_PRESENT=$package"
+            else
+              echo "FONT_PACKAGE_MISSING=$package"
+              MISSING_FONT_PACKAGES+=("$package")
+              NEED_APT=1
+            fi
+          done
+
+          if [ "$NEED_APT" -eq 1 ]; then
+            echo "Installing only missing system packages..."
+            sudo apt-get update
+            if ! command -v ffmpeg >/dev/null 2>&1; then
+              sudo apt-get install -y ffmpeg
+            fi
+            if [ "${#MISSING_FONT_PACKAGES[@]}" -gt 0 ]; then
+              sudo apt-get install -y "${MISSING_FONT_PACKAGES[@]}"
+            fi
+          else
+            echo "FFmpeg and required font packages are already available."
+          fi
+
           sudo fc-cache -f
+          echo "Final FFmpeg:"
+          ffmpeg -version | head -n 2
+          echo "Fontconfig:"
+          fc-match "Noto Sans"
+          fc-match "Noto Sans Devanagari"
+          fc-match "STIX Two Math"
+          fc-match "DejaVu Sans"
 
       - name: Install Python dependencies
         run: pip install pillow edge-tts fontTools regex
