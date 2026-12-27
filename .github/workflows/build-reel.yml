@@ -134,7 +134,7 @@ jobs:
         run: python -m scripts.test_typography
 
       - name: Run renderer regression tests
-        run: python -m unittest scripts.test_renderer scripts.test_universal_scene scripts.test_ai_director_contract -v
+        run: python -m unittest scripts.test_renderer scripts.test_universal_scene -v\n          python -m unittest discover -s tests -p 'test_ai_director_contract.py' -v
 
       - name: Render universal gearbox example
         run: |
