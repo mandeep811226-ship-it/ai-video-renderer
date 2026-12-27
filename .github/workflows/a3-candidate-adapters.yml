@@ -4,7 +4,7 @@ on:
     branches: [a3-candidate-adapters]
   workflow_dispatch:
 concurrency:
-  group: a3-candidate-adapters-\${{ github.ref }}
+  group: a3-candidate-adapters-a3-candidate-adapters
   cancel-in-progress: true
 jobs:
   candidates:
