@@ -6,6 +6,7 @@ trusted, versioned Python code; model output is validated before rendering.
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 
 SUPPORTED_VISUALS = {
