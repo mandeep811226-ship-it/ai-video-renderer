@@ -154,6 +154,9 @@ def render_scene(scene, out_path, width, height, index):
     else:
         small_font.draw(draw,(margin+30,content_top+int(height*.09)),"REMEMBER THIS",scene_id,fill=accent)
         lines=body_font.wrap(draw,title,int(width*.72),scene_id)
+        if len(lines) > 4:
+            lines = lines[:4]
+            lines[-1] = lines[-1].rstrip() + "…"
         body_font.draw(draw,(margin+30,content_top+int(height*.16)),"\n".join(lines),scene_id,fill=(235,242,248,255),spacing=10)
     small_font.draw(draw,(margin,int(height*.93)),"AI VIDEO STUDIO",scene_id,fill=(145,165,185,220))
     image.save(out_path,quality=94)
