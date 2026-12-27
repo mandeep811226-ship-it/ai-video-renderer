@@ -58,7 +58,7 @@ def validate_job(job: dict) -> list[dict]:
             raise ValueError(f"Scene {sid} has unsupported template: {template}")
 
         # Optional time-based visual choreography. Legacy text-card scenes remain valid.
-        from scripts.motion_engine import SUPPORTED_VISUALS
+        from scripts.motion_engine import SUPPORTED_VISUALS, SUPPORTED_MOTIONS
         visuals = scene.get("visuals", [])
         if not isinstance(visuals, list) or len(visuals) > 24:
             raise ValueError(f"Scene {sid} visuals must be a list containing at most 24 objects")
@@ -68,6 +68,11 @@ def validate_job(job: dict) -> list[dict]:
             visual_type = str(visual.get("type", "")).lower()
             if visual_type not in SUPPORTED_VISUALS:
                 raise ValueError(f"Scene {sid} has unsupported visual type: {visual_type}")
+            motion = str(visual.get("motion", "pop")).lower()
+            if motion not in SUPPORTED_MOTIONS:
+                raise ValueError(f"Scene {sid} visual {visual_index + 1} has unsupported motion: {motion}")
+            if "seed" in visual and (isinstance(visual["seed"], bool) or not isinstance(visual["seed"], int)):
+                raise ValueError(f"Scene {sid} visual {visual_index + 1} seed must be an integer")
             for coordinate in ("x", "y", "x2", "y2"):
                 if coordinate in visual:
                     value = visual[coordinate]

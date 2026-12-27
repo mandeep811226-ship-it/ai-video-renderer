@@ -24,7 +24,8 @@ Each object is an independently timed layer:
 - `x`, `y`, `x2`, and `y2` are normalized positions from 0 to 1.
 - `start` is the entrance time in seconds.
 - `duration` is the entrance/growth time, not the total lifetime.
-- `motion` may be `pop`, `grow`, `pulse`, `rise`, `float`, `slide`, or `orbit`.
+- `motion` may be `pop`, `grow`, `pulse`, `rise`, `float`, `slide`, `orbit`, `breathe`, `sway`, `drift`, `fall`, or `spring`.
+- Optional integer `seed` gives repeated objects stable, different motion phases. It is deterministic across renders.
 - Up to 24 visual objects and 12 callouts are accepted per scene.
 
 Supported object types:
@@ -78,3 +79,18 @@ to FFmpeg. This keeps the scene reproducible and seekable without requiring a
 browser runtime or external video model. Static-card jobs remain backward
 compatible. Every final render still passes the MP4/audio stream and loudness
 checks, and the manifest records animated scene, visual and callout counts.
+
+
+## Choreography principles
+
+- Every frame is evaluated from absolute scene time; seeking to a timestamp must not depend on previously rendered frames.
+- Use a clear primary action. Secondary motion should support it, not compete with it.
+- Give repeated particles stable, varied phases rather than synchronising them.
+- Use continuous motion for living movement and deliberate ease/settle for arrivals.
+- Use spring overshoot sparingly; precise movement should settle cleanly.
+- Preserve continuity when the same object carries meaning between moments.
+- Give the opening frame a meaningful visual; avoid empty fades.
+- Vary shot scale, movement speed, and visual density between sections rather than repeating one animation pattern.
+- A still hold is intentional only when the viewer needs time to read or understand.
+
+The detailed motion primitives live in `scripts/motion_rules.py`; the distilled implementation principles and source attribution are in `MOTION_RULES.md`.

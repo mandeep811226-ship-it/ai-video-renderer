@@ -29,6 +29,10 @@ SUPPORTED_VISUALS = {
     "sun", "plant", "leaf", "droplet", "bubble", "co2", "oxygen",
     "glucose", "chloroplast", "arrow", "molecule", "particle", "label",
 }
+SUPPORTED_MOTIONS = {
+    "pop", "grow", "pulse", "rise", "float", "slide", "orbit",
+    "breathe", "sway", "drift", "fall", "spring",
+}
 
 
 @lru_cache(maxsize=12)

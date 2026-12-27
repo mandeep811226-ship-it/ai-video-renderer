@@ -48,6 +48,18 @@ class RendererValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "between 0 and 1"):
             validate_job(job)
 
+    def test_rejects_unsupported_motion_behaviour(self):
+        job = valid_job()
+        job["scenes"][0]["visuals"] = [{"type": "sun", "motion": "teleport", "x": .5, "y": .5}]
+        with self.assertRaisesRegex(ValueError, "unsupported motion"):
+            validate_job(job)
+
+    def test_rejects_non_integer_motion_seed(self):
+        job = valid_job()
+        job["scenes"][0]["visuals"] = [{"type": "particle", "motion": "drift", "seed": 1.5}]
+        with self.assertRaisesRegex(ValueError, "seed must be an integer"):
+            validate_job(job)
+
     def test_rejects_invalid_callout_timing(self):
         job = valid_job()
         job["scenes"][0]["callouts"] = [{"text": "Too late", "start": 8, "end": 9}]
