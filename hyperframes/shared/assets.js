@@ -56,12 +56,13 @@ function animate(tl,asset,action,start,duration){
  }
 }
 async function add(timeline,options){
- const {name,x=0,y=0,size=100,facing="right",action="idle",start=0,duration=1,container=document.body}=options||{};
+ const {name,x=0,y=0,size=100,facing="right",action="idle",start=0,duration=1,container=document.body,preview=false}=options||{};
  required(timeline&&typeof timeline.add==="function","A GSAP timeline is required.");
  required(typeof name==="string"&&name,"Asset name is required.");
  const response=await fetch(catalogUrl);required(response.ok,"Cannot load local asset catalog: "+catalogUrl);
  const catalog=await response.json(),entry=catalog.assets.find(a=>a.name===name);
  required(entry,"Asset '"+name+"' is missing from catalog.");
+ required(preview===true||entry.approved===true, "Asset "+name+" is not approved for production use.");
  const path="../assets/"+entry.category+"/"+name+".svg";
  const svgResponse=await fetch(path);required(svgResponse.ok,"Asset '"+name+"' is missing at "+path);
  const markup=await svgResponse.text(),parsed=new DOMParser().parseFromString(markup,"image/svg+xml");
