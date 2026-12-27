@@ -226,20 +226,23 @@ if (kind === "mountain") {
   camera.position.set(9,5,16); camera.lookAt(0,.2,0);
   setText("FOUR-STROKE ENGINE","One complete cycle: intake · compression · power · exhaust");
   update=t=>{
-    const theta=(t/10)*Math.PI*4-Math.PI/2; // two crank revolutions per four-stroke cycle
+    // Slider-crank geometry: fixed crank radius and connecting-rod length.
+    // Start at TDC; one four-stroke cycle takes two crank revolutions.
+    const theta=(t/10)*Math.PI*4+Math.PI/2;
     const crankX=crankRadius*Math.cos(theta), crankY=crankRadius*Math.sin(theta);
-    const sliderY=crankCenter.y+Math.sqrt(rodLength*rodLength-crankX*crankX)+crankY;
-    const pistonY=sliderY+1.9;
-    piston.position.y=pistonY;
+    const sliderY=crankCenter.y+crankY+Math.sqrt(rodLength*rodLength-crankX*crankX);
     const crankPin=new THREE.Vector3(crankX,crankY,crankCenter.z);
-    const pistonPin=new THREE.Vector3(0,pistonY-.25,crankCenter.z);
+    const pistonPin=new THREE.Vector3(0,sliderY,crankCenter.z);
+    piston.position.y=sliderY+.25;
     rod.position.copy(crankPin).add(pistonPin).multiplyScalar(.5);
     const delta=new THREE.Vector3().subVectors(pistonPin,crankPin);
-    rod.scale.y=delta.length()/rodLength;
-    rod.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());
+    // Keep the connecting rod at its designed length; only orient it.
+    rod.scale.y=1;
+    rod.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.clone().normalize());
     bigEnd.position.copy(crankPin); smallEnd.position.copy(pistonPin);
-    crankGroup.rotation.z=theta;
-    const deg=((theta+Math.PI/2)%(Math.PI*4)+Math.PI*4)%(Math.PI*4);
+    // The pin is authored on local +Y, so offset the group angle by -90 degrees.
+    crankGroup.rotation.z=theta-Math.PI/2;
+    const deg=((theta-Math.PI/2)%(Math.PI*4)+Math.PI*4)%(Math.PI*4);
     const stroke= Math.floor(deg/Math.PI);
     const local=(deg%Math.PI)/Math.PI;
     const intakeOpen=stroke===0, exhaustOpen=stroke===3;
