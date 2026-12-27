@@ -1,0 +1,113 @@
+name: HyperFrames Asset Library Batch 1
+on:
+  push:
+    branches:
+      - feature/hyperframes-asset-library-batch-1
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render-asset-library:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install FFmpeg and verification dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --disable-pip-version-check pillow
+      - name: Stage local shared runtime and asset library into each project
+        run: |
+          set -euo pipefail
+          for project in asset-preview asset-walk; do
+            cp -R hyperframes/shared "hyperframes/$project/shared"
+            cp -R hyperframes/assets "hyperframes/$project/assets"
+            test -s "hyperframes/$project/shared/assets.js"
+            test -s "hyperframes/$project/assets/catalog.json"
+            for asset in man woman bird tree sun cloud house arrow label; do
+              grep -q "\"name\": \"$asset\"" "hyperframes/$project/assets/catalog.json"
+            done
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          catalog=json.loads(Path("hyperframes/assets/catalog.json").read_text())
+          assert len(catalog["assets"]) == 9
+          assert all(a["approved"] is False for a in catalog["assets"])
+          assert len({a["name"] for a in catalog["assets"]}) == 9
+          print("PASS: nine unique batch-1 assets, all unapproved pending owner review.")
+          PY
+      - name: Install HyperFrames project dependencies
+        run: |
+          for project in asset-preview asset-walk; do
+            (cd "hyperframes/$project" && npm install --no-audit --no-fund)
+          done
+      - name: Lint and validate both compositions
+        run: |
+          for project in asset-preview asset-walk; do
+            (cd "hyperframes/$project" && npx --yes hyperframes lint . && npx --yes hyperframes check .)
+          done
+      - name: Render preview video showing every asset and action
+        working-directory: hyperframes/asset-preview
+        run: |
+          mkdir -p output
+          npx --yes hyperframes render --output output/asset-library-preview.mp4
+      - name: Render 10-second loader-only scene
+        working-directory: hyperframes/asset-walk
+        run: |
+          mkdir -p output
+          npx --yes hyperframes render --output output/asset-walk-test.mp4
+      - name: Verify MP4s and create 0.5-second contact sheets
+        run: |
+          set -euo pipefail
+          ffprobe -v error -show_entries stream=codec_type,width,height,r_frame_rate -show_entries format=duration -of json hyperframes/asset-preview/output/asset-library-preview.mp4 > hyperframes/asset-preview/output/video-probe.json
+          ffprobe -v error -show_entries stream=codec_type,width,height,r_frame_rate -show_entries format=duration -of json hyperframes/asset-walk/output/asset-walk-test.mp4 > hyperframes/asset-walk/output/video-probe.json
+          python - <<'PY'
+          import json, subprocess, io
+          from pathlib import Path
+          from PIL import Image, ImageDraw
+          cases=[
+            (Path("hyperframes/asset-preview/output/asset-library-preview.mp4"),Path("hyperframes/asset-preview/output/contact-sheet.jpg"),6.0),
+            (Path("hyperframes/asset-walk/output/asset-walk-test.mp4"),Path("hyperframes/asset-walk/output/contact-sheet.jpg"),10.0),
+          ]
+          for video,sheet,duration_expected in cases:
+            assert video.is_file() and video.stat().st_size>0, f"Missing render: {video.name}"
+            probe=json.loads(video.with_name("video-probe.json").read_text())
+            stream=next(s for s in probe["streams"] if s["codec_type"]=="video")
+            duration=float(probe["format"]["duration"])
+            assert (stream["width"],stream["height"],stream["r_frame_rate"])==(720,1280,"30/1"),stream
+            assert abs(duration-duration_expected)<=0.25,(duration,duration_expected)
+            assert any(s["codec_type"]=="audio" for s in probe["streams"]) is False, "These asset demos intentionally have no narration/audio."
+            times=[round(x*0.5,1) for x in range(1,int(duration_expected*2))]
+            thumbs=[]
+            for t in times:
+              raw=subprocess.check_output(["ffmpeg","-v","error","-ss",str(t),"-i",str(video),"-frames:v","1","-f","image2pipe","-vcodec","png","-"])
+              frame=Image.open(io.BytesIO(raw)).convert("RGB");frame.thumbnail((180,320));thumbs.append(frame.copy())
+            cols=4;cell_h=346;rows=(len(thumbs)+cols-1)//cols
+            canvas=Image.new("RGB",(cols*180,rows*cell_h),"#071321");draw=ImageDraw.Draw(canvas)
+            for i,(t,frame) in enumerate(zip(times,thumbs)):
+              x=(i%cols)*180;y=(i//cols)*cell_h
+              canvas.paste(frame,(x,y+24));draw.text((x+8,y+5),f"{t:.1f}s",fill="white")
+            sheet.parent.mkdir(parents=True,exist_ok=True);canvas.save(sheet,quality=94)
+            print(f"PASS {video.name}: {duration:.3f}s, {len(times)} contact-sheet frames.")
+          PY
+      - name: Upload MP4s, contact sheets and diagnostics
+        uses: actions/upload-artifact@v4
+        with:
+          name: motion-hyperframes-asset-library-batch-1
+          path: |
+            hyperframes/asset-preview/output/*.mp4
+            hyperframes/asset-preview/output/*.jpg
+            hyperframes/asset-preview/output/*.json
+            hyperframes/asset-walk/output/*.mp4
+            hyperframes/asset-walk/output/*.jpg
+            hyperframes/asset-walk/output/*.json
+          if-no-files-found: error
+          retention-days: 14
