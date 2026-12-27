@@ -281,6 +281,108 @@ def _draw_bar_chart(draw: ImageDraw.ImageDraw, item: dict, x: int, y: int,
                                fill=color, outline=(245,250,255,200), width=1)
 
 
+def _draw_mountain(draw: ImageDraw.ImageDraw, item: dict, x: int, y: int,
+                  size: int, width: int, height: int, t: float) -> None:
+    """Layered mountain range with snow caps, rock faces and atmospheric depth."""
+    base_y = min(height - 80, y + int(size * 1.55))
+    peak_x = x
+    peak_y = max(int(height * .18), y - int(size * 1.15))
+    half = int(size * 1.55)
+    # Distant ridges establish scale and depth before the hero peak.
+    for offset, color, scale in ((-int(size*.95), (53, 83, 111, 255), .82),
+                                  (int(size*1.05), (43, 72, 99, 255), .9)):
+        px = peak_x + offset
+        py = peak_y + int(size*.42)
+        draw.polygon([(px-int(half*scale), base_y), (px, py),
+                      (px+int(half*scale), base_y)], fill=color)
+    left = (peak_x-half, base_y)
+    right = (peak_x+half, base_y)
+    summit = (peak_x, peak_y)
+    draw.polygon([left, summit, right], fill=(91, 119, 145, 255))
+    draw.polygon([left, summit, (peak_x-int(half*.08), base_y)],
+                 fill=(119, 145, 165, 255))
+    draw.polygon([summit, (peak_x+int(half*.08), base_y), right],
+                 fill=(52, 78, 105, 255))
+    snow = [(peak_x-int(size*.30), peak_y+int(size*.38)),
+            (peak_x-int(size*.12), peak_y+int(size*.12)),
+            summit, (peak_x+int(size*.18), peak_y+int(size*.28)),
+            (peak_x+int(size*.08), peak_y+int(size*.48)),
+            (peak_x-int(size*.03), peak_y+int(size*.35))]
+    draw.polygon(snow, fill=(226, 239, 247, 255))
+    # Ridge highlights make the mountain read as a solid landform, not a triangle.
+    draw.line((peak_x-int(size*.72), peak_y+int(size*.95),
+               peak_x-int(size*.18), peak_y+int(size*.48)),
+              fill=(177, 199, 215, 210), width=max(2, width//360))
+    draw.line((peak_x+int(size*.22), peak_y+int(size*.55),
+               peak_x+int(size*.78), base_y-int(size*.15)),
+              fill=(35, 58, 81, 220), width=max(2, width//360))
+
+
+def _draw_person(draw: ImageDraw.ImageDraw, item: dict, x: int, y: int,
+                 size: int, t: float, color: tuple[int, int, int, int],
+                 width: int) -> None:
+    """Draw a readable full-body hiker silhouette with backpack and animated stride."""
+    stride = math.sin(t * 5.2) * size * .12
+    head_r = max(7, int(size * .13))
+    head_y = y - int(size * .72)
+    draw.ellipse((x-head_r, head_y-head_r, x+head_r, head_y+head_r),
+                 fill=(226, 185, 145, 255), outline=(35, 43, 54, 255), width=2)
+    shoulder_y = y - int(size * .48)
+    hip_y = y - int(size * .08)
+    torso_w = max(12, int(size * .25))
+    # Backpack behind the torso.
+    draw.rounded_rectangle((x-torso_w-int(size*.12), shoulder_y+int(size*.04),
+                            x-torso_w+int(size*.08), hip_y-int(size*.02)),
+                           radius=max(4, int(size*.05)), fill=(35, 65, 82, 255),
+                           outline=(180, 204, 216, 230), width=2)
+    draw.line((x, shoulder_y, x, hip_y), fill=color, width=max(8, int(size*.22)))
+    draw.line((x, shoulder_y+int(size*.08), x-int(size*.27), hip_y-int(size*.03)),
+              fill=(31, 48, 63, 255), width=max(4, int(size*.07)))
+    # Arms swing opposite to the legs.
+    arm_swing = math.sin(t * 5.2 + math.pi) * size * .13
+    draw.line((x, shoulder_y+int(size*.08), x-int(size*.25)+arm_swing,
+               shoulder_y+int(size*.42)), fill=(226, 185, 145, 255),
+              width=max(5, int(size*.075)))
+    draw.line((x, shoulder_y+int(size*.08), x+int(size*.24)-arm_swing,
+               shoulder_y+int(size*.38)), fill=(226, 185, 145, 255),
+              width=max(5, int(size*.075)))
+    # Alternating legs create a clear walking/climbing cycle.
+    knee_y = hip_y + int(size*.27)
+    foot_y = y
+    draw.line((x, hip_y, x-int(size*.15)+stride, knee_y,
+               x-int(size*.27)+stride, foot_y),
+              fill=(31, 48, 63, 255), width=max(6, int(size*.09)), joint="curve")
+    draw.line((x, hip_y, x+int(size*.15)-stride, knee_y,
+               x+int(size*.28)-stride, foot_y-int(size*.04)),
+              fill=(31, 48, 63, 255), width=max(6, int(size*.09)), joint="curve")
+    draw.line((x-int(size*.34)+stride, foot_y, x-int(size*.17)+stride, foot_y),
+              fill=(24, 31, 42, 255), width=max(5, int(size*.10)))
+    draw.line((x+int(size*.20)-stride, foot_y-int(size*.04),
+               x+int(size*.38)-stride, foot_y-int(size*.04)),
+              fill=(24, 31, 42, 255), width=max(5, int(size*.10)))
+
+
+def _draw_bridge(draw: ImageDraw.ImageDraw, item: dict, x: int, y: int,
+                 size: int, width: int, height: int) -> None:
+    """Suspension footbridge with deck, towers and cable geometry."""
+    span = int(size * 2.8)
+    deck_y = y + int(size * .42)
+    left, right = x-span//2, x+span//2
+    tower_h = int(size * 1.25)
+    cable = (190, 205, 216, 255)
+    draw.line((left, deck_y, right, deck_y), fill=(112, 76, 51, 255),
+              width=max(8, int(size*.12)))
+    for tx in (left+int(span*.18), right-int(span*.18)):
+        draw.line((tx, deck_y, tx, deck_y-tower_h), fill=(166, 184, 195, 255),
+                  width=max(6, int(size*.08)))
+    draw.line((left, deck_y-tower_h, x, deck_y-int(tower_h*.35), right,
+               deck_y-tower_h), fill=cable, width=max(3, width//300))
+    for i in range(13):
+        px = left + int(span*i/12)
+        py = deck_y-tower_h + int((tower_h*.65)*abs((px-x)/(span/2)))
+        draw.line((px, py, px, deck_y), fill=(173, 190, 201, 210), width=2)
+
+
 def _draw_visual(draw: ImageDraw.ImageDraw, item: dict, t: float,
                  width: int, height: int, font: FontResolver,
                  scene_id: int) -> None:
@@ -325,7 +427,13 @@ def _draw_visual(draw: ImageDraw.ImageDraw, item: dict, t: float,
     elif motion == "spring":
         size = max(1, int(size * (.45 + .55 * spring(local, 7.0, 13.0))))
 
-    if kind == "sun":
+    if kind == "mountain":
+        _draw_mountain(draw, item, x, y, size, width, height, t)
+    elif kind == "person":
+        _draw_person(draw, item, x, y, size, t, color, width)
+    elif kind == "bridge":
+        _draw_bridge(draw, item, x, y, size, width, height)
+    elif kind == "sun":
         _draw_sun(draw, item, local, t, width, height)
     elif kind == "plant":
         _draw_plant(draw, item, local, t, width, height)
