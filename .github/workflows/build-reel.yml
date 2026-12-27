@@ -140,6 +140,13 @@ jobs:
           cp jobs/current_job.json work/legacy_job.json
           cp jobs/universal_gearbox_demo.json jobs/current_job.json
           python -m scripts.generate_images
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          state = json.loads(Path("work/manifest_state.json").read_text(encoding="utf-8"))
+          if state.get("fallback_scenes"):
+              raise SystemExit(f"Universal scene unexpectedly used fallback cards: {state['fallback_scenes']}")
+          PY
           python scripts/render_ffmpeg.py
           cp output/output.mp4 output/universal-gearbox.mp4
           cp output/manifest.json output/universal-gearbox-manifest.json
