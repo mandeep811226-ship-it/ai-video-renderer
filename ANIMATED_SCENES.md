@@ -70,7 +70,7 @@ A good 4-scene treatment should tell the process visually:
 3. The chloroplast converts light energy; glucose forms and oxygen appears.
 4. Glucose supports plant growth while oxygen bubbles move into the air.
 
-The demo in `jobs/current_job.json` exercises all of these object types.
+The demo in `jobs/photosynthesis_motion_demo.json` exercises all of these object types.
 
 ## Rendering model
 
