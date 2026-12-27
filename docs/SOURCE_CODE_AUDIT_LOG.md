@@ -202,3 +202,36 @@ Some anticipated paths from the initial inventory were not present at the pinned
 - Three.js branch is `dev`, not `main`; initial guessed refs using `main` returned 404 and were not treated as source evidence. Re-fetch using the actual branch and exact file paths.
 - REA Video's README was inspected; CLI and analysis pipeline modules remain pending.
 - Audit completion still requires tests/CI, dependency and licence verification, and prototype benchmarks. Inventory counts are not code-review coverage.
+
+
+## Additional source inspection — fourth pass (2026-12-27)
+
+| Repository | File | Blob SHA | Findings |
+|---|---|---|---|
+| Three.js | `src/renderers/WebGLRenderer.js` | `868713fe5bafc82db4f2bcd22af88d777d95baff` | WebGL2 renderer is a substantial subsystem composed of explicit managers for attributes, backgrounds, bindings, capabilities, clipping, environments, geometry, morph targets, output, programs, render lists/states, shadows, textures and uniforms. This is evidence for using Three.js as a scene adapter/library, not importing it as a video pipeline. |
+| Three.js | `src/animation/AnimationMixer.js` | `20581b4b4f740d60b62fd1df457c86e2f66c5349` | AnimationMixer caches actions and property bindings, reference-counts active bindings, and restores original state on deactivation. Any adapter must explicitly stop/uncache actions and dispose scene resources between jobs to avoid retained memory. |
+| Three.js | `examples/jsm/loaders/GLTFLoader.js` | `c02f06a7ef5971d48ac07214c1a1230c4e29b901` | GLTFLoader supports skeletal/morph animation, cameras, lights, physical materials, and compression/texture extensions. It also documents ImageBitmap lifecycle/disposal requirements. Asset pipeline should validate and dispose loaded assets. |
+| Remotion | `packages/renderer/src/get-concurrency.ts` | `5336a5c92efab7a8d1fa10c7b837dfe6324ab52e` | Default concurrency is half detected CPUs, clamped to 1–8; explicit concurrency is bounded by CPU count. This is CPU-derived, not memory/GPU-aware, so MOTION must measure and cap concurrency for its actual scene types. |
+| Remotion | `packages/renderer/src/pool.ts` | `e891d1f3de6d3bd7d22dfa6a6661b7fc17477b59` | Small FIFO page-resource pool; closed pages are not returned. The broader renderer handles crash replacement and retry. Pool is a useful simple concept, not an architecture to copy wholesale. |
+| Remotion | `packages/renderer/src/render-media.ts` | `1b5b4d0ae6c7787415726bf33704bf3ec7eead9d` | Main media pipeline combines frame rendering, FFmpeg stitching, progress, cancellation, shared-memory capture, audio, asset downloads, and licensing internals. Licence enforcement is part of runtime architecture, not merely a package metadata footnote; terms must be reviewed before any dependency decision. |
+| REA Video | `AGENTS.md` | `48fef4a593611520ed7fb4ed90be4500bbc237c6` | Repository separates agent skill, CLI/analysis logic, capabilities, integrations, docs and evaluation. Tests and eval fixtures are intentionally local/ignored; public repo alone does not expose full test/eval coverage. CLI expects Python 3.10+ and FFmpeg. |
+| MCP for Blender | `README.md` | `83576526bcdcf1535cef432baa02b2676a11ba19` | Current README describes a Blender addon socket server plus MCP server, direct Python execution, visual verification, external asset/model providers and video services. README declares GPLv3. This is a control/authoring bridge with external service and security implications, not a self-contained render backend. |
+
+### Refined architecture decisions
+
+- Three.js is the strongest browser-side 3D building block in this audit: WebGL2 renderer, glTF asset loading, animation mixing, materials, lights and postprocessing ecosystem. Build a bounded Three.js adapter only if the prototype demonstrates higher semantic/visual quality at acceptable render cost.
+- Treat each render job as a fresh isolated scene lifecycle: deterministic frame/time stepping, stop actions, uncache mixers, dispose geometries/materials/textures/render targets, close browser/context, and verify no retained worker/page state.
+- GLB/glTF should be the preferred interchange format for reusable authored assets, subject to asset provenance, compression, size limits and loader compatibility. Do not let AI Director invent unverified asset URLs or assume every GLB is safe/valid.
+- Remotion's CPU-only concurrency default is not suitable as MOTION's final policy. Use benchmarked per-engine limits based on peak RSS, GPU availability, frame dimensions and concurrent browser count.
+- Remotion licensing must be treated as a blocker until the current commercial terms and applicable deployment/use case are reviewed. The source imports licensing internals; do not assume the repository's open-source visibility implies unrestricted production use.
+- MCP for Blender is currently excluded from the production hot path. It may assist offline asset authoring/prototyping, but GPLv3, direct code execution, external APIs and live Blender process requirements need isolation and a separate licence/security decision.
+- REA Video's evaluation set is not fully available in the public source tree, so its quality claims cannot be independently reproduced from this repository alone. Treat it as optional reference-analysis inspiration until we have a representative local benchmark set.
+
+### Pending work after this pass
+
+- Inspect Three.js WebGPU renderer and postprocessing examples, plus relevant tests and package/dependency versions.
+- Inspect Remotion browser lifecycle, server/bundler, audio/mux, cancellation, tests, and exact current licence terms.
+- Inspect REA Video `rea_video/` modules and CLI, plus capabilities and schema validation.
+- Inspect MCP for Blender `server.py`, addon socket dispatch, safe-mode validation, process lifecycle and dependency/licence split.
+- Complete remaining Claude Animation Skills and Claude Animated Shorts module/test/asset reviews.
+- No repository in this table should be called fully audited; these are targeted source inspections, not exhaustive line-by-line reviews.
