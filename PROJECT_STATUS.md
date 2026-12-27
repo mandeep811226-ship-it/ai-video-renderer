@@ -378,3 +378,14 @@ No reliable overall percentage: stages have unequal scope and most are not compl
 - Translator preserves the full legacy scene verbatim under `extensions.x-motion-legacy`; missing camera/environment/lighting semantics are explicitly marked unspecified rather than invented.
 - New contract is not connected to production rendering. No engine selected and no production output changed.
 - CI run is pending. A2 is draft/in progress, not complete; exit requires CI green, schema/validator/compatibility tests, and legacy workflow regression evidence.
+
+
+
+## A3 controlled visual benchmark inputs — 2026-12-27
+
+- Draft PR #13: https://github.com/mandeep811226-ship-it/ai-video-renderer/pull/13
+- Added canonical scene briefs for mountain climb, cinematic environment and four-stroke engine cutaway.
+- All three briefs use A2 scene contract v1, 300 frames at 30 FPS, same 9:16 canvas and required feature declarations.
+- Added fixed-condition benchmark protocol, candidate matrix, weighted visual scorecard, hard quality gates, reproducibility and performance telemetry requirements.
+- Added CI tests validating manifest consistency, scene contract validity and unique IDs.
+- No candidate engine has been benchmarked yet. No engine selection or visual quality claim is made. A3 remains in progress until candidate renders, measurements and reviews exist.
