@@ -24,12 +24,16 @@ def sanitize_text(value: object) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
-def load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
-    candidates = [
-        "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf" if bold else "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf",
+def load_font(size: int, bold: bool = False, devanagari: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    latin = [
         "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
     ]
+    hindi = [
+        "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf" if bold else "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSansDevanagariUI-Bold.ttf" if bold else "/usr/share/fonts/truetype/noto/NotoSansDevanagariUI-Regular.ttf",
+    ]
+    candidates = hindi + latin if devanagari else latin
     for candidate in candidates:
         if Path(candidate).exists():
             return ImageFont.truetype(candidate, size=size)
@@ -77,9 +81,10 @@ def render_scene(scene: dict, out_path: Path, width: int, height: int, index: in
     bullets = [sanitize_text(item) for item in (scene.get("bullets") or [])]
     bullets = [item for item in bullets if item]
     template = str(scene.get("template") or "hook_card").strip().lower()
-    title_font = load_font(int(width * (.075 if template == "hook_card" else .062)), True)
+    has_hindi_title = any("\\u0900" <= ch <= "\\u097F" for ch in title)
+    title_font = load_font(int(width * (.075 if template == "hook_card" else .062)), True, has_hindi_title)
     body_font = load_font(int(width * .039), False)
-    small_font = load_font(int(width * .026), True)
+    small_font = load_font(int(width * .026), True, False)
 
     draw.rounded_rectangle((margin, int(height * .075), margin + int(width * .17), int(height * .083)), radius=8, fill=accent)
     draw.text((margin, int(height * .105)), f"IDEA {index + 1:02d}", font=small_font, fill=(160, 190, 215, 255))
@@ -102,10 +107,11 @@ def render_scene(scene: dict, out_path: Path, width: int, height: int, index: in
         for i, label in enumerate(labels):
             x = (width - node_w) // 2
             draw.rounded_rectangle((x, y, x + node_w, y + node_h), radius=22, fill=(24, 53, 77, 255), outline=accent, width=3)
-            lines = wrap_text(draw, label, body_font, node_w - 42)
-            bbox = draw.multiline_textbbox((0, 0), "\n".join(lines), font=body_font, spacing=5, align="center")
+            label_font = load_font(int(width * .039), False, any("\\u0900" <= ch <= "\\u097F" for ch in label))
+            lines = wrap_text(draw, label, label_font, node_w - 42)
+            bbox = draw.multiline_textbbox((0, 0), "\n".join(lines), font=label_font, spacing=5, align="center")
             th = bbox[3] - bbox[1]
-            draw.multiline_text((width // 2, y + (node_h - th) // 2), "\n".join(lines), font=body_font, fill=(245, 249, 252, 255), anchor="ma", align="center", spacing=5)
+            draw.multiline_text((width // 2, y + (node_h - th) // 2), "\n".join(lines), font=label_font, fill=(245, 249, 252, 255), anchor="ma", align="center", spacing=5)
             if i < len(labels) - 1:
                 cx = width // 2
                 draw.line((cx, y + node_h + 4, cx, y + node_h + gap - 8), fill=accent, width=5)
