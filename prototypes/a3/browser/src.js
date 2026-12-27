@@ -188,10 +188,8 @@ if (kind === "mountain") {
   const block=add(scene,new THREE.BoxGeometry(6.2,8.1,1.25),
     new THREE.MeshStandardMaterial({color:0x405565,metalness:.45,roughness:.38,transparent:true,opacity:.32}),0,.5,-.9);
   const liner=add(scene,new THREE.CylinderGeometry(1.48,1.48,6.1,64,1,true),steel,0,1.2,.25);
-  liner.rotation.x=Math.PI/2;
   const bore=add(scene,new THREE.CylinderGeometry(1.3,1.3,5.9,48,1,true),
     new THREE.MeshBasicMaterial({color:0x0b1420,side:THREE.DoubleSide}),0,1.2,.3);
-  bore.rotation.x=Math.PI/2;
   const piston=group(scene,0,-.45,.65);
   add(piston,new THREE.CylinderGeometry(1.25,1.25,.72,48),pistonMat,0,0,0);
   add(piston,new THREE.TorusGeometry(1.22,.055,10,48),dark,0,.22,0);
@@ -220,7 +218,7 @@ if (kind === "mountain") {
   exhaustPort.rotation.z=Math.PI/2;
   const flame=add(scene,new THREE.SphereGeometry(.62,24,16),
     new THREE.MeshBasicMaterial({color:0xffa52f,transparent:true,opacity:.0}),0,3.8,.7);
-  const glow=add(scene,new THREE.PointLight(0xff7a24,0,8),0,3.7,1.5);
+  const glow=new THREE.PointLight(0xff7a24,0,8); glow.position.set(0,3.7,1.5); scene.add(glow);
   const flowMat=(c)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.0});
   const flowIn=add(scene,new THREE.ConeGeometry(.28,.8,16),flowMat(0x58c9ff),-.72,4.1,.9);
   const flowOut=add(scene,new THREE.ConeGeometry(.28,.8,16),flowMat(0xff775e),.72,4.1,.9);
