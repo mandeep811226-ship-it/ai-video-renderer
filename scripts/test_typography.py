@@ -12,7 +12,10 @@ CASES = [
 
 
 def main():
-    print("Pillow RAQM:", "available" if RAQM_AVAILABLE else "UNAVAILABLE — basic layout fallback; complex Hindi shaping is not guaranteed")
+    print("Pillow RAQM:", "available" if RAQM_AVAILABLE else "UNAVAILABLE")
+    if not RAQM_AVAILABLE:
+        print("FAIL: RAQM is required for reliable Devanagari shaping.")
+        return 1
     canvas = Image.new("RGB", (1800, 780), "white")
     draw = ImageDraw.Draw(canvas)
     missing = []
@@ -20,6 +23,12 @@ def main():
         resolver = FontResolver(64)
         resolver.draw(draw, (20, 50 + (scene_id - 1) * 240), sample, scene_id, fill="black")
         missing.extend(resolver.missing_glyphs)
+        # Exercise long unbroken tokens and assert every wrapped line fits.
+        probe = "EXTREMELY_LONG_UNBROKEN_TOKEN_0123456789"
+        wrapped = resolver.wrap(draw, probe, 360, scene_id)
+        if any(draw.textlength(line, font=resolver.fonts[0][3]) > 360 for line in wrapped):
+            print(f"FAIL: wrapping overflow in {category}")
+            return 1
         print(f"Scene {scene_id} — {category}: rendered regression sample")
     if missing:
         for item in missing:
@@ -29,8 +38,6 @@ def main():
     output.parent.mkdir(parents=True, exist_ok=True)
     canvas.save(output)
     print("PASS: all regression strings have verified cmap coverage.")
-    if not RAQM_AVAILABLE:
-        print("LIMITATION: complex Devanagari shaping is not guaranteed without libraqm.")
     return 0
 
 
