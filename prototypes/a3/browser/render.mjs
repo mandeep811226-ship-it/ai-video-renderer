@@ -33,6 +33,7 @@ const results = [];
 try {
   for (const entry of scenes) {
     const scene = entry.kind;
+    for (const repetition of ["warmup", "run-1", "run-2", "run-3"]) {
     const brief = JSON.parse(await readFile(join(root, entry.brief), "utf8"));
     if (brief.fps !== fps || brief.duration_frames !== frames)
       throw new Error(scene + ": canonical brief timing does not match benchmark manifest");
@@ -83,7 +84,7 @@ try {
     };
     const captureWall = (performance.now() - captureStarted) / 1000;
     const encodeStarted = performance.now();
-    const mp4 = join(out, "threejs-" + scene + ".mp4");
+    const mp4 = join(out, "threejs-" + scene + "-" + repetition + ".mp4");
     await new Promise((resolve, reject) => {
       const p = spawn("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", "-framerate", String(fps),
         "-i", join(dir, "frame-%04d.jpg"), "-frames:v", String(frames), "-c:v", "libx264",
@@ -94,7 +95,7 @@ try {
     const encodeWall = (performance.now() - encodeStarted) / 1000;
     const file = await stat(mp4);
     console.log(`[A3] ${scene}: encoded ${frames} frames; ${file.size} bytes in ${encodeWall.toFixed(2)}s`);
-    results.push({ candidate: "threejs", scene, frames, fps, width, height,
+    if (repetition !== "warmup") results.push({ candidate: "threejs", scene, repetition, frames, fps, width, height,
       browser_capture_wall_seconds: Number(captureWall.toFixed(3)),
       frame_format: "jpeg", jpeg_quality: jpegQuality,
       browser_render: summary(renderSamples), jpeg_encode: summary(jpegEncodeSamples),
@@ -103,6 +104,9 @@ try {
       platform: os.platform(), arch: os.arch() });
     await page.close();
     await rm(dir, { recursive: true, force: true });
+    if (repetition === "warmup") await rm(mp4, { force: true });
+    console.log(`[A3] ${scene}: ${repetition} complete`);
+    }
   }
 } finally { await browser.close(); server.close(); }
 await writeFile(join(out, "threejs-benchmark.json"),
