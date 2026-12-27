@@ -302,3 +302,14 @@ See [docs/ARCHITECTURE_AND_MIGRATION_PLAN.md](docs/ARCHITECTURE_AND_MIGRATION_PL
 - Current GitHub dispatch docs specify a response with `workflow_run_id`; Android pins API `2022-11-28`, so verify response compatibility before depending on it.
 - Source audit update commit: `2fa37622a17f22a1c5467146ae16807a54a65328`.
 - No production code changed. Next: prototype and test unique payload file + digest + exact run ID + queued concurrency; then interleaved multi-request test. User's "Go on" authorizes continued planning/research, not merge or production deployment.
+
+
+## Per-request branch prototype plan — twelfth pass (2026-12-27)
+
+- Preferred design: UUID request ID + temporary branch `render-request/<uuid>` from captured main SHA + immutable `jobs/requests/<uuid>.json` + SHA-256. Dispatch against branch ref with ID/path/digest inputs; workflow validates all identity data and renders only that file.
+- Per-request branches avoid concurrent app clients racing to update one shared main branch. Delete branch after terminal state and verified artifact; cleanup failure is retryable.
+- Workflow-level shared concurrency group with `queue: max` gives one active render and up to 100 pending. GitHub ordering is FIFO by when runs start waiting, not dispatch time; strict submission FIFO needs a central dispatcher and durable sequence. Don't promise strict FIFO from concurrency alone.
+- Current dispatch docs show response workflow_run_id under API version 2026-03-10; app pins 2022-11-28. Test/upgrade deliberately; otherwise correlate using branch/head SHA plus request input, never timestamps alone.
+- Research record commit: `e955033d0c5368441dc1aacfc6bde3743e78bd47`.
+- No production code changed and no real workflow dispatch launched; current connector lacks workflow-dispatch write action.
+- Next permitted work: create an isolated prototype branch and test contract changes only after explicit implementation approval; don't merge or deploy without authorization.
