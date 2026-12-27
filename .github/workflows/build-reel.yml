@@ -55,7 +55,10 @@ jobs:
               p.write_text(json.dumps(d, indent=2), encoding="utf-8")
           EOF
 
-      - name: Run typography regression test\n        run: python -m scripts.test_typography\n\n      - name: Fetch or generate scene images
+      - name: Run typography regression test
+        run: python -m scripts.test_typography
+
+      - name: Fetch or generate scene images
         run: python scripts/generate_images.py
 
       - name: Render 9:16 MP4 with voiceover
