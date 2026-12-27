@@ -7,7 +7,11 @@ import { performance } from "node:perf_hooks";
 import os from "node:os";
 
 const root = new URL(".", import.meta.url).pathname;
-const out = join(root, "output"), scenes = ["mountain", "forest", "engine"];
+const out = join(root, "output"), scenes = [
+  { kind: "mountain", brief: "../../benchmarks/a3/scene_mountain_climb.json" },
+  { kind: "forest", brief: "../../benchmarks/a3/scene_cinematic_environment.json" },
+  { kind: "engine", brief: "../../benchmarks/a3/scene_four_stroke_engine.json" },
+];
 const fps = 30, frames = 300, width = 720, height = 1280, batchSize = 10;
 const jpegQuality = 0.92;
 await rm(out, { recursive: true, force: true });
@@ -27,9 +31,14 @@ await new Promise(resolve => server.listen(4173, "127.0.0.1", resolve));
 const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
 const results = [];
 try {
-  for (const scene of scenes) {
+  for (const entry of scenes) {
+    const scene = entry.kind;
+    const brief = JSON.parse(await readFile(join(root, entry.brief), "utf8"));
+    if (brief.fps !== fps || brief.duration_frames !== frames)
+      throw new Error(scene + ": canonical brief timing does not match benchmark manifest");
     const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
-    await page.goto("http://127.0.0.1:4173/?scene=" + scene, { waitUntil: "networkidle" });
+    const briefParam = encodeURIComponent(JSON.stringify(brief));
+    await page.goto("http://127.0.0.1:4173/?scene=" + scene + "&brief=" + briefParam, { waitUntil: "networkidle" });
     await page.waitForFunction(() => typeof window.renderAt === "function");
     const dir = join(out, scene);
     await mkdir(dir, { recursive: true });
