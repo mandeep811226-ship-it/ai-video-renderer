@@ -57,9 +57,19 @@ jobs:
 
           async def main():
               for name, text in segments:
-                  await edge_tts.Communicate(
-                      text, "en-US-AndrewNeural", rate="+25%"
-                  ).save(f"audio/{name}.mp3")
+                  last_error = None
+                  for attempt, voice in enumerate(("en-US-AndrewNeural", "en-US-JennyNeural", "en-US-GuyNeural"), 1):
+                      try:
+                          await edge_tts.Communicate(
+                              text, voice, rate="+25%"
+                          ).save(f"audio/{name}.mp3")
+                          last_error = None
+                          break
+                      except Exception as exc:
+                          last_error = exc
+                          await asyncio.sleep(attempt * 2)
+                  if last_error is not None:
+                      raise RuntimeError(f"Edge TTS failed for {name} after retries") from last_error
 
           asyncio.run(main())
           PY
