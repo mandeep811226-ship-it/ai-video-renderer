@@ -182,3 +182,61 @@ This is the active execution order. It is deliberately not a new phase numbering
 - Preserve existing history and branches; no destructive resets or force-pushes.
 - Do not begin the next app until all five legacy phases have passed acceptance and all six improvement definitions of done have evidence and user sign-off.
 - This plan is a prioritized execution checklist, not a promise of delivery dates. Estimate duration only after the first instrumented render identifies actual bottlenecks.
+
+
+## Research-driven architecture update — 2026-12-27
+
+Source inspection changes the architecture direction. The earlier plan treated candidate repositories as competing renderer replacements. That assumption is incorrect: they solve different layers and must be evaluated by role.
+
+### New architecture decision (provisional)
+
+MOTION will be evaluated as a modular scene-production system:
+
+1. Android remains an engine-agnostic client: submit one job, track a correlated workflow/job ID, download one verified MP4 plus manifest, export/preview/share.
+2. AI Director produces a validated, versioned, engine-neutral scene specification describing subject, action, environment, camera, lighting, narration alignment, assets and quality requirements.
+3. Scene compiler/router selects a specialist adapter by scene kind. Candidates include Three.js for cinematic 3D, HTML/GSAP through HyperFrames or Remotion for motion graphics/composition, Manim for scientific diagrams, and optional Blender batch rendering for high-fidelity authored 3D.
+4. Composition/timeline aligns scene outputs, transitions, narration, captions, music and sound effects.
+5. FFmpeg remains the initial final encode/mux/probe/verification layer.
+6. QA evaluates semantic correctness, subject recognisability, action clarity, continuity, typography, narration alignment, render timing and media integrity.
+7. REA Video is considered an offline reference-analysis tool; Claude Animation Skills and Claude Animated Shorts are implementation/style references. MCP for Blender is an authoring/control bridge, not the production renderer.
+
+This is a proposed architecture, not approval to integrate all engines. The minimum viable candidate is existing Python job orchestration plus a shared scene contract and one benchmark-winning new scene adapter.
+
+### Architecture diagram and full plan
+
+See [docs/ARCHITECTURE_AND_MIGRATION_PLAN.md](docs/ARCHITECTURE_AND_MIGRATION_PLAN.md). It contains the system map, responsibilities, proposed scene contract, candidate placement, staged roadmap, benchmark scorecard, CI/performance constraints, licensing gates, risks and open decisions.
+
+### Revised execution sequence
+
+| Stage | Work | Exit evidence | Status |
+|---|---|---|---|
+| A0 | Finish file-level source audit for all candidate repositories; record commit/file coverage, tests, dependencies and licences | Coverage matrix with exact files/SHAs and unresolved items clearly marked | In progress |
+| A1 | Freeze existing renderer baseline with a real AI Director workflow-dispatch job | Workflow, manifest, MP4, contact sheet and correlated timing report | Open |
+| A2 | Draft and validate engine-neutral scene specification and adapter capability contract | Schema, fixtures, compatibility tests and legacy-job translation | Proposed |
+| A3 | Build controlled prototypes for mountain climb, cinematic environment and technical explainer | Same scripts/duration/resolution/audio, visual review and timing/resource measurements | Proposed |
+| A4 | Select smallest viable engine set using scorecard and licence review | Written decision record with evidence and rejected alternatives | Blocked on A0–A3 |
+| A5 | Implement one adapter behind existing job orchestration | New-engine sample plus legacy regression and verified manifest/MP4 | Not started |
+| A6 | Upgrade AI Director semantic planning and narration/visual alignment | Three distinct topics pass semantic and explanatory QA | Not started |
+| A7 | Performance hardening and Android E2E | Three real device renders pass full workflow with stage telemetry | Not started |
+| A8 | Final product acceptance | Regression, visual, media, device and user sign-off evidence | Not started |
+
+### New non-negotiable architecture rules
+
+- Do not integrate every researched repository. Add engines only when a benchmark proves a distinct need.
+- Do not replace the Android job/artifact contract with engine-specific APIs.
+- Do not choose an engine before the controlled benchmark and licence review.
+- Use deterministic frame/time-driven animation, seeded randomness and pinned assets.
+- Every asset must have provenance, licence, version/hash and redistribution status.
+- No silent fallback for missing subjects/assets; report structured warnings or fail clearly.
+- Browser engines require cached/pinned Chromium and fonts covering English, Devanagari/Hindi and common mathematical symbols.
+- Render concurrency must be selected from measured CPU/RAM limits, not maximum parallelism.
+- Keep FFmpeg as final mux/verification until a measured alternative is demonstrably better.
+- No production rewrite during research; no Android signing/versioning work (still deferred).
+- Do not close legacy acceptance gates or start the next app until real workflow, Android E2E, visual and user acceptance evidence is complete.
+
+### Research evidence currently available
+
+- Eight primary repositories have been tree-inventoried and pinned in docs/SOURCE_CODE_AUDIT_LOG.md.
+- Initial implementation files have been fetched from each smaller repository and selected core files from HyperFrames/Remotion/Three.js. The file-level audit remains incomplete.
+- The source audit log records reviewed paths and pending review status. Tree counts are not treated as completed source coverage.
+- PR #10 remains documentation-only and must not be merged without explicit user approval.
