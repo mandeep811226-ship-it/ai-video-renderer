@@ -2,7 +2,7 @@
 import unittest
 
 from scripts.generate_images import validate_job
-from scripts.render_ffmpeg import sanitize_narration, choose_voice
+from scripts.render_ffmpeg import sanitize_narration, choose_voice, scene_narration
 from PIL import ImageChops
 from scripts.motion_engine import render_frame
 
@@ -79,6 +79,37 @@ class RendererValidationTests(unittest.TestCase):
         later = render_frame(scene, 2.8, 4.0, 360, 640, 1)
         self.assertIsNotNone(ImageChops.difference(first, later).getbbox())
 
+    def test_generic_visual_shapes_render(self):
+        from scripts.motion_engine import render_frame
+        for shape in ("circle", "ellipse", "rect", "rounded_rect", "triangle", "hexagon", "line", "diamond"):
+            scene = {"visuals": [{"type": "shape", "shape": shape, "x": .5, "y": .5,
+                                  "size": .12, "start": 0, "duration": 1, "motion": "grow"}]}
+            first = render_frame(scene, .1, 2, 240, 426, 3)
+            later = render_frame(scene, 1.2, 2, 240, 426, 3)
+            self.assertIsNotNone(ImageChops.difference(first, later).getbbox())
+
+    def test_gear_and_bar_chart_render(self):
+        from scripts.motion_engine import render_frame
+        scene = {"visuals": [
+            {"type": "gear", "x": .32, "y": .5, "size": .12, "spin": 1.2, "start": 0, "duration": 1},
+            {"type": "bar_chart", "x": .7, "y": .5, "size": .1, "values": [2, 5, 3, 8], "start": 0, "duration": 1}
+        ]}
+        first = render_frame(scene, .1, 2, 360, 640, 4)
+        later = render_frame(scene, 1.3, 2, 360, 640, 4)
+        self.assertIsNotNone(ImageChops.difference(first, later).getbbox())
+
+    def test_rejects_unsupported_generic_shape(self):
+        job = valid_job()
+        job["scenes"][0]["visuals"] = [{"type": "shape", "shape": "starburst"}]
+        with self.assertRaisesRegex(ValueError, "unsupported shape"):
+            validate_job(job)
+
+    def test_rejects_invalid_bar_chart_values(self):
+        job = valid_job()
+        job["scenes"][0]["visuals"] = [{"type": "bar_chart", "values": [1, -2, 3]}]
+        with self.assertRaisesRegex(ValueError, "bar_chart values"):
+            validate_job(job)
+
     def test_rejects_duplicate_scene_ids(self):
         job = valid_job()
         job["scenes"].append(dict(job["scenes"][0]))
@@ -150,6 +181,11 @@ class RendererValidationTests(unittest.TestCase):
             first = render_frame(scene, .1, 2, 240, 426, 2)
             later = render_frame(scene, 1.4, 2, 240, 426, 2)
             self.assertIsNotNone(ImageChops.difference(first, later).getbbox())
+
+    def test_ai_director_caption_is_used_as_narration_fallback(self):
+        self.assertEqual(scene_narration({"caption": "Explain this clearly", "title": "Short title"}), "Explain this clearly")
+        self.assertEqual(scene_narration({"title": "Title only"}), "Title only")
+        self.assertEqual(scene_narration({"narration": "Explicit voiceover", "caption": "Caption"}), "Explicit voiceover")
 
     def test_sanitizes_narration_markup(self):
         self.assertEqual(sanitize_narration("**Hello** <b>world</b>"), "Hello world")
