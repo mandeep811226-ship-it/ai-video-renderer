@@ -282,3 +282,12 @@ See [docs/ARCHITECTURE_AND_MIGRATION_PLAN.md](docs/ARCHITECTURE_AND_MIGRATION_PL
 - Android stores GitHub PAT and provider keys in ordinary app-private SharedPreferences. This is not encrypted credential storage. A distributed app holding a long-lived repository Contents-write + Actions-dispatch PAT is a major security risk; public distribution should move privileged GitHub access behind a backend or narrowly scoped short-lived credential system. Keystore encryption alone does not solve shared PAT exposure.
 - Source audit updated in commit `489d833e1e80db8a0e3f47c8e253116621824462`.
 - No production code changed. Next research step: verify GitHub dispatch API ref/input semantics and prototype the immutable payload/run-correlation path in isolation, with overlapping-request tests. Credential boundary is a separate pre-public-release gate.
+
+
+## Dispatch API validation — twelfth pass (2026-12-27)
+
+- Corrected prior design assumption: GitHub workflow_dispatch `ref` is documented as a branch or tag, not a raw commit SHA. Candidate GitHub-native isolation therefore uses a unique immutable request branch created from the exact payload commit, then dispatches against that branch. Per-request branches add cleanup/retention overhead; compare against backend queue/object storage before choosing.
+- Current GitHub REST docs (API version `2026-03-10`) specify HTTP 200 and a response containing `workflow_run_id`, `run_url`, and `html_url`. Android currently discards the dispatch response and polls latest runs by timestamp. But Android pins API version `2022-11-28`; verify the response contract under the actual version before replacing polling with the returned run ID.
+- Fine-grained dispatch permission is Actions: write; uploading request files additionally requires Contents: write. Keep privileged credentials out of distributed clients.
+- Audit update: `1a7c31a3b33d426d736b666386a3a5a91fec0047`.
+- No production code changed. Next: controlled test of per-request branch checkout and dispatch response semantics; compare against backend transport; then concurrency stress tests.
