@@ -1,59 +1,59 @@
 {
-  "job_id": "gemini_verification_english_hindi_math",
+  "job_id": "reel_app",
   "aspect_ratio": "9:16",
   "quality": "preview_720p",
   "mode": "motion",
   "theme": {
     "font_color": "white",
-    "accent": "#38BDF8",
+    "accent": "#8B7CFF",
     "bg_color": "#0F172A"
   },
   "scenes": [
     {
       "id": 1,
-      "duration_sec": 4,
+      "duration_sec": 5,
       "template": "hook_card",
-      "title": "Focus begins with one choice",
+      "title": "How Plants Make Food",
       "bullets": [],
-      "narration": "Focus begins when you choose one important task and give it your attention.",
+      "narration": "Ever wonder how a tiny leaf turns sunlight into energy? It all starts with photosynthesis.",
       "sfx": "whoosh"
     },
     {
       "id": 2,
       "duration_sec": 5,
       "template": "bullet_list",
-      "title": "हिंदी में सीखें",
+      "title": "Ingredients Needed",
       "bullets": [
-        "ध्यान एकाग्र रखें",
-        "छोटे लक्ष्य बनाएं",
-        "नियमित अभ्यास करें"
+        "Sunlight",
+        "Carbon dioxide",
+        "Water"
       ],
-      "narration": "ध्यान एकाग्र रखें, छोटे लक्ष्य बनाएं और नियमित अभ्यास करें।",
+      "narration": "Plants need three main ingredients: sunlight, carbon dioxide from the air, and water from the soil.",
       "sfx": "pop"
     },
     {
       "id": 3,
       "duration_sec": 5,
       "template": "diagram_card",
-      "title": "The learning cycle",
+      "title": "The Photosynthesis Process",
       "bullets": [
-        "Input: पढ़ना",
-        "Process: समझना",
-        "Output: लागू करना  x² + y² = z²"
+        "Light absorbed by chlorophyll",
+        "CO2 and water enter the leaf",
+        "Glucose and oxygen are made"
       ],
-      "narration": "Learning has three stages: input, understanding, and applying what you learned. The equation x squared plus y squared equals z squared is a simple example of mathematical notation.",
+      "narration": "Chlorophyll captures light energy. Carbon dioxide and water combine to create glucose for food, releasing oxygen into the air.",
       "sfx": "chime"
     },
     {
       "id": 4,
       "duration_sec": 5,
       "template": "comparison",
-      "title": "Old habit vs better habit",
+      "title": "The Result",
       "bullets": [
-        "Before: multitasking and distraction",
-        "After: one task and focused practice"
+        "Before: sunlight goes unused",
+        "After: plant grows and air gets cleaner"
       ],
-      "narration": "Replace multitasking with focused practice, and measure progress one task at a time.",
+      "narration": "Without photosynthesis, plants couldn't grow. With it, they feed themselves and help clean our air.",
       "sfx": "pop"
     }
   ]
