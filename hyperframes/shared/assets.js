@@ -64,6 +64,7 @@ async function add(timeline,options){
  const catalog=await response.json(),entry=catalog.assets.find(a=>a.name===name);
  required(entry,"Asset '"+name+"' is missing from catalog.");
  required(preview===true||entry.approved===true, "Asset "+name+" is not approved for production use.");
+ required(Array.isArray(entry.actions)&&entry.actions.includes(action),"Action "+action+" is not catalogued for asset "+name+".");
  const path="assets/"+entry.category+"/"+name+".svg";
  const svgResponse=await fetch(path);required(svgResponse.ok,"Asset '"+name+"' is missing at "+path);
  const markup=await svgResponse.text(),parsed=new DOMParser().parseFromString(markup,"image/svg+xml");
