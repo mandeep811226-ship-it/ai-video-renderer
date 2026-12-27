@@ -2,59 +2,231 @@
   "job_id": "reel_app",
   "aspect_ratio": "9:16",
   "quality": "preview_720p",
-  "mode": "motion",
   "theme": {
-    "font_color": "white",
-    "accent": "#8B7CFF",
-    "bg_color": "#0F172A"
+    "accent": "#38BDF8"
   },
   "scenes": [
     {
       "id": 1,
-      "duration_sec": 5,
-      "template": "hook_card",
-      "title": "How Plants Make Food",
-      "bullets": [],
-      "narration": "Ever wonder how a tiny leaf turns sunlight into energy? It all starts with photosynthesis.",
-      "sfx": "whoosh"
+      "duration_sec": 4,
+      "title": "The 4-Stroke Cycle",
+      "caption": "Four strokes convert fuel into motion.",
+      "visuals": [
+        {
+          "type": "gear",
+          "x": 0.2,
+          "y": 0.7,
+          "size": 0.12,
+          "color": "#38BDF8",
+          "motion": "pop",
+          "start": 0,
+          "duration": 4
+        },
+        {
+          "type": "arrow",
+          "x": 0.8,
+          "y": 0.5,
+          "size": 0.08,
+          "color": "#F8A238",
+          "motion": "slide",
+          "start": 0,
+          "duration": 4
+        }
+      ],
+      "callouts": [
+        {
+          "text": "Intake starts",
+          "start": 0.5,
+          "end": 2,
+          "x": 0.5,
+          "y": 0.88
+        }
+      ]
     },
     {
       "id": 2,
       "duration_sec": 5,
-      "template": "bullet_list",
-      "title": "Ingredients Needed",
-      "bullets": [
-        "Sunlight",
-        "Carbon dioxide",
-        "Water"
+      "title": "Intake & Compression",
+      "caption": "Air and fuel enter, then squeeze tight.",
+      "visuals": [
+        {
+          "type": "shape",
+          "shape": "rounded_rect",
+          "x": 0.5,
+          "y": 0.5,
+          "size": 0.14,
+          "color": "#38F86E",
+          "motion": "grow",
+          "start": 0,
+          "duration": 5
+        },
+        {
+          "type": "particle",
+          "x": 0.3,
+          "y": 0.3,
+          "size": 0.05,
+          "color": "#FF0000",
+          "motion": "float",
+          "start": 0,
+          "duration": 5
+        },
+        {
+          "type": "arrow",
+          "x": 0.7,
+          "y": 0.8,
+          "size": 0.07,
+          "color": "#38BDF8",
+          "motion": "drift",
+          "start": 0,
+          "duration": 5
+        }
       ],
-      "narration": "Plants need three main ingredients: sunlight, carbon dioxide from the air, and water from the soil.",
-      "sfx": "pop"
+      "callouts": [
+        {
+          "text": "Air-fuel mix squeezes",
+          "start": 1,
+          "end": 3.5,
+          "x": 0.5,
+          "y": 0.88
+        }
+      ]
     },
     {
       "id": 3,
-      "duration_sec": 5,
-      "template": "diagram_card",
-      "title": "The Photosynthesis Process",
-      "bullets": [
-        "Light absorbed by chlorophyll",
-        "CO2 and water enter the leaf",
-        "Glucose and oxygen are made"
+      "duration_sec": 4,
+      "title": "Spark & Power Stroke",
+      "caption": "Spark ignites, pushing the piston down.",
+      "visuals": [
+        {
+          "type": "molecule",
+          "x": 0.5,
+          "y": 0.5,
+          "size": 0.1,
+          "color": "#BD38F8",
+          "motion": "pulse",
+          "start": 0,
+          "duration": 4
+        },
+        {
+          "type": "bar_chart",
+          "values": [
+            5,
+            3,
+            8,
+            6
+          ],
+          "x": 0.5,
+          "y": 0.5,
+          "size": 0.15,
+          "color": "#38BDF8",
+          "motion": "rise",
+          "start": 0,
+          "duration": 4
+        },
+        {
+          "type": "droplet",
+          "x": 0.2,
+          "y": 0.2,
+          "size": 0.06,
+          "color": "#38F86E",
+          "motion": "float",
+          "start": 0,
+          "duration": 4
+        }
       ],
-      "narration": "Chlorophyll captures light energy. Carbon dioxide and water combine to create glucose for food, releasing oxygen into the air.",
-      "sfx": "chime"
+      "callouts": [
+        {
+          "text": "Ignition fires",
+          "start": 0.5,
+          "end": 2.5,
+          "x": 0.5,
+          "y": 0.88
+        }
+      ]
     },
     {
       "id": 4,
       "duration_sec": 5,
-      "template": "comparison",
-      "title": "The Result",
-      "bullets": [
-        "Before: sunlight goes unused",
-        "After: plant grows and air gets cleaner"
+      "title": "Exhaust Exit",
+      "caption": "Waste gases leave through the tailpipe.",
+      "visuals": [
+        {
+          "type": "leaf",
+          "x": 0.5,
+          "y": 0.8,
+          "size": 0.09,
+          "color": "#38BDF8",
+          "motion": "drift",
+          "start": 0,
+          "duration": 5
+        },
+        {
+          "type": "bubble",
+          "x": 0.7,
+          "y": 0.6,
+          "size": 0.04,
+          "color": "#F8A238",
+          "motion": "float",
+          "start": 0,
+          "duration": 5
+        },
+        {
+          "type": "arrow",
+          "x": 0.5,
+          "y": 0.3,
+          "size": 0.08,
+          "color": "#38BDF8",
+          "motion": "slide",
+          "start": 0,
+          "duration": 5
+        }
       ],
-      "narration": "Without photosynthesis, plants couldn't grow. With it, they feed themselves and help clean our air.",
-      "sfx": "pop"
+      "callouts": [
+        {
+          "text": "Gases exit",
+          "start": 1,
+          "end": 3,
+          "x": 0.5,
+          "y": 0.88
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "duration_sec": 4,
+      "title": "Takeaway",
+      "caption": "Now you know how engines turn fuel into power.",
+      "visuals": [
+        {
+          "type": "molecule",
+          "x": 0.5,
+          "y": 0.5,
+          "size": 0.11,
+          "color": "#38F86E",
+          "motion": "breathe",
+          "start": 0,
+          "duration": 4
+        },
+        {
+          "type": "label",
+          "x": 0.5,
+          "y": 0.1,
+          "size": 0.07,
+          "color": "#FFFFFF",
+          "motion": "sway",
+          "start": 0,
+          "duration": 4
+        }
+      ],
+      "callouts": [
+        {
+          "text": "Now you know!",
+          "start": 1,
+          "end": 3.5,
+          "x": 0.5,
+          "y": 0.88
+        }
+      ]
     }
   ]
 }
