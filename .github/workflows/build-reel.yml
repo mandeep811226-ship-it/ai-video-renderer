@@ -5,6 +5,7 @@ on:
     branches:
       - phase-2-universal-scene-foundation
       - phase-3-universal-motion-integration
+      - phase-4-generic-visual-library
   pull_request:
     branches:
       - main
@@ -176,6 +177,22 @@ jobs:
               raise SystemExit("Animated demo did not render animated visuals")
           PY
 
+      - name: Render generic visual library demo
+        run: |
+          set -euo pipefail
+          cp jobs/generic_visual_library_demo.json jobs/current_job.json
+          python -m scripts.generate_images
+          python scripts/render_ffmpeg.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("output/manifest.json").read_text(encoding="utf-8"))
+          if manifest.get("animated_visuals", 0) < 10:
+              raise SystemExit("Generic visual demo did not render the expected visual layers")
+          PY
+          cp output/output.mp4 output/generic-visual-library.mp4
+          cp output/manifest.json output/generic-visual-library-manifest.json
+
       - name: Verify final render
         run: |
           test -s output/output.mp4
@@ -194,6 +211,8 @@ jobs:
             output/universal-gearbox-manifest.json
             output/legacy-output.mp4
             output/legacy-manifest.json
+            output/generic-visual-library.mp4
+            output/generic-visual-library-manifest.json
             work/typography-regression.png
             diagnostics/system-setup.txt
           retention-days: 1
