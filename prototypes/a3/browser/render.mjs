@@ -8,7 +8,7 @@ import os from "node:os";
 
 const root = new URL(".", import.meta.url).pathname;
 const out = join(root, "output"), scenes = ["mountain", "forest", "engine"];
-const fps = 30, frames = 300, width = 720, height = 1280, batchSize = 10;\nconst frameExtension = "jpg", jpegQuality = 0.92;
+const fps = 30, frames = 300, width = 720, height = 1280, batchSize = 10;\nconst jpegQuality = 0.92;
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 const mime = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json" };
