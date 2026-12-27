@@ -3,7 +3,8 @@ name: HyperFrames Four-Stroke Engine
 on:
   push:
     branches:
-      - step-4-hyperframes-engine-video\n      - step-4-hyperframes-shared-components
+      - step-4-hyperframes-engine-video
+      - step-4-hyperframes-shared-components
   workflow_dispatch:
 
 permissions:
