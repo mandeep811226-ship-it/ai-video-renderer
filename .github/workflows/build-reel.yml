@@ -125,6 +125,9 @@ jobs:
       - name: Run typography regression test
         run: python -m scripts.test_typography
 
+      - name: Run renderer regression tests
+        run: python -m unittest scripts.test_renderer -v
+
       - name: Fetch or generate scene images
         run: python -m scripts.generate_images
 
