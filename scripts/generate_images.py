@@ -1,5 +1,6 @@
 import json
 import re
+import time
 import unicodedata
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -227,9 +228,13 @@ def render_scene(scene, out_path, width, height, index):
     image.save(out_path,quality=94)
 
 def main() -> None:
+    pipeline_started = time.perf_counter()
+    stage_timings: list[dict] = []
     job = json.loads(JOB_PATH.read_text(encoding="utf-8"))
+    validation_started = time.perf_counter()
     width, height = quality_size(job)
     scenes = validate_job(job)
+    stage_timings.append({"stage": "job_validation", "duration_sec": round(time.perf_counter() - validation_started, 3)})
 
     fallback_scenes: list[int] = []
     warnings: list[str] = []
@@ -238,6 +243,7 @@ def main() -> None:
         sid = int(scene.get("id", index + 1))
         out_path = IMG_DIR / f"scene_{sid:02d}.jpg"
         scene["_theme"] = job.get("theme", {})
+        scene_started = time.perf_counter()
         try:
             if scene.get("schema_version") is None:
                 template = str(scene.get("template") or "hook_card").strip().lower()
@@ -249,9 +255,22 @@ def main() -> None:
             warnings.append(f"Scene {sid} used fallback card: {exc}")
             fallback_scene = {"id": sid, "template": "hook_card", "title": "Scene could not be rendered", "bullets": [], "_theme": {"accent": "#38BDF8"}}
             render_scene(fallback_scene, out_path, width, height, index)
+        stage_timings.append({"stage": "scene_card_render", "scene_id": sid, "duration_sec": round(time.perf_counter() - scene_started, 3)})
 
     STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
     STATE_PATH.write_text(json.dumps({"warnings": warnings, "fallback_scenes": fallback_scenes, "missing_glyphs": MISSING_GLYPHS}, indent=2, ensure_ascii=False), encoding="utf-8")
+    IMG_DIR.parent.mkdir(parents=True, exist_ok=True)
+    timing_report = {
+        "schema_version": 1,
+        "stage": "image_generation",
+        "total_duration_sec": round(time.perf_counter() - pipeline_started, 3),
+        "scene_count": len(scenes),
+        "stages": stage_timings,
+    }
+    (IMG_DIR.parent / "image_generation_timings.json").write_text(
+        json.dumps(timing_report, indent=2), encoding="utf-8"
+    )
+    print(f"Image generation timing: {timing_report['total_duration_sec']:.3f}s")
     print(f"Rendered {len(scenes)} scene cards at {width}x{height}; fallbacks={fallback_scenes}")
 
 
