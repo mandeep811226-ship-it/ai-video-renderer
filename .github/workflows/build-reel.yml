@@ -16,12 +16,24 @@ on:
     inputs:
       quality:
         description: "Render quality"
-        required: false
+        required: true
         default: "preview_720p"
         type: choice
         options:
           - preview_720p
           - final_1080p
+      request_id:
+        description: "Unique Android render request UUID"
+        required: true
+        type: string
+      job_path:
+        description: "Immutable request payload path"
+        required: true
+        type: string
+      payload_sha256:
+        description: "SHA-256 of the exact request payload"
+        required: true
+        type: string
 
 jobs:
   build-reel:
@@ -95,20 +107,42 @@ jobs:
       - name: Install Python dependencies
         run: pip install pillow edge-tts fontTools regex
 
-      - name: Apply quality input
+      - name: Verify immutable Android request payload
+        if: github.event_name == 'workflow_dispatch'
         env:
+          REQUEST_ID: ${{ inputs.request_id }}
+          JOB_PATH: ${{ inputs.job_path }}
+          PAYLOAD_SHA256: ${{ inputs.payload_sha256 }}
           QUALITY_INPUT: ${{ inputs.quality }}
         run: |
-          python - <<'EOF'
-          import json
-          import os
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, os, re, shutil
           from pathlib import Path
-          p = Path("jobs/current_job.json")
-          if p.exists():
-              d = json.loads(p.read_text(encoding="utf-8"))
-              d["quality"] = os.environ.get("QUALITY_INPUT") or d.get("quality") or "preview_720p"
-              p.write_text(json.dumps(d, indent=2), encoding="utf-8")
-          EOF
+          request_id = os.environ["REQUEST_ID"]
+          expected_path = f"jobs/requests/{request_id}.json"
+          if not re.fullmatch(r"[0-9a-fA-F-]{36}", request_id):
+              raise SystemExit("Invalid request_id")
+          if os.environ["JOB_PATH"] != expected_path:
+              raise SystemExit("job_path does not match request_id")
+          source = Path(expected_path)
+          if not source.is_file():
+              raise SystemExit(f"Immutable request payload not found: {expected_path}")
+          raw = source.read_bytes()
+          actual = hashlib.sha256(raw).hexdigest()
+          if actual.lower() != os.environ["PAYLOAD_SHA256"].lower():
+              raise SystemExit("Payload SHA-256 mismatch; refusing to render")
+          job = json.loads(raw.decode("utf-8"))
+          if job.get("request_id") != request_id:
+              raise SystemExit("Payload request_id mismatch")
+          quality = os.environ["QUALITY_INPUT"]
+          if quality not in {"preview_720p", "final_1080p"}:
+              raise SystemExit("Unsupported quality input")
+          if job.get("quality") != quality:
+              raise SystemExit("Payload quality does not match dispatch input")
+          shutil.copyfile(source, "jobs/current_job.json")
+          print(f"Verified request_id={request_id} sha256={actual}")
+          PY
 
       - name: Run typography regression test
         run: python -m scripts.test_typography
@@ -120,6 +154,11 @@ jobs:
 
       - name: Render submitted AI Director job
         if: github.event_name == 'workflow_dispatch'
+        env:
+          MOTION_REQUEST_ID: ${{ inputs.request_id }}
+          MOTION_PAYLOAD_SHA256: ${{ inputs.payload_sha256 }}
+          MOTION_WORKFLOW_RUN_ID: ${{ github.run_id }}
+          MOTION_RENDERER_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
           python -m scripts.generate_images
