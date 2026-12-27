@@ -103,6 +103,17 @@ def _draw_plant(draw: ImageDraw.ImageDraw, item: dict, local: float,
         pts.append((xx, yy))
     draw.line(pts, fill=(22, 92, 62, 255), width=stem_width + 5)
     draw.line(pts, fill=stem_color, width=stem_width)
+    # Roots branch below the soil surface; water droplets can visibly travel up from here.
+    root_color = (171, 129, 86, 235)
+    root_y = base_y
+    root_paths = [
+        [(x, root_y-2), (x-width*.035, root_y+height*.025), (x-width*.075, root_y+height*.06)],
+        [(x, root_y-2), (x+width*.035, root_y+height*.026), (x+width*.085, root_y+height*.065)],
+        [(x, root_y+height*.01), (x-width*.012, root_y+height*.045), (x-width*.025, root_y+height*.08)],
+        [(x, root_y+height*.012), (x+width*.012, root_y+height*.05), (x+width*.03, root_y+height*.08)]
+    ]
+    for root in root_paths:
+        draw.line(root, fill=root_color, width=max(2, width//190), joint="curve")
     for index, fraction in enumerate((.28, .48, .68, .86)):
         leaf_progress = clamp((growth - fraction * .42) / .32)
         if leaf_progress <= 0:
@@ -233,8 +244,10 @@ def _draw_visual(draw: ImageDraw.ImageDraw, item: dict, t: float,
         pts = [(x + math.cos(math.pi/3*i-math.pi/6)*r,
                 y + math.sin(math.pi/3*i-math.pi/6)*r) for i in range(6)]
         draw.polygon(pts, fill=(255, 194, 83, 255), outline=(255, 232, 170, 255))
-        font.draw(draw, (x, y), item.get("label", "C₆H₁₂O₆"), scene_id,
-                  fill=(42, 37, 25, 255), anchor="mm")
+        molecule_label = str(item.get("label", "C₆H₁₂O₆"))
+        molecule_font = _font(max(12, int(width*.018)), True)
+        molecule_font.draw(draw, (x, y), molecule_label, scene_id,
+                           fill=(42, 37, 25, 255), anchor="mm")
     elif kind == "chloroplast":
         _draw_chloroplast(draw, x, y, width, height, local)
     elif kind == "arrow":
@@ -265,26 +278,29 @@ def _draw_callouts(draw: ImageDraw.ImageDraw, callouts: list[dict],
         end = float(item.get("end", start + 2))
         if not start <= t <= end:
             continue
-        text = str(item.get("text", "")).strip()
-        if not text:
+        full_text = str(item.get("text", "")).strip()
+        if not full_text:
             continue
-        progress = clamp((t-start)/.28)
-        visible = max(1, min(len(text), int(len(text)*ease_out(progress))))
-        text = text[:visible]
+        progress = clamp((t-start)/.32)
+        visible = max(1, min(len(full_text), int(len(full_text)*ease_out(progress))))
+        text = full_text[:visible]
         x, y = point(item, "x", .5, width), point(item, "y", .88, height)
-        box_pad = int(width*.035)
-        bb = draw.textbbox((0, 0), text, font=font.fonts[0][3])
-        tw, th = bb[2]-bb[0], bb[3]-bb[1]
-        max_w = int(width*.84)
-        if tw > max_w:
-            text = text[:max(8, int(len(text)*max_w/tw)-1)] + "…"
-            bb = draw.textbbox((0, 0), text, font=font.fonts[0][3])
-            tw, th = bb[2]-bb[0], bb[3]-bb[1]
-        rect = (x-tw//2-box_pad, y-th//2-box_pad*.55,
-                x+tw//2+box_pad, y+th//2+box_pad*.55)
+        # Use the font resolver's width-aware wrapping so the caption stays inside
+        # the lower safe area on 720p and 1080p exports.
+        lines = font.wrap(draw, text, int(width*.78), scene_id)
+        if len(lines) > 2:
+            lines = lines[:2]
+            lines[-1] = lines[-1].rstrip() + "…"
+        line_height = max(18, int(font.size * 1.35))
+        tw = max((font.measure(draw, line, scene_id) for line in lines), default=0)
+        th = len(lines) * line_height
+        box_pad_x, box_pad_y = int(width*.03), int(height*.012)
+        rect = (x-tw/2-box_pad_x, y-th/2-box_pad_y,
+                x+tw/2+box_pad_x, y+th/2+box_pad_y)
         draw.rounded_rectangle(rect, radius=int(width*.025),
                                fill=(6, 17, 31, 225), outline=(102, 218, 205, 210), width=2)
-        font.draw(draw, (x, y), text, scene_id, fill=(247, 250, 252, 255), anchor="mm")
+        font.draw(draw, (x, y), "\\n".join(lines), scene_id,
+                  fill=(247, 250, 252, 255), anchor="mm", spacing=int(font.size*.18))
 
 
 @lru_cache(maxsize=4)
@@ -320,15 +336,17 @@ def render_frame(scene: dict, t: float, duration: float, width: int,
     title_font = _font(max(24, int(width*.064)), True)
     subtitle_font = _font(max(16, int(width*.032)), False)
     title = str(scene.get("title") or "").strip()
+    for visual in sorted(scene.get("visuals", []), key=lambda v: float(v.get("start", 0))):
+        _draw_visual(draw, visual, t, width, height, visual_font, scene_id)
+    _draw_callouts(draw, scene.get("callouts", []), t, width, height, subtitle_font, scene_id)
+    # Reserve a clean title band above the moving objects; title is composited last
+    # so the sun glow or any other visual layer cannot obscure the headline.
     title_progress = ease_out(t/.45)
     if title and title_progress > 0:
         slide = int((1-title_progress)*width*.16)
         title_lines = title_font.wrap(draw, title, int(width*.84), scene_id)
-        title_font.draw(draw, (int(width*.08)-slide, int(height*.105)), "\\n".join(title_lines[:2]),
-                        scene_id, fill=(246, 250, 252, 255), spacing=int(width*.012))
-    for visual in sorted(scene.get("visuals", []), key=lambda v: float(v.get("start", 0))):
-        _draw_visual(draw, visual, t, width, height, visual_font, scene_id)
-    _draw_callouts(draw, scene.get("callouts", []), t, width, height, subtitle_font, scene_id)
+        title_font.draw(draw, (int(width*.08)-slide, int(height*.065)), "\\n".join(title_lines[:2]),
+                        scene_id, fill=(246, 250, 252, 255), spacing=int(width*.010))
 
     progress = clamp(t/max(.01, duration))
     bar_y = int(height*.965)
