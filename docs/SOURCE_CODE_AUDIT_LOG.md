@@ -507,3 +507,27 @@ No production code changed.
 - This is a better first prototype than per-request branches: one immutable path per request on main plus explicit inputs avoids branch proliferation. Each workflow's event SHA snapshots the branch at dispatch; validate exact payload presence in the run before rendering.
 
 No production code changed. This is a prototype design, not yet runtime-tested.
+
+
+## Per-request branch prototype refinement — twelfth pass (2026-12-27)
+
+### Preferred isolation variant
+
+- Prefer one temporary branch per request over concurrent writes to a shared `main` branch. Generate a UUID request ID and branch such as `render-request/<uuid>` from a captured main commit SHA; upload `jobs/requests/<uuid>.json` to that branch; compute and retain exact payload SHA-256 and upload commit SHA; dispatch workflow with that branch as `ref` and request ID/path/digest as inputs.
+- This avoids two concurrent Contents API writes racing to advance the same branch. It also ensures each workflow checks out a branch containing only its own immutable payload. The workflow file must already exist on the default branch for workflow_dispatch; the dispatched ref selects the code/payload checkout. Validate this behavior in a controlled test before relying on it.
+- Do not dispatch against the raw commit SHA: documented workflow_dispatch ref is branch or tag.
+- After terminal status and verified artifact, delete the temporary branch. Retain job identity and outcome in app-side history. If deletion fails, cleanup is retryable and must not invalidate completed video delivery.
+
+### Queue and ordering caveat
+
+- Set workflow-level concurrency to one shared renderer group with `queue: max`, and do not combine with `cancel-in-progress: true`. This caps active renders at one and permits up to 100 pending runs.
+- GitHub documents FIFO by the time runs start waiting on concurrency, not dispatch/submission time. Therefore this is serialized processing but not strict user-submission FIFO. If strict FIFO is a hard product requirement, implement a central dispatcher with a durable monotonic sequence and dispatch only the next job after the previous completes; that coordinator is a backend-like service and cannot be guaranteed by independent Android clients alone.
+- For initial private/small-group use, recommend queue:max and display the actual state from each workflow run. Do not claim exact queue position or strict order.
+
+### Dispatch correlation
+
+- Upgrade/test GitHub API version deliberately: current docs show HTTP 200 with `workflow_run_id`, `run_url`, and `html_url`; app currently sends `X-GitHub-Api-Version: 2022-11-28`. If supported under the selected API version, store the returned run ID immediately and poll that run. If not, use exact branch/head SHA + request input matching as a fallback, not timestamp-only matching.
+
+### No implementation yet
+
+- This remains a design/research prototype. No repository production files were modified. Workflow dispatch write action is not exposed by the currently available GitHub connector, so no real dispatch/concurrency experiment was launched in this pass.
