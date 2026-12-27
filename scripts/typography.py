@@ -11,6 +11,7 @@ from PIL import ImageFont, features
 
 FONT_FAMILIES = ("Noto Sans Devanagari", "Noto Sans", "STIX Two Math", "STIXGeneral", "DejaVu Sans")
 RAQM_AVAILABLE = bool(features.check_feature("raqm"))
+MISSING_GLYPHS: list[dict[str, str]] = []
 
 
 def _font_path(family: str, bold: bool = False) -> str | None:
@@ -61,7 +62,7 @@ class FontResolver:
             raise RuntimeError("No verified TrueType/OpenType fonts found via fontconfig")
 
     def _cluster_font(self, cluster: str, scene_id: int) -> ImageFont.FreeTypeFont:
-        codepoints = {ord(ch) for ch in cluster if ch not in "\\n\\r\\t"}
+        codepoints = {ord(ch) for ch in cluster if ch not in "\\n\\r\\t" and not __import__("unicodedata").category(ch).startswith("C")}
         for _family, _path, cmap, font in self.fonts:
             if codepoints.issubset(cmap):
                 return font
@@ -71,11 +72,14 @@ class FontResolver:
             if ch in "\\n\\r\\t":
                 continue
             if not any(ord(ch) in cmap for _, _, cmap, _ in self.fonts):
-                self.missing_glyphs.append({
+                entry = {
                     "scene_id": str(scene_id), "char": ch,
                     "codepoint": f"U+{ord(ch):04X}",
                     "font_tried": ", ".join(path for _, path, _, _ in self.fonts),
-                })
+                }
+                if entry not in self.missing_glyphs:
+                    self.missing_glyphs.append(entry)
+                    MISSING_GLYPHS.append(entry)
         return self.fonts[0][3]
 
     def runs(self, text: str, scene_id: int):
