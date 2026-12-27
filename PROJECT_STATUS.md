@@ -240,3 +240,15 @@ See [docs/ARCHITECTURE_AND_MIGRATION_PLAN.md](docs/ARCHITECTURE_AND_MIGRATION_PL
 - Initial implementation files have been fetched from each smaller repository and selected core files from HyperFrames/Remotion/Three.js. The file-level audit remains incomplete.
 - The source audit log records reviewed paths and pending review status. Tree counts are not treated as completed source coverage.
 - PR #10 remains documentation-only and must not be merged without explicit user approval.
+
+
+## Research checkpoint — 2026-12-27 (eighth audit pass)
+
+- Verified renderer timing PR #8 is merged: `c6939aad2610cd57ee820c306c5761f96cd1b3c2`.
+- Verified Android timing PR #11 is merged: `4f96d05bc004aa3e265856728aea7ab34f5b6d2f`.
+- Source audit log updated in commit `1ed58634560fb2cc83e9555e3e066b5900e9bb26`.
+- HyperFrames findings: conditional streaming encode can avoid frame disk writes but is disabled for distributed jobs and some parallel configurations; adaptive retry, browser lease lifecycle, deterministic BeginFrame/screenshot capture and separate encode/audio/assembly stages are documented. Broad render test inventory is extensive; no test suite was run as part of source research.
+- Remotion findings: mature bounded frame scheduling, retries, cancellation and FFmpeg delivery. Current `LICENSE.md` is custom eligibility-based; commercial eligibility must be confirmed before adoption. No assumption of free use for an unknown company/team.
+- REA Video findings: retain as optional offline QA/reference analysis. Its VLM is budgeted by uncertainty; shot detection preserves VFR PTS. Optional OCR/ASR extras should not enter the critical render path. Root `tests/` presence is unresolved despite pyproject configuration.
+- Blender MCP current code is GPL-3.0-or-later; historical MIT licence only covers releases through v2.3.4. Exclude current code reuse absent licence review.
+- Decision remains: no engine selection, no production rewrite. Proceed with remaining source/test/licence inventory, then baseline real workflow dispatch and controlled prototypes before final architecture recommendation.
