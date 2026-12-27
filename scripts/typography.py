@@ -126,13 +126,22 @@ class FontResolver:
     def draw(self, draw, xy, text, scene_id, fill, spacing=4, anchor=None, align="left"):
         x, y = xy
         lines = text.split("\n")
-        for i, line in enumerate(lines):
+        line_heights = []
+        line_runs = []
+        for line in lines:
             runs = self.runs(line, scene_id)
+            line_runs.append(runs)
+            line_heights.append(max((font.getbbox("Ag")[3]-font.getbbox("Ag")[1] for font, _ in runs), default=self.size))
+        # "mm" centers the entire text block around xy, both horizontally and vertically.
+        if anchor == "mm":
+            total_height = sum(line_heights) + max(0, len(lines)-1)*spacing
+            y -= total_height / 2
+        for i, runs in enumerate(line_runs):
             width = sum(draw.textlength(chunk, font=font) for font, chunk in runs)
             cursor = x-width/2 if anchor in {"ma", "mm"} else x-width if anchor == "ra" else x
             for font, chunk in runs:
                 draw.text((cursor, y), chunk, font=font, fill=fill)
                 cursor += draw.textlength(chunk, font=font)
             if i < len(lines)-1:
-                y += max((font.getbbox("Ag")[3]-font.getbbox("Ag")[1] for font, _ in runs), default=self.size) + spacing
+                y += line_heights[i] + spacing
         return y
