@@ -97,14 +97,28 @@ class FontResolver:
         return sum(draw.textlength(chunk, font=font) for font, chunk in self.runs(text, scene_id))
 
     def wrap(self, draw, text, max_width, scene_id):
+        if max_width <= 0:
+            raise ValueError("max_width must be positive")
         lines, current = [], ""
-        for word in text.split():
+        for word in str(text).split():
             candidate = f"{current} {word}".strip()
-            if self.measure(draw, candidate, scene_id) <= max_width or not current:
+            if self.measure(draw, candidate, scene_id) <= max_width:
                 current = candidate
-            else:
+                continue
+            if current:
                 lines.append(current)
-                current = word
+                current = ""
+            # Split oversized tokens by grapheme, so URLs/long identifiers
+            # cannot silently extend beyond the card.
+            chunk = ""
+            for cluster in regex.findall(r"\\X", word):
+                trial = chunk + cluster
+                if chunk and self.measure(draw, trial, scene_id) > max_width:
+                    lines.append(chunk)
+                    chunk = cluster
+                else:
+                    chunk = trial
+            current = chunk
         if current:
             lines.append(current)
         return lines or [""]
