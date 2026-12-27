@@ -283,16 +283,21 @@ def _draw_callouts(draw: ImageDraw.ImageDraw, callouts: list[dict],
         font.draw(draw, (x, y), text, scene_id, fill=(247, 250, 252, 255), anchor="mm")
 
 
-def render_frame(scene: dict, t: float, duration: float, width: int,
-                 height: int, scene_id: int) -> Image.Image:
-    base = Image.new("RGB", (width, height))
-    px = base.load()
+@lru_cache(maxsize=4)
+def _background(width: int, height: int) -> Image.Image:
+    # Build the gradient once per render size; per-frame pixel loops are too costly.
+    strip = Image.new("RGB", (1, height))
+    pixels = strip.load()
     for y in range(height):
         f = y / max(1, height-1)
         c1, c2 = (7, 15, 29), (13, 38, 48)
-        color = tuple(int(c1[i]*(1-f)+c2[i]*f) for i in range(3))
-        for x in range(width):
-            px[x, y] = color
+        pixels[0, y] = tuple(int(c1[i]*(1-f)+c2[i]*f) for i in range(3))
+    return strip.resize((width, height))
+
+
+def render_frame(scene: dict, t: float, duration: float, width: int,
+                 height: int, scene_id: int) -> Image.Image:
+    base = _background(width, height).copy()
     overlay = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay, "RGBA")
     glow_x = int(width*(.78 + .05*math.sin(t*.5)))
@@ -314,8 +319,9 @@ def render_frame(scene: dict, t: float, duration: float, width: int,
     title_progress = ease_out(t/.45)
     if title and title_progress > 0:
         slide = int((1-title_progress)*width*.16)
-        title_font.draw(draw, (int(width*.08)-slide, int(height*.105)), title,
-                        scene_id, fill=(246, 250, 252, 255))
+        title_lines = title_font.wrap(draw, title, int(width*.84), scene_id)
+        title_font.draw(draw, (int(width*.08)-slide, int(height*.105)), "\\n".join(title_lines[:2]),
+                        scene_id, fill=(246, 250, 252, 255), spacing=int(width*.012))
     for visual in sorted(scene.get("visuals", []), key=lambda v: float(v.get("start", 0))):
         _draw_visual(draw, visual, t, width, height, visual_font, scene_id)
     _draw_callouts(draw, scene.get("callouts", []), t, width, height, subtitle_font, scene_id)
