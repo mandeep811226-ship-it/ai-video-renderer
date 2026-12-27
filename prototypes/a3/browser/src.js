@@ -1,81 +1,273 @@
 import * as THREE from "/node_modules/three/build/three.module.js";
-import {gsap} from "/node_modules/gsap/index.js";
-const q=new URLSearchParams(location.search), kind=q.get("scene")||"mountain";
-const W=720,H=1280,scene=new THREE.Scene();scene.background=new THREE.Color(kind==="forest"?0x9eb8c5:0x0a1424);
-scene.fog=new THREE.Fog(kind==="forest"?0x9eb8c5:0x0a1424,kind==="forest"?16:24,kind==="forest"?75:100);
-const camera=new THREE.PerspectiveCamera(42,W/H,.1,180);camera.position.set(0,5,18);
-const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
-renderer.setPixelRatio(1);renderer.setSize(W,H);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+import { gsap } from "/node_modules/gsap/index.js";
+
+const params = new URLSearchParams(location.search);
+const kind = params.get("scene") || "mountain";
+const W = 720, H = 1280;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, W / H, .1, 220);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.2;
 document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xbfdcff,0x253044,2.0));
-const sun=new THREE.DirectionalLight(0xffd9a0,3.2);sun.position.set(-8,14,9);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-function box(x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
-function sphere(x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;scene.add(o);return o}
-function terrain(x,y,z,sx,sy,sz,color){const o=new THREE.Mesh(new THREE.ConeGeometry(sx,sy,7),mat(color));o.position.set(x,y,z);o.scale.z=sz/sx;o.rotation.y=.2;o.castShadow=true;scene.add(o);return o}
-let movers=[];
-if(kind==="mountain"){
-scene.background=new THREE.Color(0x91b3ca);scene.fog.color.set(0x91b3ca);
-terrain(-8,1,-10,9,13,8,0x536c78);terrain(7,0,-13,12,16,9,0x405d6b);
-terrain(-1,1,-5,9,13,8,0x657a79);
-const ground=box(0,-4,0,20,1,30,mat(0x354b3b));ground.rotation.z=-.24;
-for(let i=0;i<28;i++){let x=(i%7-3)*2.8,z=3-Math.floor(i/7)*4;let rock=sphere(x,-3.3+(x*.12),z,.6+((i*7)%4)*.2,.35,.6,mat(i%2?0x65716d:0x7b8177));rock.rotation.z=i*.7}
-const skin=mat(0xd99b75),cloth=mat(0x1c4567),pants=mat(0x202c3b),boot=mat(0x181d25);
-const hip=new THREE.Group();hip.position.set(-.8,-1.6,2);scene.add(hip);
-sphere(0,.45,0,.42,.58,.28,cloth);sphere(0,1.25,0,.27,.29,.25,skin);
-const head=sphere(0,1.27,.05,.27,.29,.25,skin);sphere(0,1.48,0,.29,.12,.27,mat(0x1b2732));
-const limb=(x,y,z,len,m)=>{let o=box(x,y,z,.2,len,.2,m);return o};
-const l1=limb(-.22,-.25,0,.9,cloth),l2=limb(.22,-.25,0,.9,cloth);
-const legs=[limb(-.22,-.9,0,1,pants),limb(.22,-.9,0,1,pants)];
-for(const [i,l] of legs.entries()){box(i? .22:-.22,-1.45,.13,.3,.18,.55,boot)}
-movers.push({hip,legs,l1,l2});
-camera.position.set(0,3,16);camera.lookAt(0,-.6,-1);
-document.querySelector("#label").textContent="THE CLIMB";
-document.querySelector("#sub").textContent="Weight shifts. Feet find purchase. The camera follows the ascent.";
-gsap.to(hip.position,{y:1.4,duration:9.5,ease:"sine.inOut"});
-gsap.to(camera.position,{y:5.4,z:13,duration:10,ease:"sine.inOut"});
-legs.forEach((l,i)=>gsap.to(l.rotation,{x:i?-.5:.5,duration:.8,repeat:11,yoyo:true,ease:"sine.inOut"}));
-gsap.to(hip.rotation,{z:-.1,duration:1.4,yoyo:true,repeat:7});
-}else if(kind==="forest"){
-scene.background=new THREE.Color(0x9eb8c5);
-const floor=box(0,-4,-10,50,1,55,mat(0x425b49));
-for(let i=0;i<45;i++){let row=Math.floor(i/9),col=i%9;let x=(col-4)*3.2+(row%2)*1.1,z=-row*7-2;let h=4+(i*7%5);let trunk=box(x,-2+h/2,z,.35,h,.35,mat(0x594938));sphere(x,-2+h*.8,z,1.6,2,1.4,mat(row<2?0x315e4b:0x54785c));}
-for(let i=0;i<7;i++)terrain((i-3)*7,2,-30-i*3,6,10,6,0x607b83);
-const shafts=[];for(let i=0;i<5;i++){let beam=new THREE.Mesh(new THREE.CylinderGeometry(.2,1.5,24,12,1,true),new THREE.MeshBasicMaterial({color:0xffe5aa,transparent:true,opacity:.08,side:THREE.DoubleSide}));beam.position.set(-8+i*4,6,-10);beam.rotation.z=.25;scene.add(beam);shafts.push(beam)}
-camera.position.set(0,3,19);camera.lookAt(0,2,-12);
-document.querySelector("#label").textContent="A WORLD IN LAYERS";
-document.querySelector("#sub").textContent="Foreground foliage, a living midground and distant ridges create depth.";
-gsap.to(camera.position,{x:3,y:4,z:8,duration:10,ease:"sine.inOut"});
-}else{
-scene.background=new THREE.Color(0x101925);
-const metal=mat(0x8c9eaa,.28,.78),dark=mat(0x263747,.5,.65),gold=mat(0xe9a93c,.35,.65),red=mat(0xd64b43,.4,.5);
-box(0,0,-1,5.6,8,1,dark);
-const cyl=new THREE.Mesh(new THREE.CylinderGeometry(1.45,1.45,6,48,1,true),metal);cyl.rotation.x=Math.PI/2;cyl.position.set(0,1,1);scene.add(cyl);
-const piston=box(0,1.1,1.15,2.5,.65,2.5,mat(0xb7c6ce,.25,.8));
-const rod=box(0,-1.2,1.1,.3,3,.3,metal);
-const crank=new THREE.Group();crank.position.set(0,-3.2,1.1);scene.add(crank);
-const wheel=new THREE.Mesh(new THREE.TorusGeometry(1.2,.16,16,48),gold);wheel.rotation.y=Math.PI/2;crank.add(wheel);
-const pin=sphere(0,1,0,.28,.28,.28,red);pin.position.set(0,0,0);
-const valve1=box(-.75,4.25,1,.25,1.2,.25,red),valve2=box(.75,4.25,1,.25,1.2,.25,gold);
-const intake=box(-.75,5,1,.9,.22,.9,mat(0x378dc4)),exhaust=box(.75,5,1,.9,.22,.9,mat(0xc65b48));
-camera.position.set(9,5,14);camera.lookAt(0,.2,0);
-gsap.to(piston.position,{y:-1.1,duration:1.25,repeat:3,yoyo:true,ease:"sine.inOut"});
-gsap.to(rod.rotation,{z:.28,duration:1.25,repeat:3,yoyo:true,ease:"sine.inOut"});
-gsap.to(crank.rotation,{x:Math.PI*4,duration:5,ease:"none"});
-gsap.to(valve1.position,{y:3.6,duration:.5,repeat:3,yoyo:true,ease:"sine.inOut"});
-document.querySelector("#label").textContent="FOUR-STROKE ENGINE";
-document.querySelector("#sub").textContent="Intake → compression → power → exhaust";
+
+scene.add(new THREE.HemisphereLight(0xc8e4ff, 0x26313b, 1.7));
+const key = new THREE.DirectionalLight(0xffdfb0, 3.6);
+key.position.set(-9, 15, 10); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -24; key.shadow.camera.right = 24;
+key.shadow.camera.top = 24; key.shadow.camera.bottom = -24;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0x7ba8df, 1.15);
+fill.position.set(10, 5, -8); scene.add(fill);
+
+const material = (color, roughness=.72, metalness=0) =>
+  new THREE.MeshStandardMaterial({ color, roughness, metalness });
+const add = (parent, geometry, mat, x=0, y=0, z=0) => {
+  const mesh = new THREE.Mesh(geometry, mat);
+  mesh.position.set(x,y,z); mesh.castShadow=true; mesh.receiveShadow=true;
+  parent.add(mesh); return mesh;
+};
+const group = (parent,x=0,y=0,z=0) => {
+  const g = new THREE.Group(); g.position.set(x,y,z); parent.add(g); return g;
+};
+const sphereGeo = new THREE.SphereGeometry(1, 24, 16);
+const cylinderBetween = (parent, a, b, radius, mat) => {
+  const start = new THREE.Vector3(...a), end = new THREE.Vector3(...b);
+  const delta = new THREE.Vector3().subVectors(end,start);
+  const mesh = add(parent,new THREE.CylinderGeometry(radius,radius,delta.length(),12),mat);
+  mesh.position.copy(start).add(end).multiplyScalar(.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());
+  return mesh;
+};
+const setText = (title, subtitle) => {
+  document.querySelector("#label").textContent=title;
+  document.querySelector("#sub").textContent=subtitle;
+};
+
+let update = () => {};
+if (kind === "mountain") {
+  scene.background = new THREE.Color(0x91b5cc);
+  scene.fog = new THREE.Fog(0x91b5cc, 26, 105);
+  const rock = material(0x536b76), snow = material(0xe2e8e6), slate = material(0x354852);
+  const peak = (x,y,z,r,h,m) => {
+    const p=add(scene,new THREE.ConeGeometry(r,h,7),m,x,y,z);
+    p.rotation.y=.25; p.rotation.z=.04; return p;
+  };
+  peak(-10,1,-26,13,25,rock); peak(9,0,-30,15,28,slate);
+  peak(-1,3,-18,11,22,rock);
+  peak(-1,12,-18,5,5,snow);
+  const ridge=add(scene,new THREE.CylinderGeometry(1,1,1,5),material(0x657b7c),0,-4,-5);
+  ridge.scale.set(12,.7,24); ridge.rotation.z=-.16;
+  const path=add(scene,new THREE.BoxGeometry(12,.45,28),material(0x756f60),-1,-3.8,4);
+  path.rotation.z=-.17; path.rotation.x=-.06;
+  for(let i=0;i<42;i++){
+    const x=((i*37)%19)-9, z=8-((i*13)%35);
+    const s=.22+(i%4)*.12;
+    const r=add(scene,sphereGeo,material(i%3?0x78817d:0x485b61),x,-3.35+(x*.13),z);
+    r.scale.set(s*1.6,s*.6,s*1.2); r.rotation.z=i*.7;
+  }
+  // A jointed climber: torso, head, upper/lower arms and legs all pivot at anatomy joints.
+  const climber=group(scene,-1.3,-1.7,4.2);
+  const jacket=material(0xd65b37), pants=material(0x233b55), skin=material(0xc98d6a);
+  const boot=material(0x171e27,.45,.25), pack=material(0xe3a33c);
+  add(climber,new THREE.CapsuleGeometry(.43,.72,5,12),jacket,0,.25,0);
+  add(climber,sphereGeo,skin,0,1.12,0).scale.set(.29,.34,.28);
+  add(climber,new THREE.SphereGeometry(.31,20,12),material(0x25313a),0,1.36,-.02).scale.set(1,.55,1);
+  add(climber,new THREE.BoxGeometry(.58,.82,.28),pack,-.48,.35,-.22);
+  const makeLimb=(parent,x,y,len,r,mat)=>{
+    const pivot=group(parent,x,y,0);
+    const bone=add(pivot,new THREE.CylinderGeometry(r*.72,r,len,12),mat,0,-len/2,0);
+    return {pivot,bone};
+  };
+  const armL=makeLimb(climber,-.42,.62,.58,.14,jacket);
+  const foreL=makeLimb(armL.pivot,0,-.58,.48,.105,jacket);
+  const armR=makeLimb(climber,.42,.62,.58,.14,jacket);
+  const foreR=makeLimb(armR.pivot,0,-.58,.48,.105,jacket);
+  const legL=makeLimb(climber,-.23,-.25,.68,.18,pants);
+  const shinL=makeLimb(legL.pivot,0,-.68,.58,.135,pants);
+  const legR=makeLimb(climber,.23,-.25,.68,.18,pants);
+  const shinR=makeLimb(legR.pivot,0,-.68,.58,.135,pants);
+  [foreL,foreR].forEach(o=>{add(o.pivot,new THREE.SphereGeometry(.13,12,10),skin,0,-.5,0)});
+  [shinL,shinR].forEach(o=>add(o.pivot,new THREE.BoxGeometry(.3,.16,.48),boot,0,-.57,.12));
+  // Rope and a visible ice axe make the action readable at portrait scale.
+  const ropePts=[new THREE.Vector3(-2,-2,3.7),new THREE.Vector3(-1.6,-.5,4.3),new THREE.Vector3(-1.3,.8,4.2)];
+  const rope=add(scene,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ropePts),32,.035,8,false),material(0xe6c58a));
+  const axe=group(climber,.55,.5,.28);
+  cylinderBetween(axe,[0,0,0],[.08,.95,0],.045,material(0x242d38,.4,.6));
+  cylinderBetween(axe,[.08,.92,0],[-.2,1.02,0],.045,material(0xb9c4cb,.3,.8));
+  const ledge=add(scene,new THREE.BoxGeometry(4,.35,2),material(0x63767b),-.8,1.8,3.5);
+  ledge.rotation.z=-.12;
+  camera.position.set(0,3.6,17); camera.lookAt(-.5,-.1,-4);
+  setText("THE CLIMB","A climber reaches for the next hold as the camera tracks upward.");
+  update=t=>{
+    const cycle=t*1.25, phase=Math.sin(cycle);
+    climber.position.y=-1.7 + t*.30 + Math.max(0,phase)*.18;
+    climber.rotation.z=.045*Math.sin(cycle);
+    armL.pivot.rotation.z=-.8+.38*Math.sin(cycle);
+    foreL.pivot.rotation.z=-.35-.28*Math.sin(cycle);
+    armR.pivot.rotation.z=.7-.35*Math.sin(cycle);
+    foreR.pivot.rotation.z=-.2+.3*Math.sin(cycle);
+    legL.pivot.rotation.z=.42*Math.sin(cycle);
+    shinL.pivot.rotation.z=-.25+Math.max(0,phase)*.35;
+    legR.pivot.rotation.z=-.42*Math.sin(cycle);
+    shinR.pivot.rotation.z=-.25+Math.max(0,-phase)*.35;
+    camera.position.y=3.6+t*.18; camera.position.x=.15*Math.sin(t*.22);
+    camera.lookAt(-.5+t*.04,-.1+t*.22,-4);
+  };
+} else if (kind === "forest") {
+  scene.background=new THREE.Color(0x9eb9c2);
+  scene.fog=new THREE.Fog(0x9eb9c2,18,92);
+  const groundMat=material(0x334c3d), bark=material(0x594535), leafMats=[
+    material(0x244b3d),material(0x35634a),material(0x547956),material(0x6c895b)
+  ];
+  const floor=add(scene,new THREE.PlaneGeometry(100,120),groundMat,0,-3.7,-32);
+  floor.rotation.x=-Math.PI/2;
+  // Undulating forest floor and mossy stones.
+  for(let i=0;i<36;i++){
+    const x=((i*17)%31)-15,z=7-((i*19)%72),s=.35+(i%4)*.18;
+    const stone=add(scene,sphereGeo,material(i%2?0x65776a:0x52695c),x,-3.45,z);
+    stone.scale.set(s*1.8,s*.55,s);
+  }
+  const trees=[];
+  for(let i=0;i<64;i++){
+    const row=Math.floor(i/8),col=i%8;
+    const x=(col-3.5)*4.5+(row%2)*1.7;
+    const z=8-row*9;
+    const h=5.5+((i*7)%7)*.55, radius=1.15+((i*11)%5)*.18;
+    const tree=group(scene,x,-3.7,z);
+    add(tree,new THREE.CylinderGeometry(.16,.34,h,10),bark,0,h/2,0);
+    const crown=group(tree,0,h*.77,0);
+    for(let j=0;j<5;j++){
+      const angle=j*2.4+i*.31;
+      const puff=add(crown,sphereGeo,leafMats[(i+j)%leafMats.length],
+        Math.cos(angle)*radius*.45,(j%2)*.45,Math.sin(angle)*radius*.45);
+      puff.scale.set(radius*(.75+(j%3)*.12),radius*(.85+(j%2)*.18),radius*.78);
+    }
+    trees.push({crown,phase:i*.7});
+  }
+  // Foreground ferns frame the moving camera and create strong parallax.
+  const fernMat=material(0x47734b);
+  for(let i=0;i<14;i++){
+    const x=(i%2?1:-1)*(5.5+(i%4)*.5),z=5-Math.floor(i/2)*1.4;
+    const fern=group(scene,x,-3.4,z);
+    for(let j=0;j<7;j++){
+      const blade=add(fern,new THREE.ConeGeometry(.12,1.5,5),fernMat,
+        Math.cos(j*.9)*.48,.55,Math.sin(j*.9)*.48);
+      blade.rotation.z=Math.cos(j*.9)*.75; blade.rotation.x=Math.sin(j*.9)*.45;
+    }
+  }
+  // Sun shafts are translucent layered cones, not flat graphic streaks.
+  for(let i=0;i<5;i++){
+    const beam=add(scene,new THREE.CylinderGeometry(.15,2.1,24,16,1,true),
+      new THREE.MeshBasicMaterial({color:0xffe8b4,transparent:true,opacity:.055,depthWrite:false,side:THREE.DoubleSide}),
+      -9+i*4.5,7,-20-i*3);
+    beam.rotation.z=.24; beam.rotation.x=-.12;
+  }
+  camera.position.set(0,1.2,18); camera.lookAt(0,1,-22);
+  setText("A WORLD IN LAYERS","Foreground foliage, varied tree crowns and distant haze create depth.");
+  update=t=>{
+    camera.position.x=1.6*Math.sin(t*.22);
+    camera.position.z=18-t*.68;
+    camera.position.y=1.2+.28*Math.sin(t*.5);
+    camera.lookAt(.4*Math.sin(t*.18),.5,-22);
+    trees.forEach(({crown,phase})=>{crown.rotation.z=.035*Math.sin(t*1.7+phase);crown.rotation.x=.025*Math.cos(t*1.3+phase)});
+  };
+} else {
+  scene.background=new THREE.Color(0x101b29);
+  scene.fog=new THREE.Fog(0x101b29,30,90);
+  const steel=material(0x93a8b5,.28,.78), dark=material(0x263747,.48,.65);
+  const pistonMat=material(0xc4d0d5,.24,.82), gold=material(0xe8ad48,.32,.68);
+  const red=material(0xc64d42,.38,.5), blue=material(0x3995c5,.35,.45);
+  // Transparent cutaway block exposes cylinder, piston and ports.
+  const block=add(scene,new THREE.BoxGeometry(6.2,8.1,1.25),
+    new THREE.MeshStandardMaterial({color:0x405565,metalness:.45,roughness:.38,transparent:true,opacity:.32}),0,.5,-.9);
+  const liner=add(scene,new THREE.CylinderGeometry(1.48,1.48,6.1,64,1,true),steel,0,1.2,.25);
+  liner.rotation.x=Math.PI/2;
+  const bore=add(scene,new THREE.CylinderGeometry(1.3,1.3,5.9,48,1,true),
+    new THREE.MeshBasicMaterial({color:0x0b1420,side:THREE.DoubleSide}),0,1.2,.3);
+  bore.rotation.x=Math.PI/2;
+  const piston=group(scene,0,-.45,.65);
+  add(piston,new THREE.CylinderGeometry(1.25,1.25,.72,48),pistonMat,0,0,0);
+  add(piston,new THREE.TorusGeometry(1.22,.055,10,48),dark,0,.22,0);
+  add(piston,new THREE.TorusGeometry(1.22,.055,10,48),dark,0,.05,0);
+  // Crankshaft and connecting rod share a true slider-crank geometry.
+  const crankCenter=new THREE.Vector3(0,-3.25,.7), crankRadius=1.05, rodLength=3.35;
+  const crankGroup=group(scene,crankCenter.x,crankCenter.y,crankCenter.z);
+  const shaft=add(crankGroup,new THREE.CylinderGeometry(.32,.32,4.8,32),gold);
+  shaft.rotation.z=Math.PI/2;
+  const web1=add(crankGroup,new THREE.CylinderGeometry(.13,.13,1.5,20),gold,0,0,0);
+  web1.rotation.x=Math.PI/2;
+  const pin=add(crankGroup,new THREE.SphereGeometry(.23,24,16),red,0,crankRadius,0);
+  const flywheel=add(crankGroup,new THREE.TorusGeometry(1.45,.14,18,64),gold,0,0,-.5);
+  flywheel.rotation.y=Math.PI/2;
+  const rod=add(scene,new THREE.CylinderGeometry(.17,.22,rodLength,24),steel);
+  const bigEnd=add(scene,new THREE.TorusGeometry(.32,.09,12,32),gold);
+  const smallEnd=add(scene,new THREE.TorusGeometry(.24,.075,12,32),gold);
+  const valveGroup=group(scene,0,0,.45);
+  const intakeValve=add(valveGroup,new THREE.CylinderGeometry(.09,.09,.75,16),blue,-.72,4.65,0);
+  const exhaustValve=add(valveGroup,new THREE.CylinderGeometry(.09,.09,.75,16),red,.72,4.65,0);
+  add(valveGroup,new THREE.CylinderGeometry(.55,.55,.18,32),dark,-.72,5.04,0);
+  add(valveGroup,new THREE.CylinderGeometry(.55,.55,.18,32),dark,.72,5.04,0);
+  const intakePort=add(scene,new THREE.CylinderGeometry(.35,.35,1.6,24),blue,-1.4,5.1,.2);
+  intakePort.rotation.z=Math.PI/2;
+  const exhaustPort=add(scene,new THREE.CylinderGeometry(.35,.35,1.6,24),red,1.4,5.1,.2);
+  exhaustPort.rotation.z=Math.PI/2;
+  const flame=add(scene,new THREE.SphereGeometry(.62,24,16),
+    new THREE.MeshBasicMaterial({color:0xffa52f,transparent:true,opacity:.0}),0,3.8,.7);
+  const glow=add(scene,new THREE.PointLight(0xff7a24,0,8),0,3.7,1.5);
+  const flowMat=(c)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.0});
+  const flowIn=add(scene,new THREE.ConeGeometry(.28,.8,16),flowMat(0x58c9ff),-.72,4.1,.9);
+  const flowOut=add(scene,new THREE.ConeGeometry(.28,.8,16),flowMat(0xff775e),.72,4.1,.9);
+  const phaseRing=add(scene,new THREE.TorusGeometry(2.0,.035,8,80),material(0x5e7181,.5,.4),0,1.2,-.4);
+  camera.position.set(9,5,16); camera.lookAt(0,.2,0);
+  setText("FOUR-STROKE ENGINE","One complete cycle: intake · compression · power · exhaust");
+  update=t=>{
+    const theta=(t/10)*Math.PI*4-Math.PI/2; // two crank revolutions per four-stroke cycle
+    const crankX=crankRadius*Math.cos(theta), crankY=crankRadius*Math.sin(theta);
+    const sliderY=crankCenter.y+Math.sqrt(rodLength*rodLength-crankX*crankX)+crankY;
+    const pistonY=sliderY+1.9;
+    piston.position.y=pistonY;
+    const crankPin=new THREE.Vector3(crankX,crankY,crankCenter.z);
+    const pistonPin=new THREE.Vector3(0,pistonY-.25,crankCenter.z);
+    rod.position.copy(crankPin).add(pistonPin).multiplyScalar(.5);
+    const delta=new THREE.Vector3().subVectors(pistonPin,crankPin);
+    rod.scale.y=delta.length()/rodLength;
+    rod.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());
+    bigEnd.position.copy(crankPin); smallEnd.position.copy(pistonPin);
+    crankGroup.rotation.z=theta;
+    const deg=((theta+Math.PI/2)%(Math.PI*4)+Math.PI*4)%(Math.PI*4);
+    const stroke= Math.floor(deg/Math.PI);
+    const local=(deg%Math.PI)/Math.PI;
+    const intakeOpen=stroke===0, exhaustOpen=stroke===3;
+    intakeValve.position.y=4.65+(intakeOpen?.42:0);
+    exhaustValve.position.y=4.65+(exhaustOpen?.42:0);
+    flame.material.opacity=stroke===2?(.35+.55*Math.sin(local*Math.PI)):0;
+    glow.intensity=stroke===2?2.2*Math.sin(local*Math.PI):0;
+    flowIn.material.opacity=intakeOpen?.7:0;
+    flowOut.material.opacity=exhaustOpen?.7:0;
+    flowIn.position.y=4.25-.6*local;
+    flowOut.position.y=4.25+.6*local;
+    phaseRing.material.color.set(stroke===0?0x48bce8:stroke===1?0xe4bd58:stroke===2?0xff7747:0xd47a62);
+    camera.position.x=9+.35*Math.sin(t*.25);
+    camera.lookAt(0,.15,0);
+  };
 }
-window.renderAt=(t)=>{gsap.globalTimeline.time(t,false);renderer.render(scene,camera)};
+
+window.renderAt=t=>{ update(t); renderer.render(scene,camera); };
 window.renderAt(0);
-const gl = renderer.getContext();
-const debugInfo = gl.getExtension("WEBGL_debug_renderer_info");
-window.motionDiagnostics = {
-  webgl_version: gl.getParameter(gl.VERSION),
-  shading_language: gl.getParameter(gl.SHADING_LANGUAGE_VERSION),
-  renderer: debugInfo ? gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) : "unavailable",
-  vendor: debugInfo ? gl.getParameter(debugInfo.UNMASKED_VENDOR_WEBGL) : "unavailable",
-  antialias: gl.getContextAttributes()?.antialias ?? null,
-  max_texture_size: gl.getParameter(gl.MAX_TEXTURE_SIZE)
+const gl=renderer.getContext();
+const debugInfo=gl.getExtension("WEBGL_debug_renderer_info");
+window.motionDiagnostics={
+  webgl_version:gl.getParameter(gl.VERSION),
+  shading_language:gl.getParameter(gl.SHADING_LANGUAGE_VERSION),
+  renderer:debugInfo?gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL):"unavailable",
+  vendor:debugInfo?gl.getParameter(debugInfo.UNMASKED_VENDOR_WEBGL):"unavailable",
+  antialias:gl.getContextAttributes()?.antialias??null,
+  max_texture_size:gl.getParameter(gl.MAX_TEXTURE_SIZE)
 };
