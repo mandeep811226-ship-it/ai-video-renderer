@@ -1,6 +1,6 @@
 # A3 — Controlled visual benchmark
 
-**Status:** benchmark specification and canonical scene briefs implemented. Candidate renders and measurements have not yet been produced.
+**Status:** benchmark specification, canonical scene briefs, and a repeated Three.js render pipeline are implemented. Cross-engine comparisons and visual scoring remain pending.
 
 ## Objective
 
@@ -82,4 +82,4 @@ Do not compare queue wait time as renderer performance. Report cold start separa
 
 ## Current evidence
 
-No A3 candidate render has been generated or measured yet. This PR supplies controlled inputs and a reproducible protocol only. It must not be described as proof that Three.js, HyperFrames or Manim wins.
+The Three.js workflow now performs one unscored warm-up and three scored repetitions for each of the three canonical scenes. It validates the nine scored MP4s and publishes per-run capture, encode and resource telemetry. This is still only one candidate implementation: Python baseline, HyperFrames/GSAP and Manim comparisons, independent visual scoring, reproducibility checks and any engine decision remain pending. The earlier single-pass smoke artifact is not a scored benchmark result.
