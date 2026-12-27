@@ -53,6 +53,9 @@ def validate_job(job: dict) -> list[dict]:
         bullets = scene.get("bullets", [])
         if not isinstance(bullets, list) or any(not isinstance(item, (str, int, float)) for item in bullets):
             raise ValueError(f"Scene {sid} bullets must be a list of text values")
+        template = str(scene.get("template") or "hook_card").strip().lower()
+        if template not in {"hook_card", "bullet_list", "diagram_card", "comparison"}:
+            raise ValueError(f"Scene {sid} has unsupported template: {template}")
     theme = job.get("theme") or {}
     if not isinstance(theme, dict):
         raise ValueError("Job theme must be an object")
