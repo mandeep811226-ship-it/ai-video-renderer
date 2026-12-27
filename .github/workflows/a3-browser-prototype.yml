@@ -2,8 +2,6 @@ name: A3 Browser Prototype Smoke Benchmark
 on:
   push:
     branches: [a3-controlled-visual-benchmarks]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 jobs:
   threejs-prototype:
