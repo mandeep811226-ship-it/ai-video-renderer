@@ -235,3 +235,35 @@ Some anticipated paths from the initial inventory were not present at the pinned
 - Inspect MCP for Blender `server.py`, addon socket dispatch, safe-mode validation, process lifecycle and dependency/licence split.
 - Complete remaining Claude Animation Skills and Claude Animated Shorts module/test/asset reviews.
 - No repository in this table should be called fully audited; these are targeted source inspections, not exhaustive line-by-line reviews.
+
+
+## Additional source inspection — fifth pass (2026-12-27)
+
+| Repository | File | Blob SHA | Findings |
+|---|---|---|---|
+| Three.js | `src/renderers/webgpu/WebGPURenderer.js` | `5c36491866b8aa0c32599c85253d1b93ec0083c3` | WebGPURenderer is an asynchronous renderer with a WebGPU backend and WebGL2 fallback. Initialization must complete before direct rendering; fallback should be surfaced in telemetry rather than silently assumed to be equivalent. It can use half-float output for quality, with unsigned-byte output trading quality for memory/bandwidth. |
+| Three.js | `src/renderers/webgpu/WebGPUBackend.js` | `57611b97d44cf5894a10e5342ba5b6ba94632fed` | Backend has separate capability, pipeline, texture, binding, attribute and WGSL node-building subsystems. The source is a substantial GPU backend, not a simple drop-in speed flag. GPU availability, initialization, device limits and compatibility mode need explicit handling. |
+| Three.js | `examples/jsm/postprocessing/EffectComposer.js` | `0cb7d729f8fae1583328535f2de45610afb08a84` | Legacy EffectComposer manages an ordered render-pass chain and ping-pong render targets, and is WebGLRenderer-only. Current docs direct modern screen-space effects to WebGPURenderer with RenderPipeline. Do not mix old WebGL-only passes into a WebGPU adapter without checking compatibility. |
+| Three.js | `examples/jsm/postprocessing/UnrealBloomPass.js` | `ab847c27366d8b5d4e6437b2837e6d1e535a45b2` | Bloom uses a bright-pass and five-level mip chain with horizontal/vertical blur targets. This is multiple intermediate render targets and bandwidth; effects need per-scene budgets and should be disabled where they do not improve subject/action clarity. |
+| REA Video | `rea_video/cli.py` | `c8144bbb35b49f1fc6a8e61a4622440a2f53f8bb` | CLI exposes decomposition, survey and review-oriented flows; supports optional VLM, OCR, ASR, stems, speaker detection and shot-level uncertainty. It explicitly marks shots not inspected by an image model as unconfirmed. Good principle for MOTION QA: preserve uncertainty and require human/vision verification rather than claim certainty from weak signals. |
+| REA Video | `pyproject.toml` | `f5e77dcda12c54ba4a1af8d6018df585ccb1cf1a` | Apache-2.0 package; Python >=3.10; core dependencies include OpenCV, Pillow, PyYAML, videomd and onnxruntime; optional OCR and ASR add substantial model/runtime dependencies. Avoid putting this stack in the render hot path. |
+| MCP for Blender | `src/blender_mcp/server.py` | `5801a804b653dc2d0b55d8a730f5565ca4315b6e` | MCP server connects to a local Blender addon via TCP socket; uses a serializing lock to prevent interleaved request/response traffic, bounded connect/response timeouts and addon handshake/version checks. Server includes direct script execution and telemetry/consent components. The socket/Blender main-thread model introduces a separate process and operational dependency; it is not a stateless batch renderer. |
+
+### Additional conclusions
+
+- WebGPU is worth prototyping, but not as a guaranteed speed improvement. The Three.js renderer can fall back to WebGL2; MOTION must record the selected backend, GPU/device capabilities, init time, frame time, output precision and fallback reason for every benchmark run.
+- A WebGPU implementation is a larger engineering commitment than a renderer constructor change. It has a separate backend and shader-node/pipeline ecosystem. Start with a feature-limited scene prototype and deterministic frame capture, then compare against WebGL2.
+- Avoid defaulting to bloom/DOF/post effects. Multi-pass effects consume render targets and memory bandwidth. First benchmark clean physically lit scenes; add effects only where blinded visual review shows improvement.
+- REA Video's uncertainty handling is a reusable QA idea: every automated scene judgement should carry confidence and unresolved status. A low-confidence visual match must not be promoted to a pass.
+- REA Video's VLM/OCR/ASR and source-separation dependencies are optional but materially increase installation/model footprint. If used, run it as an offline analysis job, not on every render.
+- MCP for Blender's socket bridge has useful serialization and timeout controls, but it still depends on a live Blender process and can execute authored code. Keep it isolated from untrusted job inputs and outside production rendering until security and licensing are resolved.
+
+### Remaining audit items
+
+- Three.js: inspect WebGPU RenderPipeline and tests, renderer disposal/device-loss paths, WebGL2/WebGPU parity and relevant example tests.
+- REA Video: inspect `pipeline.py`, shot detection, media/audio, VLM/OCR/ASR adapters, capability validation and CLI tests. Confirm public test visibility limitation.
+- MCP for Blender: inspect addon socket server and dispatch, generation/render paths, safe-mode boundary, package licence files and test coverage. README says GPLv3; pyproject and all distribution files must be reconciled before reuse.
+- Remotion: browser launch/reuse/cleanup, bundler/server, audio and FFmpeg stitching, tests and current commercial terms remain open.
+- HyperFrames: capture module line-range review, browser process management, distributed workers, tests/CI and dependency cycle remediation remain open.
+- Claude Animation Skills / Claude Animated Shorts / Manim: complete targeted test, asset, licence and lifecycle review.
+- Audit remains in progress; source sampling is not exhaustive review, and no engine is selected.
