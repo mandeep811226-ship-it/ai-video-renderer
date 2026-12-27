@@ -29,6 +29,39 @@ def wrap_text(draw: ImageDraw.ImageDraw, text: str, resolver: FontResolver, max_
     return resolver.wrap(draw, text, max_width, scene_id)
 
 
+def validate_job(job: dict) -> list[dict]:
+    if not isinstance(job, dict):
+        raise ValueError("Job must be a JSON object")
+    scenes = job.get("scenes")
+    if not isinstance(scenes, list) or not scenes:
+        raise ValueError("Job must contain a non-empty scenes list")
+    if len(scenes) > 60:
+        raise ValueError("Job exceeds the 60-scene safety limit")
+    seen = set()
+    for index, scene in enumerate(scenes):
+        if not isinstance(scene, dict):
+            raise ValueError(f"Scene {index + 1} must be an object")
+        sid = scene.get("id", index + 1)
+        if isinstance(sid, bool) or not isinstance(sid, int) or sid < 1 or sid > 9999:
+            raise ValueError(f"Scene {index + 1} has an invalid id")
+        if sid in seen:
+            raise ValueError(f"Duplicate scene id: {sid}")
+        seen.add(sid)
+        duration = scene.get("duration_sec", 4)
+        if isinstance(duration, bool) or not isinstance(duration, (int, float)) or not 2.5 <= duration <= 60:
+            raise ValueError(f"Scene {sid} duration must be between 2.5 and 60 seconds")
+        bullets = scene.get("bullets", [])
+        if not isinstance(bullets, list) or any(not isinstance(item, (str, int, float)) for item in bullets):
+            raise ValueError(f"Scene {sid} bullets must be a list of text values")
+    theme = job.get("theme") or {}
+    if not isinstance(theme, dict):
+        raise ValueError("Job theme must be an object")
+    accent = str(theme.get("accent") or "#38BDF8")
+    if not re.fullmatch(r"#[0-9A-Fa-f]{6}", accent):
+        raise ValueError("Theme accent must be a six-digit hex colour")
+    return scenes
+
+
 def draw_background(width: int, height: int) -> Image.Image:
     image = Image.new("RGB", (width, height))
     pixels = image.load()
@@ -48,6 +81,8 @@ def draw_background(width: int, height: int) -> Image.Image:
 def render_scene(scene, out_path, width, height, index):
     scene_id = int(scene.get("id", index + 1))
     accent = str(scene.get("_theme", {}).get("accent") or "#38BDF8")
+    if not re.fullmatch(r"#[0-9A-Fa-f]{6}", accent):
+        accent = "#38BDF8"
     image = draw_background(width, height)
     draw = ImageDraw.Draw(image, "RGBA")
     margin = int(width * .09)
@@ -63,9 +98,16 @@ def render_scene(scene, out_path, width, height, index):
     small_font.draw(draw, (margin, int(height*.105)), f"IDEA {scene_id:02d}", scene_id, fill=(160,190,215,255))
     title_y = int(height*.20)
     title_lines = title_font.wrap(draw, title, int(width*.82), scene_id)
+    title_line_height = int(width * .095)
+    max_title_lines = 3
+    if len(title_lines) > max_title_lines:
+        title_lines = title_lines[:max_title_lines]
+        title_lines[-1] = title_lines[-1].rstrip() + "…"
     title_font.draw(draw, (margin,title_y), "\n".join(title_lines), scene_id, fill=(248,250,252,255), spacing=int(width*.018))
-    content_top = title_y + len(title_lines)*int(width*.095) + int(height*.045)
+    content_top = title_y + len(title_lines)*title_line_height + int(height*.045)
     card_bottom = int(height*.88)
+    if content_top >= card_bottom - int(height * .12):
+        raise ValueError("Title leaves insufficient room for scene content")
     draw.rounded_rectangle((margin,content_top,width-margin,card_bottom), radius=int(width*.035),
                            fill=(12,25,43,220), outline=(90,150,185,75), width=2)
 
@@ -79,6 +121,10 @@ def render_scene(scene, out_path, width, height, index):
             draw.rounded_rectangle((x,y,x+node_w,y+node_h),radius=22,fill=(24,53,77,255),outline=accent,width=3)
             resolver=FontResolver(int(width*.039),False)
             lines=resolver.wrap(draw,label,node_w-42,scene_id)
+            max_node_lines = 2
+            if len(lines) > max_node_lines:
+                lines = lines[:max_node_lines]
+                lines[-1] = lines[-1].rstrip() + "…"
             resolver.draw(draw,(width//2,y+(node_h-len(lines)*int(width*.052))//2),"\n".join(lines),
                           scene_id,fill=(245,249,252,255),anchor="ma",spacing=5,align="center")
             if i<len(labels)-1:
@@ -90,11 +136,19 @@ def render_scene(scene, out_path, width, height, index):
         items=bullets[:5] or ["A clear idea","A practical next step"]
         if template=="comparison" and len(items)<2:
             items=["Before: old approach","After: improved approach"]
-        row_h=max(int(height*.105),(card_bottom-content_top-int(height*.07))//len(items))
+        available_h = card_bottom - content_top - int(height * .09)
+        row_h = available_h // len(items)
+        if row_h < int(height * .075):
+            raise ValueError("Too many bullet rows for the available card height")
         y=content_top+int(height*.045)
         for item in items:
             draw.ellipse((margin+24,y+10,margin+48,y+34),fill=accent)
             lines=body_font.wrap(draw,item,int(width*.68),scene_id)
+            line_h = int(width * .052)
+            max_lines = max(1, (row_h - 12) // line_h)
+            if len(lines) > max_lines:
+                lines = lines[:max_lines]
+                lines[-1] = lines[-1].rstrip() + "…"
             body_font.draw(draw,(margin+75,y),"\n".join(lines),scene_id,fill=(235,242,248,255),spacing=8)
             y += row_h
     else:
@@ -107,9 +161,7 @@ def render_scene(scene, out_path, width, height, index):
 def main() -> None:
     job = json.loads(JOB_PATH.read_text(encoding="utf-8"))
     width, height = quality_size(job)
-    scenes = job.get("scenes", [])
-    if not scenes:
-        raise ValueError("Job contains no scenes")
+    scenes = validate_job(job)
 
     fallback_scenes: list[int] = []
     warnings: list[str] = []
@@ -126,7 +178,7 @@ def main() -> None:
         except Exception as exc:
             fallback_scenes.append(sid)
             warnings.append(f"Scene {sid} used fallback card: {exc}")
-            fallback_scene = {"id": sid, "template": "hook_card", "title": sanitize_text(scene.get("title")) or "Key idea", "bullets": [], "_theme": job.get("theme", {})}
+            fallback_scene = {"id": sid, "template": "hook_card", "title": "Scene could not be rendered", "bullets": [], "_theme": {"accent": "#38BDF8"}}
             render_scene(fallback_scene, out_path, width, height, index)
 
     STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
