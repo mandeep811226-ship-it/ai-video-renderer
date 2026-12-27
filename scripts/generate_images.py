@@ -81,7 +81,7 @@ def render_scene(scene: dict, out_path: Path, width: int, height: int, index: in
     bullets = [sanitize_text(item) for item in (scene.get("bullets") or [])]
     bullets = [item for item in bullets if item]
     template = str(scene.get("template") or "hook_card").strip().lower()
-    has_hindi_title = any("\\u0900" <= ch <= "\\u097F" for ch in title)
+    has_hindi_title = any("\u0900" <= ch <= "\u097F" for ch in title)
     title_font = load_font(int(width * (.075 if template == "hook_card" else .062)), True, has_hindi_title)
     body_font = load_font(int(width * .039), False)
     small_font = load_font(int(width * .026), True, False)
@@ -107,7 +107,7 @@ def render_scene(scene: dict, out_path: Path, width: int, height: int, index: in
         for i, label in enumerate(labels):
             x = (width - node_w) // 2
             draw.rounded_rectangle((x, y, x + node_w, y + node_h), radius=22, fill=(24, 53, 77, 255), outline=accent, width=3)
-            label_font = load_font(int(width * .039), False, any("\\u0900" <= ch <= "\\u097F" for ch in label))
+            label_font = load_font(int(width * .039), False, any("\u0900" <= ch <= "\u097F" for ch in label))
             lines = wrap_text(draw, label, label_font, node_w - 42)
             bbox = draw.multiline_textbbox((0, 0), "\n".join(lines), font=label_font, spacing=5, align="center")
             th = bbox[3] - bbox[1]
