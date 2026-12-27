@@ -7,6 +7,7 @@ on:
       - phase-3-universal-motion-integration
       - phase-4-generic-visual-library
       - phase-5-ai-director-contract
+      - phase-4-5-integrated
   pull_request:
     branches:
       - main
