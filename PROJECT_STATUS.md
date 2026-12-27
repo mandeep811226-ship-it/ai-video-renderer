@@ -291,3 +291,14 @@ See [docs/ARCHITECTURE_AND_MIGRATION_PLAN.md](docs/ARCHITECTURE_AND_MIGRATION_PL
 - Fine-grained dispatch permission is Actions: write; uploading request files additionally requires Contents: write. Keep privileged credentials out of distributed clients.
 - Audit update: `1a7c31a3b33d426d736b666386a3a5a91fec0047`.
 - No production code changed. Next: controlled test of per-request branch checkout and dispatch response semantics; compare against backend transport; then concurrency stress tests.
+
+
+## Request queue design refinement — twelfth pass (2026-12-27)
+
+- Android currently overwrites shared `jobs/current_job.json`, dispatches without request identity, then guesses the run by recent timestamp. Renderer reads that shared file. The race is confirmed in current main source.
+- Preferred first prototype (no separate backend): immutable `jobs/requests/<uuid>.json` per request on main; dispatch inputs include `request_id`, `job_path`, `payload_sha256`, and quality. Workflow validates path, ID and digest; renders exact payload without rewriting shared current_job.json; manifest records identity; Android polls exact workflow run and verifies manifest before export.
+- Preserve contract `job_id: "reel_app"`; add separate `request_id`.
+- GitHub workflow concurrency must use `queue: max`, not default single-pending behavior (which cancels/replaces an older pending run). Current docs permit up to 100 pending. However ordering is based on when runs start waiting on concurrency, not exact dispatch time; strict submission FIFO is not guaranteed. Do not promise strict FIFO until an explicit dispatcher/sequence coordinator is implemented.
+- Current GitHub dispatch docs specify a response with `workflow_run_id`; Android pins API `2022-11-28`, so verify response compatibility before depending on it.
+- Source audit update commit: `2fa37622a17f22a1c5467146ae16807a54a65328`.
+- No production code changed. Next: prototype and test unique payload file + digest + exact run ID + queued concurrency; then interleaved multi-request test. User's "Go on" authorizes continued planning/research, not merge or production deployment.
