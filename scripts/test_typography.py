@@ -26,7 +26,7 @@ def main():
         # Exercise long unbroken tokens and assert every wrapped line fits.
         probe = "EXTREMELY_LONG_UNBROKEN_TOKEN_0123456789"
         wrapped = resolver.wrap(draw, probe, 360, scene_id)
-        if any(draw.textlength(line, font=resolver.fonts[0][3]) > 360 for line in wrapped):
+        if any(resolver.measure(draw, line, scene_id) > 360 for line in wrapped):
             print(f"FAIL: wrapping overflow in {category}")
             return 1
         print(f"Scene {scene_id} — {category}: rendered regression sample")
