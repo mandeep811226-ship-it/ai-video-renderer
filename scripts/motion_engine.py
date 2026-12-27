@@ -28,6 +28,7 @@ except ModuleNotFoundError:  # Support imports when the script directory is sys.
 SUPPORTED_VISUALS = {
     "sun", "plant", "leaf", "droplet", "bubble", "co2", "oxygen",
     "glucose", "chloroplast", "arrow", "molecule", "particle", "label", "shape", "gear", "bar_chart",
+    "mountain", "person", "bridge",
 }
 SUPPORTED_SHAPES = {"circle", "ellipse", "rect", "rounded_rect", "triangle", "hexagon", "line", "diamond"}
 SUPPORTED_MOTIONS = {
@@ -538,13 +539,6 @@ def render_frame(scene: dict, t: float, duration: float, width: int,
     glow_r = int(width*.34)
     draw.ellipse((glow_x-glow_r, glow_y-glow_r, glow_x+glow_r, glow_y+glow_r),
                  fill=(42, 149, 133, 22))
-    ground_y = int(height*.84)
-    draw.line((0, ground_y, width, ground_y), fill=(76, 135, 112, 100), width=2)
-    for i in range(13):
-        xx = (i/12)*width
-        draw.line((xx, ground_y, xx+width*.014, ground_y+height*.025),
-                  fill=(63, 110, 87, 90), width=2)
-
     visual_font = _font(max(15, int(width*.026)), True)
     title_font = _font(max(24, int(width*.064)), True)
     subtitle_font = _font(max(16, int(width*.032)), False)
@@ -561,12 +555,6 @@ def render_frame(scene: dict, t: float, duration: float, width: int,
         title_font.draw(draw, (int(width*.08)-slide, int(height*.065)), "\n".join(title_lines[:2]),
                         scene_id, fill=(246, 250, 252, 255), spacing=int(width*.010))
 
-    progress = clamp(t/max(.01, duration))
-    bar_y = int(height*.965)
-    draw.rounded_rectangle((int(width*.08), bar_y, int(width*.92), bar_y+5),
-                           radius=3, fill=(73, 100, 112, 110))
-    draw.rounded_rectangle((int(width*.08), bar_y, int(width*(.08+.84*progress)), bar_y+5),
-                           radius=3, fill=(92, 219, 202, 235))
     return Image.alpha_composite(base.convert("RGBA"), overlay).convert("RGB")
 
 
