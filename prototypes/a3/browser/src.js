@@ -3,6 +3,18 @@ import { gsap } from "/node_modules/gsap/index.js";
 
 const params = new URLSearchParams(location.search);
 const kind = params.get("scene") || "mountain";
+const brief = JSON.parse(decodeURIComponent(params.get("brief") || "null"));
+const expectedSceneIds = {
+  mountain: "a3-mountain-climb",
+  forest: "a3-cinematic-environment",
+  engine: "a3-four-stroke-engine"
+};
+if (!brief || brief.scene_id !== expectedSceneIds[kind] ||
+    brief.duration_frames !== 300 || brief.fps !== 30 ||
+    !Array.isArray(brief.subject?.required_attributes) ||
+    !Array.isArray(brief.quality_requirements)) {
+  throw new Error("Missing or incompatible canonical A3 scene brief for " + kind);
+}
 const W = 720, H = 1280;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(38, W / H, .1, 220);
@@ -104,7 +116,8 @@ if (kind === "mountain") {
   const ledge=add(scene,new THREE.BoxGeometry(4,.35,2),material(0x63767b),-.8,1.8,3.5);
   ledge.rotation.z=-.12;
   camera.position.set(0,3.6,17); camera.lookAt(-.5,-.1,-4);
-  setText("THE CLIMB","A climber reaches for the next hold as the camera tracks upward.");
+  setText(brief.learning_objective || "THE CLIMB",
+    brief.narration?.text || "A climber reaches for the next hold as the camera tracks upward.");
   update=t=>{
     const cycle=t*1.25, phase=Math.sin(cycle);
     climber.position.y=-1.7 + t*.30 + Math.max(0,phase)*.18;
@@ -128,6 +141,20 @@ if (kind === "mountain") {
   ];
   const floor=add(scene,new THREE.PlaneGeometry(100,120),groundMat,0,-3.7,-32);
   floor.rotation.x=-Math.PI/2;
+  // The canonical environment brief requires a visible distant mountain ridge.
+  // Place a layered silhouette behind the tree line so fog separates all three depth planes.
+  const ridgeFar = material(0x718b91);
+  const ridgeNear = material(0x536f75);
+  const makeRidgePeak = (x, y, z, radius, height, mat, sides) => {
+    const peak = add(scene, new THREE.ConeGeometry(radius, height, sides), mat, x, y, z);
+    peak.rotation.z = (x % 2 ? 1 : -1) * .035;
+    return peak;
+  };
+  makeRidgePeak(-18, 2.0, -72, 17, 23, ridgeFar, 7);
+  makeRidgePeak(2, 3.2, -78, 21, 28, ridgeFar, 8);
+  makeRidgePeak(23, 1.5, -70, 16, 21, ridgeFar, 7);
+  makeRidgePeak(-8, 0.8, -62, 13, 17, ridgeNear, 7);
+  makeRidgePeak(15, 1.2, -64, 14, 19, ridgeNear, 8);
   // Undulating forest floor and mossy stones.
   for(let i=0;i<36;i++){
     const x=((i*17)%31)-15,z=7-((i*19)%72),s=.35+(i%4)*.18;
@@ -170,7 +197,8 @@ if (kind === "mountain") {
     beam.rotation.z=.24; beam.rotation.x=-.12;
   }
   camera.position.set(0,2.0,25); camera.lookAt(0,1,-22);
-  setText("A WORLD IN LAYERS","Foreground foliage, varied tree crowns and distant haze create depth.");
+  setText(brief.learning_objective || "A WORLD IN LAYERS",
+    brief.narration?.text || "Foreground foliage, trees and a distant mountain ridge create depth.");
   update=t=>{
     camera.position.x=1.6*Math.sin(t*.22);
     camera.position.z=25-t*.45;
@@ -224,7 +252,8 @@ if (kind === "mountain") {
   const flowOut=add(scene,new THREE.ConeGeometry(.28,.8,16),flowMat(0xff775e),.72,4.1,.9);
   const phaseRing=add(scene,new THREE.TorusGeometry(2.0,.035,8,80),material(0x5e7181,.5,.4),0,1.2,-.4);
   camera.position.set(9,5,16); camera.lookAt(0,.2,0);
-  setText("FOUR-STROKE ENGINE","One complete cycle: intake · compression · power · exhaust");
+  setText(brief.learning_objective || "FOUR-STROKE ENGINE",
+    brief.narration?.text || "One complete cycle: intake · compression · power · exhaust");
   update=t=>{
     // Slider-crank geometry: fixed crank radius and connecting-rod length.
     // Start at TDC; one four-stroke cycle takes two crank revolutions.
