@@ -185,9 +185,10 @@ def main() -> None:
         out_path = IMG_DIR / f"scene_{sid:02d}.jpg"
         scene["_theme"] = job.get("theme", {})
         try:
-            template = str(scene.get("template") or "hook_card").strip().lower()
-            if template not in {"hook_card", "bullet_list", "diagram_card", "comparison"}:
-                raise ValueError(f"Unsupported template: {template}")
+            if scene.get("schema_version") is None:
+                template = str(scene.get("template") or "hook_card").strip().lower()
+                if template not in {"hook_card", "bullet_list", "diagram_card", "comparison"}:
+                    raise ValueError(f"Unsupported template: {template}")
             render_scene(scene, out_path, width, height, index)
         except Exception as exc:
             fallback_scenes.append(sid)
