@@ -92,8 +92,8 @@ try {
       p.on("exit", code => code === 0 ? resolve() : reject(Error("ffmpeg exit " + code)));
     });
     const encodeWall = (performance.now() - encodeStarted) / 1000;
-    console.log(`[A3] ${scene}: encoded ${frames} frames; ${file.size} bytes in ${encodeWall.toFixed(2)}s`);
     const file = await stat(mp4);
+    console.log(`[A3] ${scene}: encoded ${frames} frames; ${file.size} bytes in ${encodeWall.toFixed(2)}s`);
     results.push({ candidate: "threejs", scene, frames, fps, width, height,
       browser_capture_wall_seconds: Number(captureWall.toFixed(3)),
       frame_format: "jpeg", jpeg_quality: jpegQuality,
