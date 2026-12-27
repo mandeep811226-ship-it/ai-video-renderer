@@ -14,12 +14,12 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: prototypes/a3/browser/package-lock.json
+          cache-dependency-path: prototypes/a3/browser/package.json
       - name: Cache Playwright Chromium
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('prototypes/a3/browser/package-lock.json') }}
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('prototypes/a3/browser/package.json') }}
       - name: Install browser prototype dependencies
         working-directory: prototypes/a3/browser
         run: npm install --no-audit --no-fund
