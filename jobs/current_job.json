@@ -1,5 +1,5 @@
 {
-  "job_id": "reel_app",
+  "job_id": "gemini_verification_english_hindi_math",
   "aspect_ratio": "9:16",
   "quality": "preview_720p",
   "mode": "motion",
@@ -13,36 +13,48 @@
       "id": 1,
       "duration_sec": 4,
       "template": "hook_card",
-      "title": "Small Habits, Big Focus",
+      "title": "Focus begins with one choice",
       "bullets": [],
-      "narration": "Your focus is shaped by the habits you repeat every day.",
+      "narration": "Focus begins when you choose one important task and give it your attention.",
       "sfx": "whoosh"
     },
     {
       "id": 2,
       "duration_sec": 5,
       "template": "bullet_list",
-      "title": "Build Better Focus",
+      "title": "हिंदी में सीखें",
       "bullets": [
-        "Remove distractions",
-        "Work in short focused sessions",
-        "Take deliberate breaks"
+        "ध्यान एकाग्र रखें",
+        "छोटे लक्ष्य बनाएं",
+        "नियमित अभ्यास करें"
       ],
-      "narration": "Remove distractions, work in short focused sessions, and take deliberate breaks.",
+      "narration": "ध्यान एकाग्र रखें, छोटे लक्ष्य बनाएं और नियमित अभ्यास करें।",
       "sfx": "pop"
     },
     {
       "id": 3,
       "duration_sec": 5,
       "template": "diagram_card",
-      "title": "Make Progress Repeatable",
+      "title": "The learning cycle",
       "bullets": [
-        "Choose one task",
-        "Focus without interruption",
-        "Review your progress"
+        "Input: पढ़ना",
+        "Process: समझना",
+        "Output: लागू करना  x² + y² = z²"
       ],
-      "narration": "Choose one task, focus without interruption, and review your progress.",
+      "narration": "Learning has three stages: input, understanding, and applying what you learned. The equation x squared plus y squared equals z squared is a simple example of mathematical notation.",
       "sfx": "chime"
+    },
+    {
+      "id": 4,
+      "duration_sec": 5,
+      "template": "comparison",
+      "title": "Old habit vs better habit",
+      "bullets": [
+        "Before: multitasking and distraction",
+        "After: one task and focused practice"
+      ],
+      "narration": "Replace multitasking with focused practice, and measure progress one task at a time.",
+      "sfx": "pop"
     }
   ]
 }
