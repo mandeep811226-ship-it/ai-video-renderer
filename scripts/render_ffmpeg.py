@@ -143,9 +143,13 @@ def main() -> None:
         if isinstance(raw_duration, bool) or not isinstance(raw_duration, (int, float)) or not 2.5 <= raw_duration <= 60:
             raise ValueError(f"Scene {sid} duration must be between 2.5 and 60 seconds")
         duration = float(raw_duration)
-        template = str(scene.get("template") or "hook_card").strip().lower()
-        if template not in {"hook_card", "bullet_list", "diagram_card", "comparison"}:
-            raise ValueError(f"Scene {sid} has unsupported template: {template}")
+        if scene.get("schema_version") is None:
+            template = str(scene.get("template") or "hook_card").strip().lower()
+            if template not in {"hook_card", "bullet_list", "diagram_card", "comparison"}:
+                raise ValueError(f"Scene {sid} has unsupported template: {template}")
+        else:
+            from scripts.universal_scene import validate_universal_scene
+            validate_universal_scene(scene)
         spoken_text = sanitize_narration(scene.get("narration") or scene.get("title") or "")
         voice_path = AUDIO_DIR / f"vo_{sid:02d}.mp3"
         has_voice = False
