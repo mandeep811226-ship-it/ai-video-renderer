@@ -88,6 +88,16 @@ class RendererValidationTests(unittest.TestCase):
             later = render_frame(scene, 1.2, 2, 240, 426, 3)
             self.assertIsNotNone(ImageChops.difference(first, later).getbbox())
 
+    def test_semantic_mountain_person_and_bridge_render(self):
+        scene = {"title": "Climb to the summit", "visuals": [
+            {"type": "mountain", "x": .52, "y": .43, "size": .24, "start": 0, "duration": 5},
+            {"type": "person", "x": .47, "y": .78, "size": .16, "start": 0, "duration": 5, "motion": "sway"},
+            {"type": "bridge", "x": .5, "y": .67, "size": .16, "start": 0, "duration": 5}
+        ]}
+        frame = render_frame(scene, 1.2, 5, 360, 640, 7)
+        self.assertEqual(frame.size, (360, 640))
+        self.assertGreater(len(set(frame.getdata())), 100)
+
     def test_gear_and_bar_chart_render(self):
         from scripts.motion_engine import render_frame
         scene = {"visuals": [
