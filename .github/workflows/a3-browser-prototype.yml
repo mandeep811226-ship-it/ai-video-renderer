@@ -71,9 +71,9 @@ jobs:
 
           output = Path("output")
           expected = {
-              "threejs-mountain.mp4",
-              "threejs-forest.mp4",
-              "threejs-engine.mp4",
+              f"threejs-{scene}-{repetition}.mp4"
+              for scene in ("mountain", "forest", "engine")
+              for repetition in ("run-1", "run-2", "run-3")
           }
           actual = {path.name for path in output.glob("threejs-*.mp4")}
           if actual != expected:
