@@ -95,3 +95,44 @@ The user has asked for this ledger to be maintained as the project progresses.
 - `ffprobe` confirmed H.264 video and AAC audio in all three MP4 samples.
 - Visual frame inspection found the same title/layout repeated across the generic visual library sample and legacy engine-cycle sample; gear/vector primitives remain visually generic. The existing product-quality defects are therefore confirmed, not resolved.
 - The workflow-dispatch AI Director render remains untested. Run #84 was triggered by push and correctly skipped that step.
+
+
+## User device validation and video review — 2026-12-27
+
+### Android provider fix validation
+- User installed the APK built from Android PR #10 and confirmed script-plan generation now completes in approximately 3–4 seconds with only a Gemini API key configured.
+- This is direct device evidence that the Gemini model correction works for plan generation in the user's environment.
+- The final source on Android main contains `gemini-3.5-flash-lite` and Groq `openai/gpt-oss-120b`; retired Gemini 2.5 Flash and Groq Llama model strings are absent.
+- Groq live generation remains unverified on-device; the user has only confirmed Gemini.
+- Android renderer E2E is not yet accepted.
+
+### User-supplied render sample review
+- Uploaded sample duration: approximately 24.7 seconds; 720x1280 H.264 video with AAC audio.
+- The sample shows an engine explainer with sections labelled “Inside the Engine”, “Intake & Compression”, “Combustion & Power”, “Exhaust Stroke”, and “Infinite Power”.
+- The visual language is predominantly simple vector primitives/gears, lines and circles. It does not yet depict a recognisable engine assembly, piston/crankshaft/valve motion, or a coherent cutaway mechanism. This confirms the semantic visual vocabulary and scene-intelligence quality gaps.
+- Scene layouts remain sparse and repetitive, with large unused areas and recurring bottom progress/timeline decoration. Section titles provide some progression, but the visuals do not explain the engine cycle sufficiently.
+- Media container inspection confirms H.264 video and AAC audio. A media stream check does not establish narration intelligibility, visual acceptance, or timing quality.
+- Brief black frames occur at scene boundaries and at the start/end (about 0.03–0.07 seconds each); these appear consistent with transition/frame sampling and should be checked in playback before treating as a defect.
+- The supplied video does not contain renderer timing telemetry. It cannot identify whether the user's long wait is caused by queueing, render CPU, voiceover, encoding, upload, or download.
+
+### Current completion assessment
+- Legacy renderer Phases 1–5: all implementation PRs are merged. They are NOT 100% complete as product phases because the real AI Director workflow-dispatch render, full Android device-to-renderer E2E, final visual acceptance, and user acceptance gates remain open.
+- Android legacy integration PR #5 and subsequent provider fixes PRs #8, #9, and #10 are merged. Gemini plan generation is device-confirmed; Groq live call and full render/export/share E2E remain unverified.
+- The six improvement areas are NOT complete. Current status:
+  1. Semantic visual scenes — incomplete; sample still uses generic gears/lines/circles rather than recognisable engine mechanisms.
+  2. Scene intelligence — partially present in section labels, but explanatory progression and non-repetitive composition remain incomplete.
+  3. Environment and lighting — incomplete; sample uses a mostly uniform dark background without meaningful contextual environment/lighting.
+  4. Emotional/cinematic quality — incomplete; needs stronger visual storytelling, composition, pacing and transitions.
+  5. Rendering performance — incomplete; user reports rendering takes too long, but no per-stage timing instrumentation is available yet. Plan generation is now ~3–4 seconds on device.
+  6. Android experience — partially improved (branding, logs, timeouts, model fixes); full upload/dispatch/run matching/artifact/export/preview/share E2E and accurate live stage progress remain unverified.
+
+### Immediate next work
+1. Add stage-level timestamps and user-visible progress for upload, workflow dispatch/queue, renderer execution, voiceover, encoding, artifact download and export.
+2. Capture a real device render's workflow ID and correlate it with renderer workflow/job logs before optimizing performance.
+3. Improve semantic asset coverage for engine mechanisms and build topic-specific scene compositions.
+4. Remove or justify the recurring decorative progress strip; increase visual density and purposeful scene variation.
+5. Run an actual AI Director workflow-dispatch render and verify its manifest, narration, MP4 streams and visual output.
+6. Complete Android device E2E from generated plan through upload, dispatch, run matching, artifact selection/download, export, preview and share.
+7. Reassess all six improvement areas against representative real renders and user acceptance before starting a new app/roadmap.
+
+Do not mark the legacy phases or six improvement areas 100% complete until their acceptance evidence exists.
