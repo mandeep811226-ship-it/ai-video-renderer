@@ -1,0 +1,190 @@
+{
+  "job_id": "reel_app",
+  "aspect_ratio": "9:16",
+  "quality": "preview_720p",
+  "theme": {
+    "accent": "#38BDF8"
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "duration_sec": 5,
+      "title": "The Heart of the Car",
+      "caption": "Inside your car engine, controlled explosions create the power to move.",
+      "visuals": [
+        {
+          "type": "shape",
+          "shape": "rounded_rect",
+          "x": 0.5,
+          "y": 0.45,
+          "size": 0.15,
+          "color": "#1E293B",
+          "motion": "pop",
+          "start": 0,
+          "duration": 1.5
+        },
+        {
+          "type": "gear",
+          "shape": "circle",
+          "x": 0.5,
+          "y": 0.45,
+          "size": 0.1,
+          "color": "#38BDF8",
+          "motion": "pulse",
+          "start": 0.5,
+          "duration": 2
+        },
+        {
+          "type": "particle",
+          "shape": "circle",
+          "x": 0.5,
+          "y": 0.3,
+          "size": 0.04,
+          "color": "#F97316",
+          "motion": "rise",
+          "start": 1.2,
+          "duration": 2
+        }
+      ],
+      "callouts": [
+        {
+          "text": "Controlled Explosions",
+          "start": 0.5,
+          "end": 4.5,
+          "x": 0.5,
+          "y": 0.85
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "duration_sec": 6,
+      "title": "Four-Stroke Cycle",
+      "caption": "The engine operates in four distinct strokes: Intake, Compression, Power, and Exhaust.",
+      "visuals": [
+        {
+          "type": "shape",
+          "shape": "rect",
+          "x": 0.35,
+          "y": 0.5,
+          "size": 0.08,
+          "color": "#0EA5E9",
+          "motion": "slide",
+          "start": 0,
+          "duration": 1.5
+        },
+        {
+          "type": "shape",
+          "shape": "rect",
+          "x": 0.65,
+          "y": 0.5,
+          "size": 0.08,
+          "color": "#0EA5E9",
+          "motion": "slide",
+          "start": 1.5,
+          "duration": 1.5
+        },
+        {
+          "type": "arrow",
+          "shape": "line",
+          "x": 0.5,
+          "y": 0.35,
+          "size": 0.1,
+          "color": "#22C55E",
+          "motion": "grow",
+          "start": 3,
+          "duration": 1.5
+        },
+        {
+          "type": "particle",
+          "shape": "circle",
+          "x": 0.5,
+          "y": 0.6,
+          "size": 0.05,
+          "color": "#EAB308",
+          "motion": "breathe",
+          "start": 4.5,
+          "duration": 1.5
+        }
+      ],
+      "callouts": [
+        {
+          "text": "Intake & Compression",
+          "start": 0.5,
+          "end": 2.8,
+          "x": 0.5,
+          "y": 0.85
+        },
+        {
+          "text": "Power & Exhaust",
+          "start": 3,
+          "end": 5.5,
+          "x": 0.5,
+          "y": 0.85
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "duration_sec": 5,
+      "title": "Continuous Motion",
+      "caption": "This repeating cycle converts fuel into mechanical energy, driving your wheels forward.",
+      "visuals": [
+        {
+          "type": "gear",
+          "shape": "circle",
+          "x": 0.5,
+          "y": 0.4,
+          "size": 0.12,
+          "color": "#F43F5E",
+          "motion": "orbit",
+          "start": 0,
+          "duration": 4
+        },
+        {
+          "type": "shape",
+          "shape": "circle",
+          "x": 0.5,
+          "y": 0.6,
+          "size": 0.08,
+          "color": "#38BDF8",
+          "motion": "spring",
+          "start": 1,
+          "duration": 2
+        },
+        {
+          "type": "particle",
+          "shape": "circle",
+          "x": 0.3,
+          "y": 0.3,
+          "size": 0.03,
+          "color": "#38BDF8",
+          "motion": "float",
+          "start": 0.5,
+          "duration": 3.5
+        },
+        {
+          "type": "particle",
+          "shape": "circle",
+          "x": 0.7,
+          "y": 0.3,
+          "size": 0.03,
+          "color": "#F97316",
+          "motion": "float",
+          "start": 0.5,
+          "duration": 3.5
+        }
+      ],
+      "callouts": [
+        {
+          "text": "Mechanical Power",
+          "start": 0.5,
+          "end": 4.5,
+          "x": 0.5,
+          "y": 0.85
+        }
+      ]
+    }
+  ],
+  "request_id": "a8dbe356-df63-43ba-bdac-29f60e2ddc46"
+}
