@@ -25,7 +25,7 @@ function animate(tl,asset,action,start,duration){
  case "static": break;
  case "idle":
    add(part("leftArm"),{rotation:0},{rotation:4,repeat:Math.max(0,Math.floor(duration/1)-1),yoyo:true},start,1);
-   add(part("rightArm"),{rotation:0},{rotation:-4,repeat:Math.max(0,Math.floor(duration/2)-1),yoyo:true},start,2);
+   add(part("rightArm"),{rotation:0},{rotation:-4,repeat:Math.max(0,Math.floor(duration/1)-1),yoyo:true},start,1);
    break;
  case "walk":
    ["leftLeg","rightLeg","leftArm","rightArm"].forEach((id,i)=>{
@@ -39,13 +39,13 @@ function animate(tl,asset,action,start,duration){
    tl.fromTo(asset,{y:0},{y:-Math.min(24,asset.clientHeight*.15),duration:duration/2,ease:"sine.inOut",yoyo:true,repeat:1},start);
    break;
  case "sway":
-   add(part("canopy"),{rotation:-4},{rotation:4,repeat:Math.max(0,Math.floor(duration/2)-1),yoyo:true},start);
+   add(part("canopy"),{rotation:-4},{rotation:4,repeat:Math.max(0,Math.floor(duration/2)-1),yoyo:true},start,2);
    break;
  case "drift":
    tl.fromTo(asset,{x:0},{x:Math.min(90,duration*9),duration,ease:"none"},start);
    break;
  case "glow":
-   add(part("rays"),{rotation:0,scale:1},{rotation:18,scale:1.08,repeat:Math.max(0,Math.floor(duration/2)-1),yoyo:true},start);
+   add(part("rays"),{rotation:0,scale:1},{rotation:18,scale:1.08,repeat:Math.max(0,Math.floor(duration/2)-1),yoyo:true},start,2);
    break;
  case "draw":
    {const shaft=part("shaft");const length=Number(shaft.getAttribute("x2"))-Number(shaft.getAttribute("x1"));tl.fromTo(shaft,{attr:{"stroke-dasharray":length,"stroke-dashoffset":length}},{attr:{"stroke-dasharray":length,"stroke-dashoffset":0},duration,ease:"none"},start);tl.fromTo(asset,{autoAlpha:1},{autoAlpha:1,duration},start);}
