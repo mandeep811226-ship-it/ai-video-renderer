@@ -1,0 +1,25 @@
+{
+  "job_id": "phase2_universal_gearbox_demo",
+  "aspect_ratio": "9:16",
+  "quality": "preview_720p",
+  "mode": "universal",
+  "theme": {"font_color": "white", "accent": "#38BDF8", "bg_color": "#101820"},
+  "scenes": [
+    {
+      "schema_version": 1,
+      "id": 1,
+      "duration_sec": 5,
+      "background": "#101820",
+      "narration": "A gearbox transfers rotational motion and changes torque and speed.",
+      "elements": [
+        {"id": "headline", "type": "text", "x": 0.08, "y": 0.08, "width": 0.84, "height": 0.16, "text": "HOW A GEARBOX WORKS", "style": {"fill": "#FFFFFF", "font_size": 46, "bold": true}},
+        {"id": "input-label", "type": "text", "x": 0.12, "y": 0.31, "width": 0.30, "height": 0.08, "text": "INPUT", "style": {"fill": "#38BDF8", "font_size": 30, "bold": true}},
+        {"id": "input-gear", "type": "ellipse", "x": 0.15, "y": 0.43, "width": 0.24, "height": 0.16, "style": {"fill": "#2563EB", "stroke": "#BFDBFE", "stroke_width": 4}},
+        {"id": "transfer", "type": "arrow", "x": 0.42, "y": 0.51, "x2": 0.59, "y2": 0.51, "style": {"stroke": "#F59E0B", "stroke_width": 5}},
+        {"id": "output-gear", "type": "ellipse", "x": 0.62, "y": 0.43, "width": 0.24, "height": 0.16, "style": {"fill": "#16A34A", "stroke": "#BBF7D0", "stroke_width": 4}},
+        {"id": "output-label", "type": "text", "x": 0.60, "y": 0.31, "width": 0.30, "height": 0.08, "text": "OUTPUT", "style": {"fill": "#4ADE80", "font_size": 30, "bold": true}},
+        {"id": "explanation", "type": "text", "x": 0.10, "y": 0.72, "width": 0.80, "height": 0.16, "text": "Gears transfer motion while changing speed and torque.", "style": {"fill": "#E2E8F0", "font_size": 30}}
+      ]
+    }
+  ]
+}

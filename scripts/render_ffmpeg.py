@@ -2,7 +2,13 @@ import asyncio
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
+
+# Support both `python scripts/render_ffmpeg.py` and `python -m scripts.render_ffmpeg`.
+REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
 import edge_tts
 
@@ -143,9 +149,13 @@ def main() -> None:
         if isinstance(raw_duration, bool) or not isinstance(raw_duration, (int, float)) or not 2.5 <= raw_duration <= 60:
             raise ValueError(f"Scene {sid} duration must be between 2.5 and 60 seconds")
         duration = float(raw_duration)
-        template = str(scene.get("template") or "hook_card").strip().lower()
-        if template not in {"hook_card", "bullet_list", "diagram_card", "comparison"}:
-            raise ValueError(f"Scene {sid} has unsupported template: {template}")
+        if scene.get("schema_version") is None:
+            template = str(scene.get("template") or "hook_card").strip().lower()
+            if template not in {"hook_card", "bullet_list", "diagram_card", "comparison"}:
+                raise ValueError(f"Scene {sid} has unsupported template: {template}")
+        else:
+            from scripts.universal_scene import validate_universal_scene
+            validate_universal_scene(scene)
         spoken_text = sanitize_narration(scene.get("narration") or scene.get("title") or "")
         voice_path = AUDIO_DIR / f"vo_{sid:02d}.mp3"
         has_voice = False

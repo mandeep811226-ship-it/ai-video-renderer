@@ -1,6 +1,12 @@
 name: Build Reel
 
 on:
+  push:
+    branches:
+      - phase-2-universal-scene-foundation
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
     inputs:
       quality:
@@ -126,12 +132,31 @@ jobs:
         run: python -m scripts.test_typography
 
       - name: Run renderer regression tests
-        run: python -m unittest scripts.test_renderer -v
+        run: python -m unittest scripts.test_renderer scripts.test_universal_scene -v
 
-      - name: Fetch or generate scene images
+      - name: Render universal gearbox example
+        run: |
+          set -euo pipefail
+          mkdir -p work output
+          cp jobs/current_job.json work/legacy_job.json
+          cp jobs/universal_gearbox_demo.json jobs/current_job.json
+          python -m scripts.generate_images
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          state = json.loads(Path("work/manifest_state.json").read_text(encoding="utf-8"))
+          if state.get("fallback_scenes"):
+              raise SystemExit(f"Universal scene unexpectedly used fallback cards: {state['fallback_scenes']}")
+          PY
+          python scripts/render_ffmpeg.py
+          cp output/output.mp4 output/universal-gearbox.mp4
+          cp output/manifest.json output/universal-gearbox-manifest.json
+          cp work/legacy_job.json jobs/current_job.json
+
+      - name: Fetch or generate legacy scene images
         run: python -m scripts.generate_images
 
-      - name: Render 9:16 MP4 with voiceover
+      - name: Render legacy 9:16 MP4 with voiceover
         run: python scripts/render_ffmpeg.py
 
       - name: Verify final render
@@ -148,6 +173,8 @@ jobs:
           path: |
             output/output.mp4
             output/manifest.json
+            output/universal-gearbox.mp4
+            output/universal-gearbox-manifest.json
             work/typography-regression.png
             diagnostics/system-setup.txt
           retention-days: 1
