@@ -2,7 +2,13 @@ import asyncio
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
+
+# Support both `python scripts/render_ffmpeg.py` and `python -m scripts.render_ffmpeg`.
+REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
 import edge_tts
 
