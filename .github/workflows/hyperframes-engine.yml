@@ -39,30 +39,23 @@ jobs:
       - name: Install render verification dependencies
         run: python -m pip install --disable-pip-version-check edge-tts pillow
 
-      - name: Generate timed stroke narration
+      - name: Generate timed stroke narration from shared timing contract
         working-directory: hyperframes/engine
         run: |
           mkdir -p audio output
           python - <<'PY'
-          import asyncio
+          import asyncio, json
+          from pathlib import Path
           import edge_tts
-
-          segments = [
-              ("intro", "A four-stroke engine completes one cycle in two crankshaft revolutions."),
-              ("intake", "Intake. The piston moves down. The intake valve opens and draws in the air-fuel mixture."),
-              ("compression", "Compression. Both valves close. The rising piston squeezes the mixture."),
-              ("power", "Power. A spark ignites the mixture. Expanding gas drives the piston down."),
-              ("exhaust", "Exhaust. The exhaust valve opens. The rising piston pushes burnt gases out."),
-          ]
-
+          config = json.loads(Path("../shared/narration-timing.json").read_text())
+          assert config["fps"] == 30 and config["duration_seconds"] == 20
           async def main():
-              for name, text in segments:
+              for segment in config["segments"]:
+                  name, text = segment["id"], segment["text"]
                   last_error = None
                   for attempt, voice in enumerate(("en-US-AndrewNeural", "en-US-JennyNeural", "en-US-GuyNeural"), 1):
                       try:
-                          await edge_tts.Communicate(
-                              text, voice, rate="+25%"
-                          ).save(f"audio/{name}.mp3")
+                          await edge_tts.Communicate(text, voice, rate="+25%").save(f"audio/{name}.mp3")
                           last_error = None
                           break
                       except Exception as exc:
@@ -70,7 +63,6 @@ jobs:
                           await asyncio.sleep(attempt * 2)
                   if last_error is not None:
                       raise RuntimeError(f"Edge TTS failed for {name} after retries") from last_error
-
           asyncio.run(main())
           PY
 
@@ -85,49 +77,15 @@ jobs:
         run: |
           npx --yes hyperframes render --output output/four-stroke-engine.mp4
 
-      - name: Verify video and build contact sheet
-        working-directory: hyperframes/engine
+      - name: Verify video and build contact sheet with shared checks
+        working-directory: .
         run: |
-          set -euo pipefail
-          test -s output/four-stroke-engine.mp4
-          ffprobe -v error -show_entries stream=codec_type,width,height,r_frame_rate -show_entries format=duration -of json output/four-stroke-engine.mp4 > output/video-probe.json
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          data = json.loads(Path("output/video-probe.json").read_text())
-          video = next(s for s in data["streams"] if s.get("codec_type") == "video")
-          duration = float(data["format"]["duration"])
-          assert (video["width"], video["height"]) == (720, 1280), video
-          assert abs(duration - 20.0) <= 0.25, duration
-          assert video["r_frame_rate"] == "30/1", video
-          assert any(s.get("codec_type") == "audio" for s in data["streams"]), data["streams"]
-          print(f"Verified {video['width']}x{video['height']} @ {video['r_frame_rate']} for {duration:.3f}s")
-          PY
-          python - <<'PY'
-          from PIL import Image, ImageDraw
-          import subprocess
-          from pathlib import Path
-          video = "output/four-stroke-engine.mp4"
-          times = [0.5, 4.5, 8.5, 12.5, 16.5, 19.5]
-          thumbs = []
-          for t in times:
-              raw = subprocess.check_output([
-                  "ffmpeg", "-v", "error", "-ss", str(t), "-i", video,
-                  "-frames:v", "1", "-f", "image2pipe", "-vcodec", "png", "-"
-              ])
-              import io
-              frame = Image.open(io.BytesIO(raw)).convert("RGB")
-              frame.thumbnail((216, 384))
-              thumbs.append(frame.copy())
-          sheet = Image.new("RGB", (216 * 3, 414 * 2), "#0b1723")
-          draw = ImageDraw.Draw(sheet)
-          labels = ["INTRO", "INTAKE", "COMPRESSION", "POWER", "EXHAUST", "END"]
-          for i, frame in enumerate(thumbs):
-              x, y = (i % 3) * 216, (i // 3) * 414
-              sheet.paste(frame, (x, y + 24))
-              draw.text((x + 8, y + 5), labels[i], fill="white")
-          sheet.save("output/contact-sheet.jpg", quality=94)
-          PY
+          python scripts/hyperframes_frame_checks.py \
+            --video hyperframes/engine/output/four-stroke-engine.mp4 \
+            --probe hyperframes/engine/output/video-probe.json \
+            --sheet hyperframes/engine/output/contact-sheet.jpg \
+            --duration 20 \
+            --times 0.5,4.5,8.5,12.5,16.5,19.5
 
       - name: Upload video, contact sheet and diagnostics
         uses: actions/upload-artifact@v4
