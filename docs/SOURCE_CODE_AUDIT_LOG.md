@@ -388,3 +388,38 @@ The renderer dispatch workflow and its gating behavior are understood, but the a
 The next valid baseline must dispatch `build-reel.yml` with the intended AI Director payload actually present in `jobs/current_job.json` at the checked-out commit (or an explicit audited job-input transport), record dispatch time and commit, then collect timing JSON, manifest and MP4. Associate a run only when `event == workflow_dispatch` and `created_at >= afterEpochMs - 5000`.
 
 No production code changed in this pass.
+
+
+## Android-to-renderer handoff race analysis — tenth pass (2026-12-27)
+
+Reviewed current Android main at `4f96d05bc004aa3e265856728aea7ab34f5b6d2f` and renderer workflow at current main.
+
+### Confirmed data path
+
+1. Android serializes the generated job and calls GitHub Contents API to overwrite `jobs/current_job.json` on renderer `main`.
+2. Android dispatches `.github/workflows/build-reel.yml` against ref `main`, passing only the quality input.
+3. The dispatched workflow checks out the branch and reads the shared `jobs/current_job.json` from that checkout.
+4. Android polls recent workflow runs and accepts the first run whose event is `workflow_dispatch` and whose created time is within its broad timestamp threshold.
+5. Android waits for that run and downloads the `reel-output` artifact associated with the selected run ID.
+
+### Correctness risks (release-blocking for multi-user/concurrent use)
+
+- **Shared mutable input race:** every request writes the same `jobs/current_job.json` on `main`. Two clients can overwrite each other's payload between upload and workflow checkout. The workflow receives no immutable job identifier or payload reference in dispatch inputs. A run can therefore render a different request from the one that initiated it.
+- **Run correlation is not unique:** Android's `waitForLatestRunId` filters only by event and `created_at >= afterEpochMs - 5000`, then returns the first qualifying run. It does not match a unique request ID, exact head SHA, or dispatch input. Concurrent or nearby manual dispatches can be misattributed.
+- **Upload errors are not classified:** `uploadJobJson` treats any unsuccessful GET as if the target file did not exist, then attempts a PUT without a SHA. A 401/403/5xx can therefore be misreported later as an upload/contents failure rather than handled distinctly.
+- **No durable job identity:** the generated job's identity is not propagated end-to-end through upload, dispatch, manifest, artifact and Android export. Workflow run ID is used after run matching, but it does not prove payload identity.
+- **No server-side queue/lock:** workflow concurrency is not configured as a per-job isolation mechanism; a GitHub Actions concurrency group alone would serialize jobs but would not fix the shared-file overwrite before checkout.
+
+### Required design before production E2E acceptance
+
+- Give every render a cryptographically random request/job ID and validate it in the Android client and renderer contract.
+- Stop using a shared mutable `jobs/current_job.json` as the production transport. Preferred prototype: immutable per-job payload path or content-addressed object, with the exact job ID/path/SHA passed as workflow_dispatch inputs; alternatively use a backend job API/object store with immutable payloads and scoped access.
+- Workflow must load the exact immutable payload named by its dispatch input, verify its checksum, and write the job ID plus payload digest into manifest and timing reports.
+- Android must match the workflow run by a unique request identifier carried through a supported correlation channel, then verify manifest job ID and digest before accepting the MP4. Timestamp/event filtering remains only a secondary guard.
+- Add concurrency tests with two overlapping requests and deliberately interleaved upload/dispatch/checkout; prove each run renders its own payload and downloads its own artifact.
+- Classify GitHub Contents GET outcomes: 200 means update with SHA; 404 means create; other statuses fail immediately. Add bounded retry/backoff only for transient failures and avoid silent fallback.
+- Keep a real end-to-end acceptance gate separate from CI demo renders.
+
+### Scope decision
+
+This is an architecture/correctness finding, not a production change. Do not patch the current shared-file workflow as a quick fix without agreeing the immutable job transport and trust boundary. No production code changed in this pass.
