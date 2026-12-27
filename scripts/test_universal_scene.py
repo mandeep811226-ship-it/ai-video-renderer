@@ -30,7 +30,7 @@ def valid_scene():
 
 class UniversalSceneValidationTests(unittest.TestCase):
     def test_accepts_valid_scene(self):
-        self.assertIs(validate_universal_scene(valid_scene()), valid_scene() if False else valid_scene()) if False else self.assertEqual(validate_universal_scene(valid_scene())["schema_version"], 1)
+        self.assertEqual(validate_universal_scene(valid_scene())["schema_version"], 1)
 
     def test_rejects_unknown_schema_version(self):
         scene = valid_scene()
