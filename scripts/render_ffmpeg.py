@@ -3,6 +3,7 @@ import json
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 # Support both `python scripts/render_ffmpeg.py` and `python -m scripts.render_ffmpeg`.
@@ -124,6 +125,8 @@ def verify_final_video(path: Path) -> tuple[dict, float]:
 
 
 def main() -> None:
+    pipeline_started = time.perf_counter()
+    stage_timings: list[dict] = []
     job = json.loads(JOB_PATH.read_text(encoding="utf-8"))
     width, height = (1080, 1920) if job.get("quality") == "final_1080p" else (720, 1280)
     fps = 30
@@ -163,7 +166,9 @@ def main() -> None:
         else:
             from scripts.universal_scene import validate_universal_scene
             validate_universal_scene(scene)
+        scene_started = time.perf_counter()
         spoken_text = scene_narration(scene)
+        tts_started = time.perf_counter()
         voice_path = AUDIO_DIR / f"vo_{sid:02d}.mp3"
         has_voice = False
         if spoken_text:
@@ -178,6 +183,7 @@ def main() -> None:
                     "refusing to publish a video with missing narration"
                 )
 
+        stage_timings.append({"stage": "tts", "scene_id": sid, "duration_sec": round(time.perf_counter() - tts_started, 3), "narration_present": bool(spoken_text)})
         image_path = IMG_DIR / f"scene_{sid:02d}.jpg"
         if not image_path.exists():
             raise FileNotFoundError(f"Scene image/card missing: {image_path}")
@@ -195,8 +201,10 @@ def main() -> None:
                 "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "veryfast",
                 "-movflags", "+faststart", str(clip_path)
             ])
+        stage_timings.append({"stage": "scene_video_render", "scene_id": sid, "duration_sec": round(time.perf_counter() - scene_started, 3)})
         clip_paths.append(clip_path)
 
+        audio_started = time.perf_counter()
         scene_audio = AUDIO_DIR / f"scene_{sid:02d}.m4a"
         if has_voice:
             run([
@@ -210,7 +218,9 @@ def main() -> None:
                 "-t", f"{duration:.2f}", "-c:a", "aac", "-b:a", "128k", str(scene_audio)
             ])
         audio_paths.append(scene_audio)
+        stage_timings.append({"stage": "scene_audio_prepare", "scene_id": sid, "duration_sec": round(time.perf_counter() - audio_started, 3)})
 
+    concat_started = time.perf_counter()
     video_list = CLIP_DIR / "video_concat.txt"
     audio_list = AUDIO_DIR / "audio_concat.txt"
     video_list.write_text("\n".join(f"file '{p.resolve().as_posix()}'" for p in clip_paths), encoding="utf-8")
@@ -227,7 +237,9 @@ def main() -> None:
         "-c:a", "pcm_s16le", str(AUDIO_DIR / "merged_audio.wav")
     ])
     merged_audio = AUDIO_DIR / "merged_audio.wav"
+    stage_timings.append({"stage": "concat_audio_video", "duration_sec": round(time.perf_counter() - concat_started, 3)})
 
+    mux_started = time.perf_counter()
     output = OUT_DIR / "output.mp4"
     run([
         "ffmpeg", "-y", "-i", str(merged_video), "-i", str(merged_audio),
@@ -236,8 +248,11 @@ def main() -> None:
         "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(output)
     ])
 
+    stage_timings.append({"stage": "final_mux", "duration_sec": round(time.perf_counter() - mux_started, 3)})
+    verify_started = time.perf_counter()
     metadata, final_duration = verify_final_video(output)
     loudness = measure_loudness(output)
+    stage_timings.append({"stage": "verification_and_loudness", "duration_sec": round(time.perf_counter() - verify_started, 3)})
     video = next(s for s in metadata["streams"] if s.get("codec_type") == "video")
     manifest = {
         "duration_sec": round(final_duration, 2),
@@ -255,6 +270,16 @@ def main() -> None:
         "timed_callouts": sum(len(scene.get("callouts", [])) for scene in scenes)
     }
     (OUT_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
+    timing_report = {
+        "schema_version": 1,
+        "stage": "render",
+        "total_duration_sec": round(time.perf_counter() - pipeline_started, 3),
+        "scene_count": len(scenes),
+        "output_bytes": output.stat().st_size,
+        "stages": stage_timings,
+    }
+    (OUT_DIR / "render_timings.json").write_text(json.dumps(timing_report, indent=2), encoding="utf-8")
+    print(f"Render timing: {timing_report['total_duration_sec']:.3f}s")
     print(f"Done! Rendered {output}; manifest={OUT_DIR / 'manifest.json'}; voice_scenes={voice_successes}")
 
 
