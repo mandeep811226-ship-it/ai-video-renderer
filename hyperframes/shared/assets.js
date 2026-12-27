@@ -22,6 +22,7 @@ function animate(tl,asset,action,start,duration){
  const repeat=Math.max(0,Math.floor(duration/0.8)-1);
  const add=(target,from,to,at=start)=>tl.fromTo(target,from,{...to,duration:duration,ease:"none"},at);
  switch(action){
+ case "static": break;
  case "idle":
    add(part("leftArm"),{rotation:0},{rotation:4,repeat:Math.max(0,Math.floor(duration/2)-1),yoyo:true},start);
    add(part("rightArm"),{rotation:0},{rotation:-4,repeat:Math.max(0,Math.floor(duration/2)-1),yoyo:true},start);
