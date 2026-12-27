@@ -1,6 +1,10 @@
 name: Build Reel
 
 on:
+  push:
+    branches: [ "main", "phase-3-advanced-motion-engine" ]
+  pull_request:
+    branches: [ "main" ]
   workflow_dispatch:
     inputs:
       quality:
