@@ -27,8 +27,9 @@ except ModuleNotFoundError:  # Support imports when the script directory is sys.
 
 SUPPORTED_VISUALS = {
     "sun", "plant", "leaf", "droplet", "bubble", "co2", "oxygen",
-    "glucose", "chloroplast", "arrow", "molecule", "particle", "label",
+    "glucose", "chloroplast", "arrow", "molecule", "particle", "label", "shape", "gear", "bar_chart",
 }
+SUPPORTED_SHAPES = {"circle", "ellipse", "rect", "rounded_rect", "triangle", "hexagon", "line", "diamond"}
 SUPPORTED_MOTIONS = {
     "pop", "grow", "pulse", "rise", "float", "slide", "orbit",
     "breathe", "sway", "drift", "fall", "spring",
@@ -211,6 +212,75 @@ def _draw_molecule(draw: ImageDraw.ImageDraw, cx: int, cy: int, radius: int,
                   fill=(225, 239, 248, 255), anchor="mm")
 
 
+def _rotate_points(points: list[tuple[float, float]], cx: float, cy: float, angle: float) -> list[tuple[float, float]]:
+    ca, sa = math.cos(angle), math.sin(angle)
+    return [(cx + (x-cx)*ca - (y-cy)*sa, cy + (x-cx)*sa + (y-cy)*ca) for x, y in points]
+
+
+def _draw_generic_shape(draw: ImageDraw.ImageDraw, item: dict, x: int, y: int,
+                        size: int, color: tuple[int, int, int, int], t: float) -> None:
+    kind = str(item.get("shape", "circle")).lower()
+    scale_x = max(.05, min(4.0, float(item.get("scale_x", 1.0))))
+    scale_y = max(.05, min(4.0, float(item.get("scale_y", 1.0))))
+    rx, ry = size * scale_x, size * scale_y
+    angle = math.radians(float(item.get("rotation", 0))) + t * float(item.get("spin", 0))
+    if kind == "circle":
+        draw.ellipse((x-rx, y-ry, x+rx, y+ry), fill=color, outline=(245, 250, 255, 230), width=2)
+    elif kind == "ellipse":
+        draw.ellipse((x-rx, y-ry, x+rx, y+ry), fill=color, outline=(245, 250, 255, 230), width=2)
+    elif kind in {"rect", "rounded_rect"}:
+        pts = _rotate_points([(x-rx,y-ry),(x+rx,y-ry),(x+rx,y+ry),(x-rx,y+ry)], x, y, angle)
+        if kind == "rounded_rect" and abs(angle) < 1e-6:
+            draw.rounded_rectangle((x-rx,y-ry,x+rx,y+ry), radius=max(4,int(size*.16)), fill=color,
+                                   outline=(245,250,255,230), width=2)
+        else:
+            draw.polygon(pts, fill=color, outline=(245,250,255,230))
+    else:
+        sides = {"triangle": 3, "hexagon": 6, "diamond": 4, "line": 2}.get(kind, 6)
+        points = [(x + math.cos(angle + math.tau*i/sides - math.pi/2)*rx,
+                   y + math.sin(angle + math.tau*i/sides - math.pi/2)*ry) for i in range(sides)]
+        if kind == "line":
+            draw.line(points, fill=color, width=max(3,int(size*.12)))
+        else:
+            draw.polygon(points, fill=color, outline=(245,250,255,230))
+
+
+def _draw_gear(draw: ImageDraw.ImageDraw, x: int, y: int, size: int,
+               color: tuple[int, int, int, int], t: float, spin: float) -> None:
+    points = []
+    teeth = 12
+    angle = t * spin
+    for i in range(teeth * 4):
+        radius = size * (1.0 if i % 4 in (0, 1) else .78)
+        a = angle + math.tau * i / (teeth * 4)
+        points.append((x + math.cos(a)*radius, y + math.sin(a)*radius))
+    draw.polygon(points, fill=color, outline=(245,250,255,230))
+    hole = max(4, int(size*.22))
+    draw.ellipse((x-hole,y-hole,x+hole,y+hole), fill=(10,25,42,255), outline=(245,250,255,220), width=2)
+
+
+def _draw_bar_chart(draw: ImageDraw.ImageDraw, item: dict, x: int, y: int,
+                    size: int, color: tuple[int, int, int, int], local: float,
+                    width: int, height: int) -> None:
+    values = item.get("values", [3, 5, 4, 8])
+    if not isinstance(values, list) or not values or len(values) > 8:
+        raise ValueError("bar_chart values must contain 1 to 8 numbers")
+    nums = [float(v) for v in values]
+    if any(not math.isfinite(v) or v < 0 for v in nums) or max(nums, default=0) <= 0:
+        raise ValueError("bar_chart values must be finite, non-negative, and not all zero")
+    chart_w, chart_h = size * 3.2, size * 2.2
+    left, bottom = x-chart_w/2, y+chart_h/2
+    draw.line((left,bottom,left+chart_w,bottom), fill=(220,235,245,220), width=3)
+    gap = chart_w * .035
+    bar_w = (chart_w - gap*(len(nums)+1)) / len(nums)
+    max_value = max(nums)
+    for i, value in enumerate(nums):
+        bar_h = (chart_h*.88) * (value/max_value) * ease_out(local)
+        bx = left + gap + i*(bar_w+gap)
+        draw.rounded_rectangle((bx,bottom-bar_h,bx+bar_w,bottom), radius=max(2,int(bar_w*.12)),
+                               fill=color, outline=(245,250,255,200), width=1)
+
+
 def _draw_visual(draw: ImageDraw.ImageDraw, item: dict, t: float,
                  width: int, height: int, font: FontResolver,
                  scene_id: int) -> None:
@@ -286,6 +356,12 @@ def _draw_visual(draw: ImageDraw.ImageDraw, item: dict, t: float,
     elif kind == "particle":
         radius = max(2, int(size * (.35 + .12*math.sin(t*5))))
         draw.ellipse((x-radius, y-radius, x+radius, y+radius), fill=color)
+    elif kind == "shape":
+        _draw_generic_shape(draw, item, x, y, size, color, t)
+    elif kind == "gear":
+        _draw_gear(draw, x, y, size, color, t, float(item.get("spin", 1.0)))
+    elif kind == "bar_chart":
+        _draw_bar_chart(draw, item, x, y, size, color, local, width, height)
     elif kind == "label":
         text = str(item.get("label") or item.get("text") or "")
         if text:
