@@ -9,96 +9,98 @@
     {
       "id": 1,
       "duration_sec": 5,
-      "title": "Inside the Engine",
-      "caption": "Welcome to the four-stroke engine cycle, the beating heart of your car.",
+      "title": "Park Walk",
+      "caption": "Start with a peaceful walk through a green park.",
       "visuals": [
         {
           "type": "shape",
-          "shape": "rounded_rect",
+          "shape": "circle",
           "x": 0.5,
-          "y": 0.5,
-          "x2": 0.7,
-          "y2": 0.75,
-          "color": "#1E293B",
-          "motion": "pop",
+          "y": 0.3,
+          "size": 0.12,
+          "color": "#FCD34D",
+          "motion": "pulse",
           "start": 0,
-          "duration": 1.2
+          "duration": 5
+        },
+        {
+          "type": "plant",
+          "shape": "rounded_rect",
+          "x": 0.2,
+          "y": 0.7,
+          "size": 0.08,
+          "color": "#10B981",
+          "motion": "sway",
+          "start": 0.5,
+          "duration": 4.5
         },
         {
           "type": "shape",
           "shape": "rect",
           "x": 0.5,
-          "y": 0.42,
-          "x2": 0.58,
-          "y2": 0.65,
-          "color": "#38BDF8",
-          "motion": "slide",
-          "start": 0.5,
-          "duration": 1.5
-        },
-        {
-          "type": "gear",
-          "x": 0.5,
-          "y": 0.8,
-          "size": 0.12,
-          "color": "#94A3B8",
-          "motion": "pulse",
-          "start": 0.8,
-          "duration": 2
+          "y": 0.85,
+          "size": 0.1,
+          "color": "#059669",
+          "motion": "pop",
+          "start": 0,
+          "duration": 1
         }
       ],
       "callouts": [
         {
-          "text": "4-Stroke Engine",
+          "text": "A Peaceful Stroll",
           "start": 0.5,
           "end": 4.5,
           "x": 0.5,
-          "y": 0.85
+          "y": 0.88
         }
       ]
     },
     {
       "id": 2,
       "duration_sec": 5,
-      "title": "1. Intake & Compression",
-      "caption": "The piston pulls in a fresh air-fuel mix, then squeezes it tight.",
+      "title": "Mountain Bridge",
+      "caption": "Suddenly, find yourself on a bridge amid majestic mountains.",
       "visuals": [
         {
-          "type": "arrow",
-          "x": 0.5,
-          "y": 0.25,
-          "x2": 0.5,
-          "y2": 0.4,
-          "color": "#38BDF8",
-          "motion": "fall",
+          "type": "shape",
+          "shape": "triangle",
+          "x": 0.3,
+          "y": 0.4,
+          "size": 0.15,
+          "color": "#64748B",
+          "motion": "rise",
           "start": 0,
-          "duration": 1.5
+          "duration": 5
         },
         {
           "type": "shape",
-          "shape": "circle",
-          "x": 0.5,
-          "y": 0.55,
-          "size": 0.12,
-          "color": "#EF4444",
-          "motion": "grow",
-          "start": 1.5,
-          "duration": 1.5
+          "shape": "triangle",
+          "x": 0.7,
+          "y": 0.4,
+          "size": 0.15,
+          "color": "#475569",
+          "motion": "rise",
+          "start": 0.2,
+          "duration": 4.8
         },
         {
-          "type": "particle",
-          "x": 0.5,
-          "y": 0.55,
-          "size": 0.08,
-          "color": "#F59E0B",
-          "motion": "breathe",
-          "start": 2.5,
-          "duration": 2
+          "type": "shape",
+          "shape": "line",
+          "x": 0.1,
+          "y": 0.65,
+          "x2": 0.9,
+          "y2": 0.65,
+          "size": 0.03,
+          "color": "#B45309",
+          "motion": "slide",
+          "start": 0.5,
+          "duration": 4.5
         }
       ],
       "callouts": [
         {
-          "text": "Squeeze & Prep",
+          "text": "Sudden Shift",
           "start": 0.5,
           "end": 4.5,
           "x": 0.5,
@@ -108,144 +110,49 @@
     },
     {
       "id": 3,
-      "duration_sec": 5,
-      "title": "2. Combustion & Power",
-      "caption": "A spark ignites the mixture, creating a powerful explosion pushing the piston down.",
+      "duration_sec": 6,
+      "title": "Summit Climb",
+      "caption": "Climb the massive peak and reveal your full potential at the top.",
       "visuals": [
         {
-          "type": "sun",
+          "type": "shape",
+          "shape": "triangle",
           "x": 0.5,
-          "y": 0.5,
-          "size": 0.15,
-          "color": "#F59E0B",
-          "motion": "pop",
+          "y": 0.35,
+          "size": 0.16,
+          "color": "#3B82F6",
+          "motion": "grow",
           "start": 0,
-          "duration": 1
-        },
-        {
-          "type": "arrow",
-          "x": 0.5,
-          "y": 0.55,
-          "x2": 0.5,
-          "y2": 0.8,
-          "color": "#EF4444",
-          "motion": "slide",
-          "start": 0.8,
-          "duration": 1.5
+          "duration": 6
         },
         {
           "type": "particle",
+          "shape": "circle",
           "x": 0.5,
-          "y": 0.5,
-          "size": 0.12,
-          "color": "#FEF08A",
-          "motion": "pulse",
-          "start": 0.2,
-          "duration": 2
-        }
-      ],
-      "callouts": [
-        {
-          "text": "Power Stroke",
-          "start": 0.5,
-          "end": 4.5,
-          "x": 0.5,
-          "y": 0.88
-        }
-      ]
-    },
-    {
-      "id": 4,
-      "duration_sec": 5,
-      "title": "3. Exhaust Stroke",
-      "caption": "The exhaust valve opens, pushing spent gases out to repeat the cycle.",
-      "visuals": [
-        {
-          "type": "arrow",
-          "x": 0.5,
-          "y": 0.6,
-          "x2": 0.5,
-          "y2": 0.35,
-          "color": "#94A3B8",
-          "motion": "rise",
-          "start": 0,
-          "duration": 1.5
-        },
-        {
-          "type": "co2",
-          "x": 0.5,
-          "y": 0.3,
-          "size": 0.1,
-          "color": "#CBD5E1",
-          "motion": "drift",
+          "y": 0.2,
+          "size": 0.05,
+          "color": "#38BDF8",
+          "motion": "float",
           "start": 1,
-          "duration": 3
+          "duration": 5
         },
         {
           "type": "shape",
-          "shape": "line",
-          "x": 0.35,
-          "y": 0.7,
-          "x2": 0.65,
-          "y2": 0.7,
-          "color": "#334155",
-          "motion": "spring",
-          "start": 0,
-          "duration": 1
-        }
-      ],
-      "callouts": [
-        {
-          "text": "Clearing Exhaust",
-          "start": 0.5,
-          "end": 4.5,
+          "shape": "circle",
           "x": 0.5,
-          "y": 0.88
-        }
-      ]
-    },
-    {
-      "id": 5,
-      "duration_sec": 4,
-      "title": "Infinite Power",
-      "caption": "Thousands of times per minute, this cycle turns fuel into motion.",
-      "visuals": [
-        {
-          "type": "gear",
-          "x": 0.35,
           "y": 0.5,
-          "size": 0.14,
-          "color": "#38BDF8",
-          "motion": "orbit",
-          "start": 0,
-          "duration": 3.5
-        },
-        {
-          "type": "gear",
-          "x": 0.65,
-          "y": 0.5,
-          "size": 0.14,
-          "color": "#F59E0B",
-          "motion": "orbit",
-          "start": 0,
-          "duration": 3.5
-        },
-        {
-          "type": "molecule",
-          "x": 0.5,
-          "y": 0.25,
           "size": 0.08,
-          "color": "#10B981",
-          "motion": "float",
-          "start": 0.5,
-          "duration": 3
+          "color": "#F97316",
+          "motion": "spring",
+          "start": 2,
+          "duration": 4
         }
       ],
       "callouts": [
         {
-          "text": "Continuous Motion",
-          "start": 0.3,
-          "end": 3.8,
+          "text": "Conquer the Summit",
+          "start": 0.5,
+          "end": 5.5,
           "x": 0.5,
           "y": 0.88
         }
