@@ -94,3 +94,13 @@ checks, and the manifest records animated scene, visual and callout counts.
 - A still hold is intentional only when the viewer needs time to read or understand.
 
 The detailed motion primitives live in `scripts/motion_rules.py`; the distilled implementation principles and source attribution are in `MOTION_RULES.md`.
+
+
+## Generic procedural visual library
+
+The generic visual layer extends the biology proof-of-concept with reusable primitives:
+- `shape`: circle, ellipse, rectangle, rounded rectangle, triangle, hexagon, line, and diamond;
+- `gear`: a rotating mechanical gear with a centre bore;
+- `bar_chart`: up to eight non-negative data values, animated from the baseline.
+
+These are parameterized vector components, not topic-specific AI-generated pictures. The component registry is in `assets/registry.json`. The cross-domain sample in `jobs/generic_visual_library_demo.json` demonstrates a mechanical system, business chart, and abstract historical sequence. External assets still require provenance and license metadata before use.
