@@ -150,11 +150,11 @@ if (kind === "mountain") {
     peak.rotation.z = (x % 2 ? 1 : -1) * .035;
     return peak;
   };
-  makeRidgePeak(-18, 2.0, -72, 17, 23, ridgeFar, 7);
-  makeRidgePeak(2, 3.2, -78, 21, 28, ridgeFar, 8);
-  makeRidgePeak(23, 1.5, -70, 16, 21, ridgeFar, 7);
-  makeRidgePeak(-8, 0.8, -62, 13, 17, ridgeNear, 7);
-  makeRidgePeak(15, 1.2, -64, 14, 19, ridgeNear, 8);
+  makeRidgePeak(-24, 7.0, -58, 25, 34, ridgeFar, 7);
+  makeRidgePeak(0, 8.5, -64, 29, 39, ridgeFar, 8);
+  makeRidgePeak(25, 6.5, -57, 24, 32, ridgeFar, 7);
+  makeRidgePeak(-11, 5.0, -51, 20, 27, ridgeNear, 7);
+  makeRidgePeak(14, 5.5, -53, 21, 29, ridgeNear, 8);
   // Undulating forest floor and mossy stones.
   for(let i=0;i<36;i++){
     const x=((i*17)%31)-15,z=7-((i*19)%72),s=.35+(i%4)*.18;
