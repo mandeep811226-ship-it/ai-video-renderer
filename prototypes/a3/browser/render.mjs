@@ -82,8 +82,9 @@ try {
     const encodeWall = (performance.now() - encodeStarted) / 1000;
     const file = await stat(mp4);
     results.push({ candidate: "threejs", scene, frames, fps, width, height,
-      browser_capture_wall_seconds: Number(captureWall.toFixed(3)),\n      frame_format: "jpeg", jpeg_quality: jpegQuality,
-      browser_render: capture.render, png_encode: capture.png_encode,
+      browser_capture_wall_seconds: Number(captureWall.toFixed(3)),
+      frame_format: "jpeg", jpeg_quality: jpegQuality,
+      browser_render: summary(renderSamples), jpeg_encode: summary(jpegEncodeSamples),
       encode_wall_seconds: Number(encodeWall.toFixed(3)), output_bytes: file.size,
       node_rss_bytes: process.memoryUsage().rss, browser: diagnostics,
       platform: os.platform(), arch: os.arch() });
