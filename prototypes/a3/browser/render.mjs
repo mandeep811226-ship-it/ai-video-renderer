@@ -38,10 +38,12 @@ try {
       throw new Error(scene + ": canonical brief timing does not match benchmark manifest");
     const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
     const briefParam = encodeURIComponent(JSON.stringify(brief));
-    await page.goto("http://127.0.0.1:4173/?scene=" + scene + "&brief=" + briefParam, { waitUntil: "networkidle" });
+    console.log(`[A3] ${scene}: loading page and canonical brief`);
+    await page.goto("http://127.0.0.1:4173/?scene=" + scene + "&brief=" + briefParam, { waitUntil: "networkidle", timeout: 30000 });
     await page.waitForFunction(() => typeof window.renderAt === "function");
     const dir = join(out, scene);
     await mkdir(dir, { recursive: true });
+    console.log(`[A3] ${scene}: starting ${frames} frames in batches of ${batchSize}`);
     const captureStarted = performance.now();
     const renderSamples = [], jpegEncodeSamples = [];
     const diagnostics = await page.evaluate(() => window.motionDiagnostics || {});
@@ -66,6 +68,7 @@ try {
         }
         return { frames: output, renderMs, jpegEncodeMs };
       }, { fps, start, frames, batchSize, jpegQuality });
+      console.log(`[A3] ${scene}: captured ${Math.min(start + batchSize, frames)}/${frames} frames`);
       renderSamples.push(...batch.renderMs);
       jpegEncodeSamples.push(...batch.jpegEncodeMs);
       for (const frame of batch.frames) {
@@ -89,6 +92,7 @@ try {
       p.on("exit", code => code === 0 ? resolve() : reject(Error("ffmpeg exit " + code)));
     });
     const encodeWall = (performance.now() - encodeStarted) / 1000;
+    console.log(`[A3] ${scene}: encoded ${frames} frames; ${file.size} bytes in ${encodeWall.toFixed(2)}s`);
     const file = await stat(mp4);
     results.push({ candidate: "threejs", scene, frames, fps, width, height,
       browser_capture_wall_seconds: Number(captureWall.toFixed(3)),
