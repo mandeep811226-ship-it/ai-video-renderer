@@ -116,33 +116,7 @@ jobs:
           QUALITY_INPUT: ${{ inputs.quality }}
         run: |
           set -euo pipefail
-          python - <<'PY'
-          import hashlib, json, os, re, shutil
-          from pathlib import Path
-          request_id = os.environ["REQUEST_ID"]
-          expected_path = f"jobs/requests/{request_id}.json"
-          if not re.fullmatch(r"[0-9a-fA-F-]{36}", request_id):
-              raise SystemExit("Invalid request_id")
-          if os.environ["JOB_PATH"] != expected_path:
-              raise SystemExit("job_path does not match request_id")
-          source = Path(expected_path)
-          if not source.is_file():
-              raise SystemExit(f"Immutable request payload not found: {expected_path}")
-          raw = source.read_bytes()
-          actual = hashlib.sha256(raw).hexdigest()
-          if actual.lower() != os.environ["PAYLOAD_SHA256"].lower():
-              raise SystemExit("Payload SHA-256 mismatch; refusing to render")
-          job = json.loads(raw.decode("utf-8"))
-          if job.get("request_id") != request_id:
-              raise SystemExit("Payload request_id mismatch")
-          quality = os.environ["QUALITY_INPUT"]
-          if quality not in {"preview_720p", "final_1080p"}:
-              raise SystemExit("Unsupported quality input")
-          if job.get("quality") != quality:
-              raise SystemExit("Payload quality does not match dispatch input")
-          shutil.copyfile(source, "jobs/current_job.json")
-          print(f"Verified request_id={request_id} sha256={actual}")
-          PY
+          python -m scripts.verify_render_request
 
       - name: Run typography regression test
         run: python -m scripts.test_typography
@@ -150,7 +124,7 @@ jobs:
       - name: Run renderer regression tests
         run: |
           python -m unittest scripts.test_renderer scripts.test_universal_scene -v
-          python -m unittest discover -s tests -p 'test_ai_director_contract.py' -v
+          python -m unittest discover -s tests -p 'test_*.py' -v
 
       - name: Render submitted AI Director job
         if: github.event_name == 'workflow_dispatch'
