@@ -389,3 +389,12 @@ No reliable overall percentage: stages have unequal scope and most are not compl
 - Added fixed-condition benchmark protocol, candidate matrix, weighted visual scorecard, hard quality gates, reproducibility and performance telemetry requirements.
 - Added CI tests validating manifest consistency, scene contract validity and unique IDs.
 - No candidate engine has been benchmarked yet. No engine selection or visual quality claim is made. A3 remains in progress until candidate renders, measurements and reviews exist.
+
+
+
+## A3 prototype implementation started — 2026-12-27
+
+- PR #13 now also contains an isolated Three.js browser prototype and a dedicated Playwright/Chromium benchmark workflow.
+- Prototype scenes cover mountain climb, layered forest environment and four-stroke engine cutaway. Each is captured at 720x1280, 30 FPS, 300 frames and encoded to H.264.
+- The dedicated workflow caches the Chromium browser, installs English/Devanagari/math font coverage, captures all frames, records per-frame capture statistics and encode time, and uploads MP4/JSON artifacts.
+- This is a first prototype implementation, not a completed engine comparison. Visual scoring, mechanical correctness review, repeated-run measurements and HyperFrames/GSAP and Manim comparison remain pending.
