@@ -8,7 +8,7 @@ import os from "node:os";
 
 const root = new URL(".", import.meta.url).pathname;
 const out = join(root, "output"), scenes = ["mountain", "forest", "engine"];
-const fps = 30, frames = 300, width = 720, height = 1280, batchSize = 10;
+const fps = 30, frames = 300, width = 720, height = 1280, batchSize = 10;\nconst frameExtension = "jpg", jpegQuality = 0.92;
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 const mime = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json" };
@@ -65,7 +65,7 @@ try {
     }, { fps, frames, batchSize });
     for (const batch of capture.batches) {
       for (const frame of batch) {
-        await writeFile(join(dir, "frame-" + String(frame.index).padStart(4, "0") + ".png"),
+        await writeFile(join(dir, "frame-" + String(frame.index).padStart(4, "0") + ".jpg"),
           Buffer.from(frame.base64, "base64"));
       }
     }
@@ -74,7 +74,7 @@ try {
     const mp4 = join(out, "threejs-" + scene + ".mp4");
     await new Promise((resolve, reject) => {
       const p = spawn("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", "-framerate", String(fps),
-        "-i", join(dir, "frame-%04d.png"), "-frames:v", String(frames), "-c:v", "libx264",
+        "-i", join(dir, "frame-%04d.jpg"), "-frames:v", String(frames), "-c:v", "libx264",
         "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", mp4], { stdio: "inherit" });
       p.on("error", reject);
       p.on("exit", code => code === 0 ? resolve() : reject(Error("ffmpeg exit " + code)));
@@ -82,7 +82,7 @@ try {
     const encodeWall = (performance.now() - encodeStarted) / 1000;
     const file = await stat(mp4);
     results.push({ candidate: "threejs", scene, frames, fps, width, height,
-      browser_capture_wall_seconds: Number(captureWall.toFixed(3)),
+      browser_capture_wall_seconds: Number(captureWall.toFixed(3)),\n      frame_format: "jpeg", jpeg_quality: jpegQuality,
       browser_render: capture.render, png_encode: capture.png_encode,
       encode_wall_seconds: Number(encodeWall.toFixed(3)), output_bytes: file.size,
       node_rss_bytes: process.memoryUsage().rss, browser: capture.diagnostics,
@@ -92,5 +92,5 @@ try {
   }
 } finally { await browser.close(); server.close(); }
 await writeFile(join(out, "threejs-benchmark.json"),
-  JSON.stringify({ candidate: "threejs", capture_pipeline: "browser-side render + batched PNG transfer to Node", runs: results }, null, 2));
+  JSON.stringify({ candidate: "threejs", capture_pipeline: "browser-side render + batched JPEG transfer to Node", runs: results }, null, 2));
 console.log(JSON.stringify(results, null, 2));
