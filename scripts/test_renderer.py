@@ -3,6 +3,8 @@ import unittest
 
 from scripts.generate_images import validate_job
 from scripts.render_ffmpeg import sanitize_narration, choose_voice
+from PIL import ImageChops
+from scripts.motion_engine import render_frame
 
 
 def valid_job():
@@ -22,6 +24,48 @@ def valid_job():
 class RendererValidationTests(unittest.TestCase):
     def test_accepts_valid_job(self):
         self.assertEqual(len(validate_job(valid_job())), 1)
+
+    def test_accepts_animated_visuals_and_timed_callouts(self):
+        job = valid_job()
+        job["scenes"][0]["visuals"] = [
+            {"type": "sun", "x": 0.8, "y": 0.2, "start": 0.0, "duration": 1.0},
+            {"type": "plant", "x": 0.5, "y": 0.8, "size": 0.4, "start": 0.2, "duration": 2.0}
+        ]
+        job["scenes"][0]["callouts"] = [
+            {"text": "Light reaches the leaf", "start": 0.2, "end": 3.5, "x": 0.5, "y": 0.9}
+        ]
+        self.assertEqual(len(validate_job(job)), 1)
+
+    def test_rejects_unsupported_visual_type(self):
+        job = valid_job()
+        job["scenes"][0]["visuals"] = [{"type": "spaceship", "x": 0.5, "y": 0.5}]
+        with self.assertRaisesRegex(ValueError, "unsupported visual type"):
+            validate_job(job)
+
+    def test_rejects_visual_coordinate_outside_canvas(self):
+        job = valid_job()
+        job["scenes"][0]["visuals"] = [{"type": "sun", "x": 1.5, "y": 0.5}]
+        with self.assertRaisesRegex(ValueError, "between 0 and 1"):
+            validate_job(job)
+
+    def test_rejects_invalid_callout_timing(self):
+        job = valid_job()
+        job["scenes"][0]["callouts"] = [{"text": "Too late", "start": 8, "end": 9}]
+        with self.assertRaisesRegex(ValueError, "invalid timing"):
+            validate_job(job)
+
+    def test_motion_engine_changes_frames_over_time(self):
+        scene = {
+            "title": "A plant grows",
+            "visuals": [
+                {"type": "sun", "x": 0.78, "y": 0.2, "size": 0.1, "start": 0, "duration": 0.8},
+                {"type": "plant", "x": 0.5, "y": 0.84, "size": 0.42, "start": 0, "duration": 2.5}
+            ],
+            "callouts": [{"text": "Sunlight", "start": 0.2, "end": 3.8, "x": 0.5, "y": 0.9}]
+        }
+        first = render_frame(scene, 0.2, 4.0, 360, 640, 1)
+        later = render_frame(scene, 2.8, 4.0, 360, 640, 1)
+        self.assertIsNotNone(ImageChops.difference(first, later).getbbox())
 
     def test_rejects_duplicate_scene_ids(self):
         job = valid_job()
