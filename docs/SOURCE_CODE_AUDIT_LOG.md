@@ -454,3 +454,29 @@ This is a candidate prototype, not a claim that SHA refs and workflow input prop
 - Before public distribution, move GitHub write/dispatch credentials to a backend or use a narrowly scoped, short-lived credential issuance design; separate user/provider secrets from service credentials; document retention, revocation and abuse limits. Android Keystore-backed encryption is only a local-storage mitigation, not a substitute for removing shared privileged credentials from the client.
 
 No production code changed. These items are added to the architecture acceptance gates.
+
+
+## Workflow dispatch semantics correction — twelfth pass (2026-12-27)
+
+### Dispatch ref constraint
+
+- Current GitHub REST documentation defines workflow-dispatch `ref` as a branch or tag name, not an arbitrary commit SHA. The earlier idea to dispatch directly using the uploaded commit SHA is unsupported by the documented API contract and is withdrawn.
+- Revised GitHub-native isolation candidate: upload a unique immutable request file, create a unique branch pointing at the exact payload commit, then dispatch against that branch. The branch must not be reused or force-updated; the workflow must verify the requested path and payload digest. Validate branch creation permissions, workflow availability on default branch, checkout ref behavior, cleanup and retention before production use.
+- A backend queue/object store remains the cleaner long-term option because per-request branches add Git refs, repository history and cleanup overhead.
+
+### Direct workflow run correlation
+
+- Current GitHub REST docs (API version shown as `2026-03-10`) specify HTTP 200 for workflow dispatch and return `workflow_run_id`, `run_url` and `html_url`. The current Android `dispatchBuildReel` treats any successful response as success but discards the body, then polls recent runs by event and timestamp.
+- This presents a simpler correlation path: after verifying behavior against the API version actually used by the app, parse and return `workflow_run_id` from the dispatch response and remove the ambiguous latest-run search. Current Android sends `X-GitHub-Api-Version: 2022-11-28`, while current docs sample `2026-03-10`; do not assume the new response body is available under the old pinned version. Test before changing the client.
+- Fine-grained PAT permission documented for dispatch is Actions: write. Current Android also uses Contents API write to upload jobs. This reinforces the need for a backend or narrowly scoped service credential rather than shipping a user's long-lived PAT.
+
+### Updated design sequence
+
+1. Prototype unique request payload path and checksum.
+2. Create a disposable per-request branch from the payload commit; verify exact checked-out SHA and payload bytes.
+3. Dispatch by branch and capture returned workflow run ID where supported by the pinned API version.
+4. Add manifest/artifact identity and client verification.
+5. Stress with interleaved concurrent requests; confirm each branch/run/artifact maps to its own payload.
+6. Compare operational cost and cleanup complexity against a minimal backend queue/object store before selecting production transport.
+
+No production code changed.
