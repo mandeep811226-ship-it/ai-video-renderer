@@ -56,6 +56,44 @@ def validate_job(job: dict) -> list[dict]:
         template = str(scene.get("template") or "hook_card").strip().lower()
         if template not in {"hook_card", "bullet_list", "diagram_card", "comparison"}:
             raise ValueError(f"Scene {sid} has unsupported template: {template}")
+
+        # Optional time-based visual choreography. Legacy text-card scenes remain valid.
+        from scripts.motion_engine import SUPPORTED_VISUALS
+        visuals = scene.get("visuals", [])
+        if not isinstance(visuals, list) or len(visuals) > 24:
+            raise ValueError(f"Scene {sid} visuals must be a list containing at most 24 objects")
+        for visual_index, visual in enumerate(visuals):
+            if not isinstance(visual, dict):
+                raise ValueError(f"Scene {sid} visual {visual_index + 1} must be an object")
+            visual_type = str(visual.get("type", "")).lower()
+            if visual_type not in SUPPORTED_VISUALS:
+                raise ValueError(f"Scene {sid} has unsupported visual type: {visual_type}")
+            for coordinate in ("x", "y", "x2", "y2"):
+                if coordinate in visual:
+                    value = visual[coordinate]
+                    if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= 1:
+                        raise ValueError(f"Scene {sid} visual {visual_index + 1} {coordinate} must be between 0 and 1")
+            for timing in ("start", "duration"):
+                if timing in visual:
+                    value = visual[timing]
+                    if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
+                        raise ValueError(f"Scene {sid} visual {visual_index + 1} {timing} must be non-negative")
+            if float(visual.get("start", 0)) >= float(duration):
+                raise ValueError(f"Scene {sid} visual {visual_index + 1} starts after the scene ends")
+
+        callouts = scene.get("callouts", [])
+        if not isinstance(callouts, list) or len(callouts) > 12:
+            raise ValueError(f"Scene {sid} callouts must be a list containing at most 12 captions")
+        for callout_index, callout in enumerate(callouts):
+            if not isinstance(callout, dict) or not str(callout.get("text", "")).strip():
+                raise ValueError(f"Scene {sid} callout {callout_index + 1} needs a text value")
+            start = callout.get("start", 0)
+            end = callout.get("end", float(start) + 2)
+            if any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in (start, end)) or start < 0 or end <= start or start >= float(duration):
+                raise ValueError(f"Scene {sid} callout {callout_index + 1} has invalid timing")
+            for coordinate in ("x", "y"):
+                if coordinate in callout and (isinstance(callout[coordinate], bool) or not isinstance(callout[coordinate], (int, float)) or not 0 <= callout[coordinate] <= 1):
+                    raise ValueError(f"Scene {sid} callout {callout_index + 1} {coordinate} must be between 0 and 1")
     theme = job.get("theme") or {}
     if not isinstance(theme, dict):
         raise ValueError("Job theme must be an object")
