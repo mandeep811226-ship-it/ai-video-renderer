@@ -3,7 +3,7 @@ import re
 import unicodedata
 from pathlib import Path
 from PIL import Image, ImageDraw
-from scripts.typography import FontResolver
+from scripts.typography import FontResolver, MISSING_GLYPHS
 
 JOB_PATH = Path("jobs/current_job.json")
 IMG_DIR = Path("work/images")
@@ -119,7 +119,7 @@ def main() -> None:
 
     fallback_scenes: list[int] = []
     warnings: list[str] = []
-    missing_glyphs: list[dict[str, str]] = []
+    MISSING_GLYPHS.clear()
     for index, scene in enumerate(scenes):
         sid = int(scene.get("id", index + 1))
         out_path = IMG_DIR / f"scene_{sid:02d}.jpg"
@@ -136,7 +136,7 @@ def main() -> None:
             render_scene(fallback_scene, out_path, width, height, index)
 
     STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    STATE_PATH.write_text(json.dumps({"warnings": warnings, "fallback_scenes": fallback_scenes, "missing_glyphs": missing_glyphs}, indent=2, ensure_ascii=False), encoding="utf-8")
+    STATE_PATH.write_text(json.dumps({"warnings": warnings, "fallback_scenes": fallback_scenes, "missing_glyphs": MISSING_GLYPHS}, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"Rendered {len(scenes)} scene cards at {width}x{height}; fallbacks={fallback_scenes}")
 
 
