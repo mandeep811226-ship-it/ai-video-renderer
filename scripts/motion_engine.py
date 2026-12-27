@@ -14,7 +14,11 @@ from pathlib import Path
 from typing import Any
 
 from PIL import Image, ImageDraw
-from scripts.typography import FontResolver
+
+try:
+    from scripts.typography import FontResolver
+except ModuleNotFoundError:  # Support imports when the script directory is sys.path[0].
+    from typography import FontResolver
 
 SUPPORTED_VISUALS = {
     "sun", "plant", "leaf", "droplet", "bubble", "co2", "oxygen",
