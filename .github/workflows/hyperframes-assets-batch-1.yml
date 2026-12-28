@@ -68,7 +68,7 @@ jobs:
         run: |
           mkdir -p output
           npx --yes hyperframes render --output output/asset-library-preview.mp4
-      - name: Render 10-second loader-only scene
+      - name: Render six-second planted-foot walk scene
         working-directory: hyperframes/asset-walk
         run: |
           mkdir -p output
@@ -84,7 +84,7 @@ jobs:
           from PIL import Image, ImageDraw
           cases=[
             (Path("hyperframes/asset-preview/output/asset-library-preview.mp4"),Path("hyperframes/asset-preview/output/contact-sheet.jpg"),6.0),
-            (Path("hyperframes/asset-walk/output/asset-walk-test.mp4"),Path("hyperframes/asset-walk/output/contact-sheet.jpg"),10.0),
+            (Path("hyperframes/asset-walk/output/asset-walk-test.mp4"),Path("hyperframes/asset-walk/output/contact-sheet.jpg"),6.0),
           ]
           for video,sheet,duration_expected in cases:
             assert video.is_file() and video.stat().st_size>0, f"Missing render: {video.name}"
