@@ -1,0 +1,120 @@
+name: A3 Browser Prototype Smoke Benchmark
+on:
+  push:
+    branches: [a3-controlled-visual-benchmarks]
+  workflow_dispatch:
+concurrency:
+  group: a3-browser-prototype-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  threejs-prototype:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: prototypes/a3/browser/package.json
+      - name: Cache Playwright Chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('prototypes/a3/browser/package.json') }}
+      - name: Install browser prototype dependencies
+        working-directory: prototypes/a3/browser
+        run: npm install --no-audit --no-fund
+      - name: Validate JavaScript before rendering
+        working-directory: prototypes/a3/browser
+        run: |
+          node --check src.js
+          node --check render.mjs
+      - name: Install Chromium and missing runtime dependencies
+        working-directory: prototypes/a3/browser
+        run: |
+          npx playwright install chromium
+          npx playwright install-deps chromium
+      - name: Ensure FFmpeg is available
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -version | head -n 2
+      - name: Ensure English, Devanagari and math fonts are available
+        run: |
+          missing=0
+          for family in "Noto Sans" "Noto Sans Devanagari" "STIX Two Math"; do
+            if ! command -v fc-match >/dev/null 2>&1 || fc-match -f '%{family}' "$family" | grep -qi "dejavu"; then
+              missing=1
+            fi
+          done
+          if [ "$missing" -eq 1 ]; then
+            sudo apt-get update
+            sudo apt-get install -y fonts-noto-core fonts-stix
+          fi
+          fc-cache -f
+          fc-match "Noto Sans"
+          fc-match "Noto Sans Devanagari"
+          fc-match "STIX Two Math"
+      - name: Render Three.js benchmark scenes
+        working-directory: prototypes/a3/browser
+        run: npm run render
+      - name: Validate encoded benchmark videos
+        working-directory: prototypes/a3/browser
+        run: |
+          python3 - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          output = Path("output")
+          expected = {
+              f"threejs-{scene}-{repetition}.mp4"
+              for scene in ("mountain", "forest", "engine")
+              for repetition in ("run-1", "run-2", "run-3")
+          }
+          actual = {path.name for path in output.glob("threejs-*.mp4")}
+          if actual != expected:
+              raise SystemExit(f"Expected exactly {sorted(expected)}, found {sorted(actual)}")
+
+          for name in sorted(expected):
+              path = output / name
+              if path.stat().st_size < 50_000:
+                  raise SystemExit(f"{name}: suspiciously small output ({path.stat().st_size} bytes)")
+              probe = subprocess.run(
+                  ["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0",
+                   "-show_entries", "stream=codec_name,width,height,r_frame_rate,avg_frame_rate,nb_read_frames,pix_fmt,duration",
+                   "-of", "json", str(path)],
+                  check=True, capture_output=True, text=True,
+              )
+              streams = json.loads(probe.stdout).get("streams", [])
+              if len(streams) != 1:
+                  raise SystemExit(f"{name}: expected one video stream, found {len(streams)}")
+              stream = streams[0]
+              checks = {
+                  "codec": stream.get("codec_name") == "h264",
+                  "width": stream.get("width") == 720,
+                  "height": stream.get("height") == 1280,
+                  "frame_rate": stream.get("avg_frame_rate") == "30/1",
+                  "frames": int(stream.get("nb_read_frames", 0)) == 300,
+                  "duration": abs(float(stream.get("duration", 0)) - 10.0) <= 0.05,
+                  "pixel_format": stream.get("pix_fmt") in {"yuv420p", "yuvj420p"},
+              }
+              failed = [key for key, passed in checks.items() if not passed]
+              if failed:
+                  raise SystemExit(f"{name}: failed {failed}; ffprobe={stream}")
+              subprocess.run(
+                  ["ffmpeg", "-v", "error", "-i", str(path), "-f", "null", "-"],
+                  check=True, capture_output=True, text=True,
+              )
+              print(f"PASS {name}: H.264 720x1280 30fps 300 frames 10s; full decode clean")
+
+          print("All A3 Three.js media-integrity checks passed.")
+          PY
+      - name: Upload Three.js benchmark outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: a3-threejs-prototype
+          path: prototypes/a3/browser/output/

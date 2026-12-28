@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0",
+  "scene_id": "a3-cinematic-environment",
+  "sequence_index": 0,
+  "scene_kind": "cinematic_3d",
+  "duration_frames": 300,
+  "fps": 30,
+  "narration": {
+    "segment_id": "a3-cinematic-environment-voice",
+    "text": "A camera moves through a richly layered forest valley. Nearby foliage crosses frame faster than distant mountains, mist separates depth planes, and sunlight changes across textured surfaces."
+  },
+  "learning_objective": "Cinematic environment",
+  "key_claims": [
+    "Parallax must clearly separate three depth planes",
+    "Lighting direction remains consistent during camera travel"
+  ],
+  "subject": {
+    "entity": "Cinematic environment",
+    "description": "A camera moves through a richly layered forest valley. Nearby foliage crosses frame faster than distant mountains, mist separates depth planes, and sunlight changes across textured surfaces.",
+    "required_attributes": [
+      "foreground foliage",
+      "midground trees and terrain",
+      "distant mountain ridge",
+      "volumetric atmosphere"
+    ]
+  },
+  "action": {
+    "description": "A camera moves through a richly layered forest valley. Nearby foliage crosses frame faster than distant mountains, mist separates depth planes, and sunlight changes across textured surfaces.",
+    "start_state": "wide valley establishes foreground midground and background",
+    "steps": [
+      "wide valley establishes foreground midground and background",
+      "camera glides between foreground foliage",
+      "camera reveals sunlit ridge and settles"
+    ],
+    "end_state": "camera reveals sunlit ridge and settles",
+    "causal_links": [
+      "Parallax must clearly separate three depth planes",
+      "Lighting direction remains consistent during camera travel"
+    ]
+  },
+  "environment": {
+    "setting": "cinematic forest valley with layered trees, rocks, mist and distant mountain range",
+    "depth_layers": 3,
+    "atmosphere": "subtle atmospheric depth",
+    "surfaces": [
+      "ground",
+      "primary subject material"
+    ]
+  },
+  "camera": {
+    "shot": "wide establishing shot",
+    "angle": "eye-level slightly elevated angle",
+    "movement": "smooth forward dolly with gentle lateral drift",
+    "focus_target": "sunlit ridge beyond foreground foliage",
+    "constraints": [
+      "Keep primary subject readable in 9:16 frame",
+      "Avoid obscuring action with labels"
+    ]
+  },
+  "lighting": {
+    "key": "warm low-angle sunlight",
+    "fill": "soft atmospheric sky fill",
+    "rim": "visible foliage rim highlights",
+    "exposure_intent": "Preserve subject detail and highlight texture",
+    "colour_temperature": "neutral-cool",
+    "time_of_day": "controlled studio"
+  },
+  "style_profile": "motion_benchmark_cinematic_v1",
+  "assets": [],
+  "layers": [
+    {
+      "layer_id": "background",
+      "role": "background",
+      "z_index": 0
+    },
+    {
+      "layer_id": "primary-subject",
+      "role": "subject",
+      "z_index": 10
+    },
+    {
+      "layer_id": "explanation-labels",
+      "role": "label",
+      "z_index": 20
+    }
+  ],
+  "transitions": {
+    "in": "fade_from_scene_context",
+    "out": "hold_then_cut",
+    "continuity": [
+      "Maintain subject identity and spatial orientation"
+    ]
+  },
+  "quality_requirements": [
+    "foreground moves faster than distant ridge",
+    "mist softens distant contrast",
+    "sunlight defines terrain and foliage"
+  ],
+  "required_features": [
+    "camera_motion",
+    "layer_depth",
+    "deterministic_time"
+  ]
+}

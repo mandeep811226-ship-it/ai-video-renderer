@@ -1,0 +1,47 @@
+{
+  "benchmark_id": "motion-a3-v1",
+  "status": "threejs_repeated_render_pipeline_implemented",
+  "canvas": {
+    "width": 720,
+    "height": 1280,
+    "aspect_ratio": "9:16"
+  },
+  "fps": 30,
+  "duration_frames": 300,
+  "seed": 481516,
+  "scenes": [
+    "scene_mountain_climb.json",
+    "scene_cinematic_environment.json",
+    "scene_four_stroke_engine.json"
+  ],
+  "candidates": [
+    "python_pillow_ffmpeg_baseline",
+    "threejs",
+    "hyperframes_gsap",
+    "manim_specialist",
+    "remotion_licence_gated"
+  ],
+  "repetitions": 3,
+  "review_timestamps_sec": [
+    0,
+    2.5,
+    5,
+    7.5,
+    9.9
+  ],
+  "hard_gates": {
+    "semantic_recognisability": 4,
+    "action_clarity": 4,
+    "temporal_coherence": 4,
+    "composition_camera_lighting": 3.5
+  },
+  "weights": {
+    "semantic_recognisability": 25,
+    "action_clarity": 20,
+    "temporal_coherence": 15,
+    "composition_camera_lighting": 15,
+    "typography_narration": 10,
+    "reproducibility": 10,
+    "performance": 5
+  }
+}
