@@ -27,13 +27,35 @@ function animate(tl,asset,action,start,duration){
    add(part("leftArm"),{rotation:0},{rotation:4,repeat:Math.max(0,Math.floor(duration/1)-1),yoyo:true},start,1);
    add(part("rightArm"),{rotation:0},{rotation:-4,repeat:Math.max(0,Math.floor(duration/1)-1),yoyo:true},start,1);
    break;
- case "walk":
-   ["leftLeg","rightLeg","leftArm","rightArm"].forEach((id,i)=>{
-     const node=part(id),phase=(i===0||i===3)?0:Math.PI;
-     const frames=Array.from({length:9},(_,k)=>({rotation:Math.sin((k/8)*Math.PI*2+phase)*(id.includes("Arm")?22:27)}));
-     tl.fromTo(node,{rotation:frames[0].rotation},{keyframes:frames,duration:duration,ease:"none"},start);
-   });
+ case "walk": {
+   const cycle=0.8, stepLength=27, swing=25;
+   const limb=(id,phase,amplitude)=> {
+     const node=part(id);
+     // Each articulated SVG group is translated to its anatomical joint:
+     // arms at shoulder, legs at hip. Rotate around that local (0,0) origin.
+     gsap.set(node,{svgOrigin:"0 0",transformOrigin:"0px 0px"});
+     const offset=phase?cycle/2:0;
+     tl.fromTo(node,{rotation:amplitude*Math.sin((offset/cycle)*Math.PI*2)},
+       {keyframes:[
+         {rotation:amplitude*Math.sin(((offset+cycle*.25)/cycle)*Math.PI*2)},
+         {rotation:amplitude*Math.sin(((offset+cycle*.5)/cycle)*Math.PI*2)},
+         {rotation:amplitude*Math.sin(((offset+cycle*.75)/cycle)*Math.PI*2)},
+         {rotation:amplitude*Math.sin(((offset+cycle)/cycle)*Math.PI*2)}
+       ],duration:cycle,ease:"none",repeat:Math.max(0,Math.ceil(duration/cycle)-1)},start);
+   };
+   limb("leftLeg",0,swing);
+   limb("rightLeg",1,swing);
+   limb("leftArm",1,-swing*.78);
+   limb("rightArm",0,-swing*.78);
+   // The character advances exactly one stepLength per gait cycle.
+   // Scene travel must use the same ratio: distance = duration / cycle * stepLength.
+   const travel=duration/cycle*stepLength;
+   tl.fromTo(asset,{y:0},{y:-4,duration:cycle/2,ease:"sine.inOut",yoyo:true,repeat:Math.max(0,Math.ceil(duration/cycle)*2-1)},start);
+   asset.dataset.walkCycle=String(cycle);
+   asset.dataset.walkStepLength=String(stepLength);
+   asset.dataset.walkDistance=String(travel);
    break;
+ }
  case "fly":
    add(part("wing"),{rotation:-20},{rotation:28,repeat:Math.max(0,Math.floor(duration/0.45)-1),yoyo:true},start,0.45);
    tl.fromTo(asset,{y:0},{y:-Math.min(24,asset.clientHeight*.15),duration:duration/2,ease:"sine.inOut",yoyo:true,repeat:1},start);
