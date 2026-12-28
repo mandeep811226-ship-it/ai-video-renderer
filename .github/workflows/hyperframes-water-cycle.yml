@@ -1,0 +1,98 @@
+name: HyperFrames Water Cycle Voice Video
+on:
+  push:
+    branches:
+      - feature/water-cycle-voice-20s
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render-water-cycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Stage shared HyperFrames runtime and assets
+        working-directory: hyperframes/water-cycle
+        run: |
+          cp -R ../shared shared
+          cp -R ../assets assets
+      - name: Install project dependencies
+        working-directory: hyperframes/water-cycle
+        run: npm install --no-audit --no-fund
+      - name: Generate four narration segments
+        working-directory: hyperframes/water-cycle
+        run: |
+          python -m pip install --disable-pip-version-check edge-tts
+          mkdir -p audio output
+          python - <<'PY'
+          import asyncio,json
+          from pathlib import Path
+          import edge_tts
+          cfg=json.loads(Path("narration-timing.json").read_text())
+          assert cfg["fps"]==30 and cfg["duration_seconds"]==20
+          async def main():
+            for s in cfg["segments"]:
+              error=None
+              for attempt,voice in enumerate(("en-US-AndrewNeural","en-US-JennyNeural","en-US-GuyNeural"),1):
+                try:
+                  await edge_tts.Communicate(s["text"],voice,rate="+25%").save(f"audio/{s['id']}.mp3")
+                  error=None
+                  break
+                except Exception as exc:
+                  error=exc
+                  await asyncio.sleep(attempt*2)
+              if error: raise RuntimeError(f"TTS failed for {s['id']}") from error
+          asyncio.run(main())
+          PY
+      - name: Lint and validate composition
+        working-directory: hyperframes/water-cycle
+        run: npx --yes hyperframes lint . && npx --yes hyperframes check .
+      - name: Render 20-second vertical MP4 with narration
+        working-directory: hyperframes/water-cycle
+        run: npx --yes hyperframes render --output output/water-cycle-voice-20s.mp4
+      - name: Verify MP4 and extract eight review frames
+        run: |
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate -show_entries format=duration -of json hyperframes/water-cycle/output/water-cycle-voice-20s.mp4 > hyperframes/water-cycle/output/video-probe.json
+          python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          p=Path("hyperframes/water-cycle/output/water-cycle-voice-20s.mp4")
+          probe=json.loads(p.with_name("video-probe.json").read_text())
+          v=next(s for s in probe["streams"] if s["codec_type"]=="video")
+          assert (v["width"],v["height"],v["r_frame_rate"])==(720,1280,"30/1"),v
+          assert abs(float(probe["format"]["duration"])-20)<0.3,probe["format"]
+          assert any(s["codec_type"]=="audio" for s in probe["streams"]),probe["streams"]
+          times=[0.5,3,5.5,8,10.5,13,15.5,19.5]
+          frames=[]
+          for t in times:
+            raw=subprocess.check_output(["ffmpeg","-v","error","-ss",str(t),"-i",str(p),"-frames:v","1","-f","image2pipe","-vcodec","png","-"])
+            import io
+            im=Image.open(io.BytesIO(raw)).convert("RGB");im.thumbnail((180,320));frames.append(im.copy())
+          canvas=Image.new("RGB",(720,346*2),"#071321");d=ImageDraw.Draw(canvas)
+          for i,(t,im) in enumerate(zip(times,frames)):
+            x=(i%4)*180;y=(i//4)*346;canvas.paste(im,(x,y+24));d.text((x+8,y+5),f"{t:.1f}s",fill="white")
+          canvas.save("hyperframes/water-cycle/output/contact-sheet-8.jpg",quality=94)
+          print("PASS: 20s vertical H.264 render with audio; eight review frames extracted.")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: motion-water-cycle-voice-20s
+          path: |
+            hyperframes/water-cycle/output/water-cycle-voice-20s.mp4
+            hyperframes/water-cycle/output/video-probe.json
+            hyperframes/water-cycle/output/contact-sheet-8.jpg
+            hyperframes/water-cycle/audio/*.mp3
+          if-no-files-found: error
+          retention-days: 14
