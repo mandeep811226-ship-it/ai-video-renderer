@@ -21,7 +21,8 @@
  for(const item of items){
   const el=await MotionAssets.add(tl,{...item,container:root,preview:true});
   const label=document.createElement("div");label.className="asset-name";label.textContent=item.name+" · "+item.action;
-  const ratio=({man:1.5,woman:1.5,bird:2/3,tree:4/3,sun:1,cloud:.6,house:190/220,arrow:.5,label:.375})[item.name];\n  label.style.left=(item.x-40)+"px";label.style.top=(item.y+item.size*ratio+12)+"px";root.appendChild(label);labels.push(label);
+  const ratio=({man:1.5,woman:1.5,bird:2/3,tree:4/3,sun:1,cloud:.6,house:190/220,arrow:.5,label:.375})[item.name];
+  label.style.left=(item.x-40)+"px";label.style.top=(item.y+item.size*ratio+12)+"px";root.appendChild(label);labels.push(label);
  }
  window.__timelines=window.__timelines||{};window.__timelines["asset-library-preview"]=tl;
  if(typeof window.__hfForceTimelineRebind==="function")window.__hfForceTimelineRebind();
