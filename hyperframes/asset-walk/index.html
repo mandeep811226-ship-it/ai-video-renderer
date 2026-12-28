@@ -13,7 +13,7 @@
 #root{position:relative;width:720px;height:1280px;overflow:hidden}
 .ground{position:absolute;left:35px;right:35px;top:970px;border-top:6px solid #77b89a}
 .scene-label{position:absolute;left:48px;right:48px;top:1080px;text-align:center;color:#f7f1e5;font:24px Arial,sans-serif}
-#mascot-stage{position:absolute;left:0;top:550px;width:720px;height:405px;transform-origin:top left;pointer-events:none}
+#mascot-stage{position:absolute;left:-80px;top:300px;width:1440px;height:810px;transform:scale(.75);transform-origin:top left;pointer-events:none}
 #mascot-stage svg{overflow:visible}
 </style>
 </head>
@@ -30,9 +30,9 @@
 <script>
 (async()=>{
  const root=document.querySelector("#root"),tl=gsap.timeline({paused:true});
- await MotionAssets.add(tl,{name:"tree",x:45,y:790,size:110,facing:"right",action:"sway",start:0,duration:6,container:root,preview:true});
- await MotionAssets.add(tl,{name:"house",x:530,y:780,size:160,facing:"right",action:"static",start:0,duration:6,container:root,preview:true});
- await MotionAssets.add(tl,{name:"bird",x:40,y:390,size:90,facing:"right",action:"fly",start:0,duration:6,container:root,preview:true});
+ await MotionAssets.add(tl,{name:"tree",x:55,y:820,size:100,facing:"right",action:"sway",start:0,duration:6,container:root,preview:true});
+ await MotionAssets.add(tl,{name:"house",x:540,y:820,size:145,facing:"right",action:"static",start:0,duration:6,container:root,preview:true});
+ await MotionAssets.add(tl,{name:"bird",x:30,y:420,size:90,facing:"right",action:"fly",start:0,duration:6,container:root,preview:true});
  const mascot=lottie.loadAnimation({
    container:document.querySelector("#mascot-stage"),
    renderer:"svg",loop:false,autoplay:false,
