@@ -28,7 +28,7 @@ function animate(tl,asset,action,start,duration){
    add(part("rightArm"),{rotation:0},{rotation:-4,repeat:Math.max(0,Math.floor(duration/1)-1),yoyo:true},start,1);
    break;
  case "walk": {
-   const cycle=0.8, stepLength=28.5, swing=9;
+   const cycle=0.8, stepLength=50.1, swing=16;
    const limb=(id,phase,amplitude)=> {
      const node=part(id);
      // Each articulated SVG group is translated to its anatomical joint:
