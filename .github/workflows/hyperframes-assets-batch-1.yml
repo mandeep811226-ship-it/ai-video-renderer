@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - feature/hyperframes-asset-library-batch-1
+      - feature/asset-library-roadmap-walk-fix
   workflow_dispatch:
 permissions:
   contents: read
