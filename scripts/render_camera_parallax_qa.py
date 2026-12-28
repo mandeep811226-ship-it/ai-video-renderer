@@ -32,16 +32,12 @@ SCENE = {
         {"type": "arrow", "x": 0.18, "y": 0.70, "x2": 0.78, "y2": 0.70,
          "depth": 2, "motion": "none", "start": 0, "duration": 4,
          "color": "#8BE0C2"},
-        {"type": "label", "x": 0.18, "y": 0.73, "label": "FAR LAYER",
-         "size": 0.035, "depth": 5, "motion": "none", "start": 0, "duration": 4,
+        {"type": "label", "x": 0.18, "y": 0.86, "label": "FAR",
+         "size": 0.02, "depth": 5, "motion": "none", "start": 0, "duration": 4,
          "color": "#B8D9E8"},
-        {"type": "label", "x": 0.78, "y": 0.73, "label": "NEAR LAYER",
-         "size": 0.035, "depth": 1, "motion": "none", "start": 0, "duration": 4,
+        {"type": "label", "x": 0.78, "y": 0.86, "label": "NEAR",
+         "size": 0.02, "depth": 1, "motion": "none", "start": 0, "duration": 4,
          "color": "#FFD19A"},
-    ],
-    "callouts": [
-        {"text": "Near layers shift more.",
-         "start": 0.25, "end": 3.8, "x": 0.5, "y": 0.83}
     ],
 }
 
