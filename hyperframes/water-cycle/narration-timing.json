@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "fps": 30,
+  "duration_seconds": 20,
+  "segments": [
+    {
+      "id": "evaporation",
+      "start": 0,
+      "duration": 5,
+      "text": "Sunlight warms surface water. Liquid water changes into invisible water vapour and rises. This is evaporation."
+    },
+    {
+      "id": "condensation",
+      "start": 5,
+      "duration": 5,
+      "text": "High in the cool air, water vapour loses heat and forms tiny droplets. This is condensation."
+    },
+    {
+      "id": "rain",
+      "start": 10,
+      "duration": 5,
+      "text": "Tiny droplets gather into clouds. When they grow heavy, water falls as rain."
+    },
+    {
+      "id": "flow",
+      "start": 15,
+      "duration": 5,
+      "text": "Rainwater flows downhill through streams and rivers, returning to lakes and oceans. The cycle repeats."
+    }
+  ]
+}
