@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0",
+  "scene_id": "a3-mountain-climb",
+  "sequence_index": 0,
+  "scene_kind": "cinematic_3d",
+  "duration_frames": 300,
+  "fps": 30,
+  "narration": {
+    "segment_id": "a3-mountain-climb-voice",
+    "text": "A climber ascends a steep rocky trail. The body leans into the slope, feet plant on uneven ground, arms counterbalance, and the camera tracks upward while foreground rocks create parallax."
+  },
+  "learning_objective": "Mountain climb",
+  "key_claims": [
+    "Foot placement and body weight shift must be visible",
+    "Camera tracks the climber rather than moving independently"
+  ],
+  "subject": {
+    "entity": "Mountain climb",
+    "description": "A climber ascends a steep rocky trail. The body leans into the slope, feet plant on uneven ground, arms counterbalance, and the camera tracks upward while foreground rocks create parallax.",
+    "required_attributes": [
+      "recognisable human silhouette",
+      "head torso arms and legs",
+      "contact feet",
+      "rocky sloped terrain"
+    ]
+  },
+  "action": {
+    "description": "A climber ascends a steep rocky trail. The body leans into the slope, feet plant on uneven ground, arms counterbalance, and the camera tracks upward while foreground rocks create parallax.",
+    "start_state": "climber stands at trail base",
+    "steps": [
+      "climber stands at trail base",
+      "climber takes alternating weighted steps",
+      "climber reaches a higher ledge and settles"
+    ],
+    "end_state": "climber reaches a higher ledge and settles",
+    "causal_links": [
+      "Foot placement and body weight shift must be visible",
+      "Camera tracks the climber rather than moving independently"
+    ]
+  },
+  "environment": {
+    "setting": "steep mountain trail with foreground rocks, midground climber and distant ridge",
+    "depth_layers": 3,
+    "atmosphere": "subtle atmospheric depth",
+    "surfaces": [
+      "ground",
+      "primary subject material"
+    ]
+  },
+  "camera": {
+    "shot": "medium-wide tracking shot",
+    "angle": "low three-quarter side angle",
+    "movement": "slow upward tracking with slight push-in",
+    "focus_target": "climber torso and planted feet",
+    "constraints": [
+      "Keep primary subject readable in 9:16 frame",
+      "Avoid obscuring action with labels"
+    ]
+  },
+  "lighting": {
+    "key": "warm directional sun",
+    "fill": "cool sky fill",
+    "rim": "subtle rim on silhouette",
+    "exposure_intent": "Preserve subject detail and highlight texture",
+    "colour_temperature": "neutral-cool",
+    "time_of_day": "controlled studio"
+  },
+  "style_profile": "motion_benchmark_cinematic_v1",
+  "assets": [],
+  "layers": [
+    {
+      "layer_id": "background",
+      "role": "background",
+      "z_index": 0
+    },
+    {
+      "layer_id": "primary-subject",
+      "role": "subject",
+      "z_index": 10
+    },
+    {
+      "layer_id": "explanation-labels",
+      "role": "label",
+      "z_index": 20
+    }
+  ],
+  "transitions": {
+    "in": "fade_from_scene_context",
+    "out": "hold_then_cut",
+    "continuity": [
+      "Maintain subject identity and spatial orientation"
+    ]
+  },
+  "quality_requirements": [
+    "recognisable human character",
+    "terrain slope and elevation",
+    "visible alternating step cycle",
+    "ground contact and balance"
+  ],
+  "required_features": [
+    "camera_motion",
+    "layer_depth",
+    "deterministic_time"
+  ]
+}
