@@ -7,9 +7,9 @@
  const root=document.querySelector("#root"),tl=gsap.timeline({paused:true});
  const tree=await MotionAssets.add(tl,{name:"tree",x:65,y:700,size:105,facing:"right",action:"sway",start:0,duration:10,container:root,preview:true});
  const house=await MotionAssets.add(tl,{name:"house",x:525,y:700,size:165,facing:"right",action:"static",start:0,duration:10,container:root,preview:true});
- const man=await MotionAssets.add(tl,{name:"man",x:250,y:690,size:150,facing:"right",action:"walk",start:0,duration:3.5,container:root,preview:true});
+ const man=await MotionAssets.add(tl,{name:"man",x:250,y:690,size:150,facing:"right",action:"walk",start:0,duration:2,container:root,preview:true});
  const bird=await MotionAssets.add(tl,{name:"bird",x:30,y:390,size:105,facing:"right",action:"fly",start:1,duration:7,container:root,preview:true});
- tl.fromTo(man,{x:0},{x:124.6875,duration:3.5,ease:"none"},0);
+ tl.fromTo(man,{x:0},{x:125.25,duration:2,ease:"none"},0);
  tl.fromTo(bird,{x:0},{x:530,duration:7,ease:"none"},1);
  window.__timelines=window.__timelines||{};window.__timelines["asset-walk-test"]=tl;
  if(typeof window.__hfForceTimelineRebind==="function")window.__hfForceTimelineRebind();
