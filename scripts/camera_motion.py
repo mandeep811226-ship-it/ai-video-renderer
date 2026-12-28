@@ -25,6 +25,15 @@ def transform_visual(visual: dict, pose: tuple[float,float,float]) -> dict:
     if not math.isfinite(depth) or not 1 <= depth <= 5: raise ValueError("visual.depth must be between 1 and 5")
     factor=1/depth; x,y=float(visual.get("x",.5)),float(visual.get("y",.5))
     if not all(math.isfinite(v) for v in (x,y,xcam,ycam,zoom)): raise ValueError("non-finite camera or visual value")
-    out=dict(visual); out["x"]=.5+(x-.5-xcam*factor)*(zoom**factor); out["y"]=.5+(y-.5-ycam*factor)*(zoom**factor)
-    if "size" in visual: out["size"]=float(visual["size"])*(zoom**factor)
+    out=dict(visual)
+    def project(px,py):
+        return .5+(px-.5-xcam*factor)*(zoom**factor), .5+(py-.5-ycam*factor)*(zoom**factor)
+    out["x"],out["y"]=project(x,y)
+    if "x2" in visual or "y2" in visual:
+        if "x2" not in visual or "y2" not in visual: raise ValueError("visual endpoints require both x2 and y2")
+        out["x2"],out["y2"]=project(float(visual["x2"]),float(visual["y2"]))
+    if "size" in visual:
+        size=float(visual["size"])
+        if not math.isfinite(size) or size < 0: raise ValueError("visual.size must be finite and non-negative")
+        out["size"]=size*(zoom**factor)
     return out
