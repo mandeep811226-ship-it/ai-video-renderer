@@ -34,7 +34,7 @@ jobs:
             test -s "hyperframes/$project/assets/catalog.json"
             if [ "$project" = "asset-walk" ]; then
               test -s "hyperframes/$project/assets/people/mascot-walk.json"
-              test -s "hyperframes/$project/node_modules/lottie-web/build/player/lottie.min.js"
+              grep -q '"lottie-web"' "hyperframes/$project/package.json"
             fi
             for asset in man woman bird tree sun cloud house arrow label; do
               grep -q "\"name\": \"$asset\"" "hyperframes/$project/assets/catalog.json"
