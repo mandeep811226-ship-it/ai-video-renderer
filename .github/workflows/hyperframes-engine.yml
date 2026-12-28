@@ -5,6 +5,7 @@ on:
     branches:
       - step-4-hyperframes-engine-video
       - step-4-hyperframes-shared-components
+      - feature/asset-library-roadmap-walk-fix
   workflow_dispatch:
 
 permissions:
