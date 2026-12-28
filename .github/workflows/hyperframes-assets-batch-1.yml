@@ -32,6 +32,10 @@ jobs:
             cp -R hyperframes/assets "hyperframes/$project/assets"
             test -s "hyperframes/$project/shared/assets.js"
             test -s "hyperframes/$project/assets/catalog.json"
+            if [ "$project" = "asset-walk" ]; then
+              test -s "hyperframes/$project/assets/people/mascot-walk.json"
+              test -s "hyperframes/$project/node_modules/lottie-web/build/player/lottie.min.js"
+            fi
             for asset in man woman bird tree sun cloud house arrow label; do
               grep -q "\"name\": \"$asset\"" "hyperframes/$project/assets/catalog.json"
             done
@@ -40,10 +44,14 @@ jobs:
           import json
           from pathlib import Path
           catalog=json.loads(Path("hyperframes/assets/catalog.json").read_text())
-          assert len(catalog["assets"]) == 9
+          assert len(catalog["assets"]) == 10
           assert all(a["approved"] is False for a in catalog["assets"])
-          assert len({a["name"] for a in catalog["assets"]}) == 9
-          print("PASS: nine unique batch-1 assets, all unapproved pending owner review.")
+          assert len({a["name"] for a in catalog["assets"]}) == 10
+          mascot=next(a for a in catalog["assets"] if a["name"]=="mascot-walk")
+          assert mascot["license"]=="Apache-2.0"
+          assert mascot["source_url"].endswith("/registry/blocks/lottie-character-walk")
+          assert mascot["file"]=="people/mascot-walk.json"
+          print("PASS: ten catalogued assets; reused mascot has Apache-2.0 provenance and local files.")
           PY
       - name: Install HyperFrames project dependencies
         run: |
