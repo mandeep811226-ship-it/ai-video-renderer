@@ -1,17 +1,50 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=720,height=1280"><title>MOTION Asset Walk Test</title>
-<script src="./node_modules/gsap/dist/gsap.min.js"></script><link rel="stylesheet" href="shared/layout.css"><link rel="stylesheet" href="shared/titles.css"><link rel="stylesheet" href="shared/labels.css">
-<style>.scene-label{position:absolute;left:48px;right:48px;top:1080px;text-align:center;color:#f7f1e5;font:24px Arial,sans-serif}.ground{position:absolute;left:35px;right:35px;top:900px;border-top:6px solid #77b89a}</style></head><body>
-<div id="root" data-composition-id="asset-walk-test" data-start="0" data-duration="10" data-width="720" data-height="1280"><div class="motion-grid"></div><h1 class="motion-title">ASSET WALK TEST</h1><div class="motion-phase" style="position:absolute;left:50px;top:210px;color:#62d8ef;font:700 20px Arial,sans-serif">10 SECOND DETERMINISTIC SCENE</div><div class="ground"></div><div class="scene-label">Man walks to the house · bird flies past · tree sways</div></div>
-<script src="shared/assets.js"></script><script>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=720,height=1280">
+<title>MOTION Reused Lottie Walk Asset</title>
+<script src="./node_modules/gsap/dist/gsap.min.js"></script>
+<script src="./node_modules/lottie-web/build/player/lottie.min.js"></script>
+<link rel="stylesheet" href="shared/layout.css">
+<link rel="stylesheet" href="shared/titles.css">
+<link rel="stylesheet" href="shared/labels.css">
+<style>
+#root{position:relative;width:720px;height:1280px;overflow:hidden}
+.ground{position:absolute;left:35px;right:35px;top:980px;border-top:6px solid #77b89a}
+.scene-label{position:absolute;left:48px;right:48px;top:1090px;text-align:center;color:#f7f1e5;font:24px Arial,sans-serif}
+#mascot-stage{position:absolute;left:-80px;top:300px;width:1440px;height:810px;transform:scale(.75);transform-origin:top left;pointer-events:none}
+#mascot-stage svg{overflow:visible}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="asset-walk-test" data-start="0" data-duration="10" data-width="720" data-height="1280">
+<div class="motion-grid"></div>
+<h1 class="motion-title">CHARACTER WALK</h1>
+<div class="motion-phase" style="position:absolute;left:50px;top:210px;color:#62d8ef;font:700 20px Arial,sans-serif">REUSED · LICENSED LOTTIE ASSET</div>
+<div class="ground"></div>
+<div class="scene-label">Walks in on planted feet · stops · points to the idea</div>
+<div id="mascot-stage"></div>
+</div>
+<script src="shared/assets.js"></script>
+<script>
 (async()=>{
  const root=document.querySelector("#root"),tl=gsap.timeline({paused:true});
- const tree=await MotionAssets.add(tl,{name:"tree",x:65,y:700,size:105,facing:"right",action:"sway",start:0,duration:10,container:root,preview:true});
- const house=await MotionAssets.add(tl,{name:"house",x:525,y:700,size:165,facing:"right",action:"static",start:0,duration:10,container:root,preview:true});
- const man=await MotionAssets.add(tl,{name:"man",x:250,y:690,size:150,facing:"right",action:"walk",start:0,duration:2,container:root,preview:true});
- const bird=await MotionAssets.add(tl,{name:"bird",x:30,y:390,size:105,facing:"right",action:"fly",start:1,duration:7,container:root,preview:true});
- tl.fromTo(man,{x:0},{x:125.25,duration:2,ease:"none"},0);
- tl.fromTo(bird,{x:0},{x:530,duration:7,ease:"none"},1);
- window.__timelines=window.__timelines||{};window.__timelines["asset-walk-test"]=tl;
+ await MotionAssets.add(tl,{name:"tree",x:55,y:820,size:100,facing:"right",action:"sway",start:0,duration:10,container:root,preview:true});
+ await MotionAssets.add(tl,{name:"house",x:540,y:820,size:145,facing:"right",action:"static",start:0,duration:10,container:root,preview:true});
+ await MotionAssets.add(tl,{name:"bird",x:30,y:420,size:90,facing:"right",action:"fly",start:1,duration:7,container:root,preview:true});
+ const mascot=lottie.loadAnimation({
+   container:document.querySelector("#mascot-stage"),
+   renderer:"svg",loop:false,autoplay:false,
+   path:"assets/people/mascot-walk.json"
+ });
+ window.__hfLottie=window.__hfLottie||[];
+ window.__hfLottie.push(mascot);
+ tl.fromTo(document.querySelector(".scene-label"),{autoAlpha:0,y:12},{autoAlpha:1,y:0,duration:.5},8.2);
+ window.__timelines=window.__timelines||{};
+ window.__timelines["asset-walk-test"]=tl;
  if(typeof window.__hfForceTimelineRebind==="function")window.__hfForceTimelineRebind();
 })();
-</script></body></html>
+</script>
+</body>
+</html>
