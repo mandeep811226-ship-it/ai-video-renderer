@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=720,height=1280"><title>MOTION | Four-stroke engine</title>
 <script src="./node_modules/gsap/dist/gsap.min.js"></script>
-<link rel="stylesheet" href="shared/layout.css"><link rel="stylesheet" href="shared/titles.css"><link rel="stylesheet" href="shared/captions.css"><link rel="stylesheet" href="shared/labels.css"></head><body>
+<link rel="stylesheet" href="shared/layout.css"><link rel="stylesheet" href="shared/titles.css"><link rel="stylesheet" href="shared/captions.css"><link rel="stylesheet" href="shared/labels.css"><style>.metal{fill:url(#metal);stroke:#d1e0e9;stroke-width:5}</style></head><body>
 <div id="root" data-composition-id="motion-four-stroke" data-start="0" data-duration="20" data-width="720" data-height="1280">
 <div class="motion-grid"></div><h1 class="motion-title" id="strokeTitle">ENGINE CYCLE</h1>
 <audio id="narration-intro" class="clip" data-start="0" data-duration="4" data-track-index="10" src="./audio/intro.mp3"></audio>
@@ -21,11 +21,11 @@
 <g id="exValve"><path d="M374 105V158" stroke="#ffe0ad" stroke-width="8"/><path id="exHead" d="M352 160Q374 174 396 160L391 151H357Z" fill="#ffad62" stroke="#ffe5ba" stroke-width="3"/></g>
 <g><path d="M316 90V148" stroke="#e6eef3" stroke-width="12"/><path d="M304 90H328" stroke="#e6eef3" stroke-width="6"/><path id="spark" d="M316 151L306 178L320 173L313 196L334 164L321 169Z" fill="#fff0a0" opacity="0"/></g>
 <g id="crank"><circle cx="318" cy="540" r="122" fill="#203b50" stroke="#a5bac7" stroke-width="8"/><circle cx="318" cy="540" r="91" fill="#10283b" stroke="#607d91" stroke-width="7"/><circle cx="318" cy="540" r="24" fill="#e0e9ef"/><path id="crankWeb" d="M318 540L318 448" stroke="#a5bac7" stroke-width="25" stroke-linecap="round"/></g>
-<g id="mechanism"><rect id="piston" x="230" y="275" width="176" height="64" rx="8" class="metal"/><g id="rings" stroke="#304c60" stroke-width="5"><path d="M232 288H404M232 300H404"/></g><circle id="wrist" cx="318" cy="307" r="12" fill="#132a3a" stroke="#e5eef4" stroke-width="5"/><path id="rod" d="M318 307L350 540" stroke="#dce7ee" stroke-width="23" stroke-linecap="round"/><path id="rodLine" d="M318 307L350 540" stroke="#668297" stroke-width="6" stroke-linecap="round"/><circle id="crankPin" cx="350" cy="540" r="17" fill="#f3bd68" stroke="#fff0c8" stroke-width="5"/></g>
+<g id="mechanism"><rect id="piston" x="230" y="275" width="176" height="64" rx="8" class="metal"/><g id="rings" stroke="#304c60" stroke-width="5"><path d="M232 288H404M232 300H404"/></g><circle id="wrist" cx="318" cy="307" r="12" fill="#132a3a" stroke="#e5eef4" stroke-width="5"/><path id="rod" d="M318 307L350 540" stroke="#dce7ee" stroke-width="23" stroke-linecap="round"/><circle id="crankPin" cx="350" cy="540" r="17" fill="#f3bd68" stroke="#fff0c8" stroke-width="5"/></g>
 <g id="partLabels">
- <path class="motion-leader" d="M316 88L316 70L370 70"/><text class="motion-label motion-part-label" x="378" y="76">SPARK PLUG</text>
- <path class="motion-leader" d="M260 105L208 92L150 92"/><text class="motion-label motion-part-label" x="70" y="86">INTAKE VALVE</text>
- <path class="motion-leader" d="M374 105L430 92L468 92"/><text class="motion-label motion-part-label" x="472" y="86">EXHAUST VALVE</text>
+ <path class="motion-leader" d="M316 88L316 66L382 66"/><text class="motion-label motion-part-label" x="390" y="72">SPARK PLUG</text>
+ <path class="motion-leader" d="M260 105L208 102L150 102"/><text class="motion-label motion-part-label" x="62" y="108">INTAKE VALVE</text>
+ <path class="motion-leader" d="M374 105L430 102L468 102"/><text class="motion-label motion-part-label" x="476" y="108">EXHAUST VALVE</text>
  <path class="motion-leader" d="M230 304L164 304L130 282"/><text class="motion-label motion-part-label" x="70" y="270">PISTON</text>
  <path class="motion-leader" d="M342 412L430 390L450 390"/><text class="motion-label motion-part-label" x="454" y="382">CONNECTING</text><text class="motion-label motion-part-label" x="454" y="402">ROD</text>
  <path class="motion-leader" d="M420 590L440 614L448 614"/><text class="motion-label motion-part-label" x="452" y="622">CRANKSHAFT</text>
@@ -45,7 +45,7 @@ function draw(){
  const py=center.y-slider-32,wy=py+32;
  const rodPath="M"+pistonX+" "+wy+" L"+crankX+" "+crankY;
  q("#piston").setAttribute("y",py);q("#wrist").setAttribute("cy",wy);q("#rings").setAttribute("transform","translate(0 "+(py-275)+")");
- q("#rod").setAttribute("d",rodPath);q("#rodLine").setAttribute("d",rodPath);
+ q("#rod").setAttribute("d",rodPath);
  q("#crankPin").setAttribute("cx",crankX);q("#crankPin").setAttribute("cy",crankY);q("#crankWeb").setAttribute("d","M318 540 L"+crankX+" "+crankY);
  const phase=((a%(Math.PI*4))+Math.PI*4)%(Math.PI*4);
  const stroke=Math.min(3,Math.floor(phase/Math.PI));
