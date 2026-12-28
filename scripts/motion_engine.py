@@ -529,31 +529,16 @@ def _background(width: int, height: int) -> Image.Image:
     return strip.resize((width, height))
 
 
+try:
+    from scripts.camera_motion import camera_pose, transform_visual
+except ModuleNotFoundError:
+    from camera_motion import camera_pose, transform_visual
+
 def _camera_adjusted_visual(scene: dict, visual: dict, t: float) -> dict:
-    """Apply a deterministic scene camera to one world-space visual."""
     camera = scene.get("camera")
-    if not camera: return visual
-    if not isinstance(camera, dict): raise ValueError("scene.camera must be an object")
-    start, duration = float(camera.get("start", 0)), float(camera.get("duration", 1))
-    if not math.isfinite(start) or not math.isfinite(duration) or duration <= 0: raise ValueError("invalid scene.camera timing")
-    source, target = camera.get("from", {}), camera.get("to", {})
-    if not isinstance(source, dict) or not isinstance(target, dict): raise ValueError("scene.camera from/to must be objects")
-    p=clamp((t-start)/duration); p=p*p*(3-2*p)
-    def read(obj,key,default,low,high):
-        value=float(obj.get(key,default))
-        if not math.isfinite(value) or not low <= value <= high: raise ValueError(f"scene.camera {key} out of range")
-        return value
-    x0,x1=read(source,"x",0,-.5,.5),read(target,"x",0,-.5,.5)
-    y0,y1=read(source,"y",0,-.5,.5),read(target,"y",0,-.5,.5)
-    z0,z1=read(source,"zoom",1,.5,2),read(target,"zoom",1,.5,2)
-    cx,cy,zoom=x0+(x1-x0)*p,y0+(y1-y0)*p,z0+(z1-z0)*p
-    depth=float(visual.get("depth",1))
-    if not math.isfinite(depth) or not 1 <= depth <= 5: raise ValueError("visual.depth must be between 1 and 5")
-    factor=1/depth; result=dict(visual)
-    result["x"]=.5+(float(visual.get("x",.5))-.5-cx*factor)*(zoom**factor)
-    result["y"]=.5+(float(visual.get("y",.5))-.5-cy*factor)*(zoom**factor)
-    if "size" in visual: result["size"]=float(visual["size"])*(zoom**factor)
-    return result
+    if not camera:
+        return visual
+    return transform_visual(visual, camera_pose(camera, t))
 
 def render_frame(scene: dict, t: float, duration: float, width: int,
                  height: int, scene_id: int) -> Image.Image:
