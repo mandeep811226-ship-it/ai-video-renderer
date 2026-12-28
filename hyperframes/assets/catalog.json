@@ -224,6 +224,40 @@
       "source": "Original MOTION asset, authored for this repository",
       "licence": "CC0-1.0 (original work; dedicated to public domain)",
       "approved": false
+    },
+    {
+      "name": "mascot-walk",
+      "category": "people",
+      "tags": [
+        "person",
+        "character",
+        "mascot",
+        "walk-cycle",
+        "pointing",
+        "lottie"
+      ],
+      "actions": [
+        "walk",
+        "stop",
+        "point"
+      ],
+      "size": {
+        "width": 1920,
+        "height": 1080
+      },
+      "anchor": [
+        764,
+        906
+      ],
+      "format": "lottie-json",
+      "file": "people/mascot-walk.json",
+      "source": "Adapted from heygen-com/hyperframes registry/blocks/lottie-character-walk/assets/mascot.json (Apache-2.0); upstream composition and registry item inspected.",
+      "source_url": "https://github.com/heygen-com/hyperframes/tree/main/registry/blocks/lottie-character-walk",
+      "license": "Apache-2.0",
+      "license_file": "licenses/HEYGEN-APACHE-2.0.txt",
+      "upstream_file_sha": "404f40494a7f7cfc9ce451476dcb6f02b36d2c06",
+      "modifications": "Mounted from local file; stage adapted to 720x1280 vertical composition; no CDN dependencies at render time.",
+      "approved": false
     }
   ]
 }
