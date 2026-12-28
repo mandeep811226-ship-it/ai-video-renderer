@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=720,height=1280">
+<title>MOTION | The Water Cycle</title>
+<script src="./node_modules/gsap/dist/gsap.min.js"></script>
+<link rel="stylesheet" href="shared/layout.css"><link rel="stylesheet" href="shared/titles.css"><link rel="stylesheet" href="shared/labels.css">
+<style>
+#root{background:radial-gradient(ellipse at 50% 42%,#173b54,#071321 76%)}
+.water-title{position:absolute;top:105px;left:42px;right:42px;text-align:center;color:#f4f8fc;font-size:54px;font-weight:900;letter-spacing:-1.5px}
+.water-sub{position:absolute;top:180px;left:60px;right:60px;text-align:center;color:#a9c0d0;font-size:22px}
+.stage{position:absolute;left:35px;top:245px;width:650px;height:790px}
+.stage-label{position:absolute;padding:12px 18px;border:2px solid #d8e8f1;border-radius:14px;background:#0b1b2a;color:#f4f8fc;font:800 22px Arial;letter-spacing:1px;white-space:nowrap;box-shadow:0 4px 18px #0008}
+.stage-note{position:absolute;color:#d9e9f2;font:19px Arial;line-height:1.25;max-width:270px;text-shadow:0 2px 5px #071321}
+.flow-line{fill:none;stroke:#62d8ef;stroke-width:8;stroke-linecap:round;stroke-dasharray:16 14}
+.rain{fill:#8de8fa;stroke:#d9f8ff;stroke-width:2}
+.vapour{fill:none;stroke:#b5e8f4;stroke-width:5;stroke-linecap:round;stroke-dasharray:8 13}
+#progress{position:absolute;left:48px;right:48px;top:1164px;height:7px;background:#2c4658;border-radius:9px;overflow:hidden}
+#progressFill{height:100%;width:0;background:#62d8ef}
+</style></head>
+<body>
+<div id="root" data-composition-id="motion-water-cycle" data-start="0" data-duration="20" data-width="720" data-height="1280">
+<div class="motion-grid"></div><div class="water-title">THE WATER CYCLE</div><div class="water-sub">How water moves through Earth and the atmosphere</div>
+<audio class="clip" id="voice-evaporation" data-start="0" data-duration="5" data-track-index="10" src="./audio/evaporation.mp3"></audio>
+<audio class="clip" id="voice-condensation" data-start="5" data-duration="5" data-track-index="10" src="./audio/condensation.mp3"></audio>
+<audio class="clip" id="voice-rain" data-start="10" data-duration="5" data-track-index="10" src="./audio/rain.mp3"></audio>
+<audio class="clip" id="voice-flow" data-start="15" data-duration="5" data-track-index="10" src="./audio/flow.mp3"></audio>
+<div class="stage" id="stage">
+<svg width="650" height="790" viewBox="0 0 650 790" aria-label="Water cycle diagram">
+<defs>
+ <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2387a5"/><stop offset="1" stop-color="#0d405f"/></linearGradient>
+ <linearGradient id="land" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#548c73"/><stop offset="1" stop-color="#254c45"/></linearGradient>
+</defs>
+<path d="M0 615Q95 585 180 615T360 615T650 605V790H0Z" fill="url(#sea)" stroke="#7ad8e9" stroke-width="4"/>
+<path d="M0 600Q95 570 180 600T360 600T650 590" fill="none" stroke="#8be4f0" stroke-width="5"/>
+<path d="M360 615L460 480L520 525L650 455V790H360Z" fill="url(#land)" stroke="#8bc49e" stroke-width="5"/>
+<path d="M445 510Q475 555 510 560T650 610" fill="none" stroke="#69d8ef" stroke-width="18" stroke-linecap="round"/>
+<path id="riverFlow" d="M445 510Q475 555 510 560T650 610" fill="none" stroke="#d3f8ff" stroke-width="5" stroke-dasharray="14 18"/>
+<g id="vapourGroup" opacity="0">
+ <path class="vapour" d="M145 570Q115 515 145 460T145 350"/>
+ <path class="vapour" d="M210 575Q245 520 210 465T210 385"/>
+ <circle class="vapour-dot" cx="145" cy="540" r="7" fill="#d7f7ff"/><circle class="vapour-dot" cx="210" cy="550" r="6" fill="#d7f7ff"/><circle class="vapour-dot" cx="180" cy="500" r="5" fill="#d7f7ff"/>
+</g>
+<g id="rainGroup" opacity="0">
+ <path class="rain" d="M420 380Q402 410 420 418Q438 410 420 380Z"/>
+ <path class="rain" d="M470 405Q452 435 470 443Q488 435 470 405Z"/>
+ <path class="rain" d="M520 375Q502 405 520 413Q538 405 520 375Z"/>
+ <path class="rain" d="M565 420Q547 450 565 458Q583 450 565 420Z"/>
+ <path class="rain" d="M445 465Q427 495 445 503Q463 495 445 465Z"/>
+ <path class="rain" d="M535 470Q517 500 535 508Q553 500 535 470Z"/>
+</g>
+<g id="cloudDroplets" opacity="0"><circle cx="435" cy="340" r="5" fill="#c9f4ff"/><circle cx="480" cy="350" r="5" fill="#c9f4ff"/><circle cx="525" cy="340" r="5" fill="#c9f4ff"/></g>
+<path d="M25 615H340" stroke="#8be4f0" stroke-width="4"/>
+<text x="75" y="680" fill="#eaf8fc" font-size="22" font-weight="bold">OCEAN</text>
+<text x="500" y="700" fill="#eaf8fc" font-size="20" font-weight="bold">LAND</text>
+</svg>
+<div id="sunMount"></div><div id="cloudMount"></div>
+<div class="stage-label" id="labelEvap" style="left:8px;top:385px">1 · EVAPORATION</div>
+<div class="stage-label" id="labelCond" style="left:365px;top:105px">2 · CONDENSATION</div>
+<div class="stage-label" id="labelRain" style="left:405px;top:475px">3 · PRECIPITATION</div>
+<div class="stage-label" id="labelFlow" style="left:30px;top:690px">4 · COLLECTION</div>
+<div class="stage-note" id="note" style="left:12px;top:435px">Sunlight warms surface water.</div>
+</div>
+<div id="progress"><div id="progressFill"></div></div>
+</div>
+<script src="shared/assets.js"></script>
+<script>
+(async()=>{
+ const root=document.querySelector("#root"),stage=document.querySelector("#stage"),tl=gsap.timeline({paused:true});
+ await MotionAssets.add(tl,{name:"sun",x:65,y:10,size:150,action:"glow",start:0,duration:20,container:stage,preview:true});
+ await MotionAssets.add(tl,{name:"cloud",x:365,y:185,size:205,action:"drift",start:5,duration:15,container:stage,preview:true});
+ const setPhase=(index,note)=>{
+  ["labelEvap","labelCond","labelRain","labelFlow"].forEach((id,i)=>gsap.to("#"+id,{autoAlpha:i===index?1:0,duration:.2}));
+  document.querySelector("#note").textContent=note;
+ };
+ gsap.set(["#labelCond","#labelRain","#labelFlow"],{autoAlpha:0});
+ gsap.set("#vapourGroup",{autoAlpha:0});gsap.set("#rainGroup",{autoAlpha:0});gsap.set("#cloudDroplets",{autoAlpha:0});
+ tl.call(()=>setPhase(0,"Sunlight warms surface water. Liquid water becomes invisible water vapour."),[],0);
+ tl.to("#vapourGroup",{autoAlpha:1,duration:.3},0.4);
+ tl.to(".vapour-dot",{y:-120,stagger:.35,duration:3.8,ease:"power1.out"},.6);
+ tl.to("#vapourGroup",{y:-65,duration:4,ease:"none"},.6);
+ tl.call(()=>setPhase(1,"Water vapour rises, cools and forms tiny droplets."),[],5);
+ tl.to("#cloudDroplets",{autoAlpha:1,duration:.5},5.4);
+ tl.to("#cloudMount",{x:20,duration:3,ease:"sine.inOut"},5.5);
+ tl.call(()=>setPhase(2,"Droplets gather. Heavy clouds release water as rain."),[],10);
+ tl.to("#rainGroup",{autoAlpha:1,duration:.3},10.2);
+ tl.to("#rainGroup path",{y:135,stagger:.12,duration:3.8,ease:"power1.in"},10.4);
+ tl.call(()=>setPhase(3,"Water flows downhill into streams, rivers, lakes and oceans."),[],15);
+ tl.to("#riverFlow",{strokeDashoffset:-180,duration:5,ease:"none"},15);
+ tl.to("#progressFill",{width:"100%",duration:20,ease:"none"},0);
+ window.__timelines=window.__timelines||{};window.__timelines["motion-water-cycle"]=tl;
+ if(typeof window.__hfForceTimelineRebind==="function")window.__hfForceTimelineRebind();
+})();
+</script></body></html>
