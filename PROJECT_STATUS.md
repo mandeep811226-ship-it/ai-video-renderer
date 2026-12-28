@@ -380,6 +380,25 @@ No reliable overall percentage: stages have unequal scope and most are not compl
 - CI run is pending. A2 is draft/in progress, not complete; exit requires CI green, schema/validator/compatibility tests, and legacy workflow regression evidence.
 
 
+
+## A3 controlled visual benchmark inputs — 2026-12-27
+
+- Draft PR #13: https://github.com/mandeep811226-ship-it/ai-video-renderer/pull/13
+- Added canonical scene briefs for mountain climb, cinematic environment and four-stroke engine cutaway.
+- All three briefs use A2 scene contract v1, 300 frames at 30 FPS, same 9:16 canvas and required feature declarations.
+- Added fixed-condition benchmark protocol, candidate matrix, weighted visual scorecard, hard quality gates, reproducibility and performance telemetry requirements.
+- Added CI tests validating manifest consistency, scene contract validity and unique IDs.
+- No candidate engine has been benchmarked yet. No engine selection or visual quality claim is made. A3 remains in progress until candidate renders, measurements and reviews exist.
+
+
+
+## A3 prototype implementation started — 2026-12-27
+
+- PR #13 now also contains an isolated Three.js browser prototype and a dedicated Playwright/Chromium benchmark workflow.
+- Prototype scenes cover mountain climb, layered forest environment and four-stroke engine cutaway. Each is captured at 720x1280, 30 FPS, 300 frames and encoded to H.264.
+- The dedicated workflow caches the Chromium browser, installs English/Devanagari/math font coverage, captures all frames, records per-frame capture statistics and encode time, and uploads MP4/JSON artifacts.
+- This is a first prototype implementation, not a completed engine comparison. Visual scoring, mechanical correctness review, repeated-run measurements and HyperFrames/GSAP and Manim comparison remain pending.
+
 ## MOTION asset library — categorized delivery plan (2026-12-28)
 
 The asset library is a reusable, local-first SVG collection for HyperFrames scenes. Each asset must have catalog metadata, documented actions, a stable anchor/pivot, source and licence provenance, and `approved: false` until visual review. Production scenes may use only approved assets. Preview scenes may exercise unapproved assets. Missing names or unsupported actions must fail loudly; no generic substitute is permitted.
