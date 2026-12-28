@@ -1,0 +1,33 @@
+{
+  "id": "motion-iteration-loop",
+  "name": "Iteration Loop",
+  "category": "process-and-flow",
+  "canvas": {
+    "width": 720,
+    "height": 1280,
+    "fps": 30,
+    "duration_seconds": 6
+  },
+  "actions": [
+    "sequential-step-reveal",
+    "connector-reveal",
+    "feedback-path-draw",
+    "takeaway-reveal"
+  ],
+  "dependencies": {
+    "runtime": "GSAP 3.14.2",
+    "remote_assets": false,
+    "remote_fonts": false
+  },
+  "source": {
+    "repository": "nutllwhy/hyperframes-motion-library",
+    "path": "templates/iteration-loop/index.html",
+    "commit": "98c40ca18f23d7dc021a5d84308ab10599482cff",
+    "url": "https://github.com/nutllwhy/hyperframes-motion-library/tree/98c40ca18f23d7dc021a5d84308ab10599482cff/templates/iteration-loop",
+    "license": "MIT",
+    "license_file": "../licenses/HYPERFRAMES-MOTION-LIBRARY-MIT.txt",
+    "modifications": "Rebuilt for MOTION's 720x1280 canvas, local GSAP dependency, MOTION palette, variable schema and deterministic paused timeline. No upstream fonts, CDN URLs, styles runtime or preset system copied."
+  },
+  "approved": false,
+  "approval_note": "Awaiting CI render, contact-sheet inspection and owner visual approval."
+}

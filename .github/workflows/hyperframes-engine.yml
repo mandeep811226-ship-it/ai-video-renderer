@@ -1,0 +1,106 @@
+name: HyperFrames Four-Stroke Engine
+
+on:
+  push:
+    branches:
+      - step-4-hyperframes-engine-video
+      - step-4-hyperframes-shared-components
+      - feature/asset-library-roadmap-walk-fix
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render-engine-video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Install local GSAP runtime
+        working-directory: hyperframes/engine
+        run: npm install --no-audit --no-fund
+
+      - name: Stage shared HyperFrames runtime
+        working-directory: hyperframes/engine
+        run: cp -R ../shared shared
+
+      - name: Install render verification dependencies
+        run: python -m pip install --disable-pip-version-check edge-tts pillow
+
+      - name: Generate timed stroke narration from shared timing contract
+        working-directory: hyperframes/engine
+        run: |
+          mkdir -p audio output
+          python - <<'PY'
+          import asyncio, json
+          from pathlib import Path
+          import edge_tts
+          config = json.loads(Path("../shared/narration-timing.json").read_text())
+          assert config["fps"] == 30 and config["duration_seconds"] == 20
+          async def main():
+              for segment in config["segments"]:
+                  name, text = segment["id"], segment["text"]
+                  last_error = None
+                  for attempt, voice in enumerate(("en-US-AndrewNeural", "en-US-JennyNeural", "en-US-GuyNeural"), 1):
+                      try:
+                          await edge_tts.Communicate(text, voice, rate="+25%").save(f"audio/{name}.mp3")
+                          last_error = None
+                          break
+                      except Exception as exc:
+                          last_error = exc
+                          await asyncio.sleep(attempt * 2)
+                  if last_error is not None:
+                      raise RuntimeError(f"Edge TTS failed for {name} after retries") from last_error
+          asyncio.run(main())
+          PY
+
+      - name: Validate HyperFrames composition
+        working-directory: hyperframes/engine
+        run: |
+          npx --yes hyperframes lint .
+          npx --yes hyperframes check .
+
+      - name: Render MP4 with HyperFrames
+        working-directory: hyperframes/engine
+        run: |
+          npx --yes hyperframes render --output output/four-stroke-engine.mp4
+
+      - name: Verify video and build contact sheet with shared checks
+        working-directory: .
+        run: |
+          python scripts/hyperframes_frame_checks.py \
+            --video hyperframes/engine/output/four-stroke-engine.mp4 \
+            --probe hyperframes/engine/output/video-probe.json \
+            --sheet hyperframes/engine/output/contact-sheet.jpg \
+            --duration 20 \
+            --times 0.5,4.5,8.5,12.5,16.5,19.5
+
+      - name: Upload video, contact sheet and diagnostics
+        uses: actions/upload-artifact@v4
+        with:
+          name: motion-hyperframes-four-stroke-engine
+          path: |
+            hyperframes/engine/output/four-stroke-engine.mp4
+            hyperframes/engine/output/contact-sheet.jpg
+            hyperframes/engine/output/video-probe.json
+            hyperframes/engine/audio/*.mp3
+          if-no-files-found: error
+          retention-days: 14

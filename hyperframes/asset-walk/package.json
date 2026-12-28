@@ -1,0 +1,9 @@
+{
+  "name": "motion-hyperframes-asset-proof",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "gsap": "3.14.2",
+    "lottie-web": "5.12.2"
+  }
+}

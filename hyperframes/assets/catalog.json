@@ -1,0 +1,263 @@
+{
+  "schema_version": 1,
+  "style": {
+    "name": "MOTION Flat Storybook",
+    "palette": {
+      "ink": "#17324D",
+      "teal": "#2F8F83",
+      "amber": "#F2B45B",
+      "cream": "#F7F1E5",
+      "coral": "#E47C63",
+      "sage": "#77B89A"
+    },
+    "outline_color": "#17324D",
+    "outline_width": 7
+  },
+  "assets": [
+    {
+      "name": "man",
+      "category": "people",
+      "tags": [
+        "person",
+        "human",
+        "male-presenting",
+        "character"
+      ],
+      "actions": [
+        "idle",
+        "walk"
+      ],
+      "size": {
+        "width": 160,
+        "height": 240
+      },
+      "anchor": [
+        80,
+        136
+      ],
+      "source": "Original MOTION asset, authored for this repository",
+      "licence": "CC0-1.0 (original work; dedicated to public domain)",
+      "approved": false
+    },
+    {
+      "name": "woman",
+      "category": "people",
+      "tags": [
+        "person",
+        "human",
+        "female-presenting",
+        "character"
+      ],
+      "actions": [
+        "idle",
+        "walk"
+      ],
+      "size": {
+        "width": 160,
+        "height": 240
+      },
+      "anchor": [
+        80,
+        151
+      ],
+      "source": "Original MOTION asset, authored for this repository",
+      "licence": "CC0-1.0 (original work; dedicated to public domain)",
+      "approved": false
+    },
+    {
+      "name": "bird",
+      "category": "animals",
+      "tags": [
+        "animal",
+        "bird",
+        "flying"
+      ],
+      "actions": [
+        "fly"
+      ],
+      "size": {
+        "width": 180,
+        "height": 120
+      },
+      "anchor": [
+        90,
+        60
+      ],
+      "source": "Original MOTION asset, authored for this repository",
+      "licence": "CC0-1.0 (original work; dedicated to public domain)",
+      "approved": false
+    },
+    {
+      "name": "tree",
+      "category": "nature",
+      "tags": [
+        "plant",
+        "tree",
+        "outdoors"
+      ],
+      "actions": [
+        "sway"
+      ],
+      "size": {
+        "width": 180,
+        "height": 240
+      },
+      "anchor": [
+        91,
+        220
+      ],
+      "source": "Original MOTION asset, authored for this repository",
+      "licence": "CC0-1.0 (original work; dedicated to public domain)",
+      "approved": false
+    },
+    {
+      "name": "sun",
+      "category": "nature",
+      "tags": [
+        "sun",
+        "day",
+        "weather"
+      ],
+      "actions": [
+        "glow"
+      ],
+      "size": {
+        "width": 180,
+        "height": 180
+      },
+      "anchor": [
+        90,
+        90
+      ],
+      "source": "Original MOTION asset, authored for this repository",
+      "licence": "CC0-1.0 (original work; dedicated to public domain)",
+      "approved": false
+    },
+    {
+      "name": "cloud",
+      "category": "weather",
+      "tags": [
+        "cloud",
+        "weather",
+        "sky"
+      ],
+      "actions": [
+        "drift"
+      ],
+      "size": {
+        "width": 200,
+        "height": 120
+      },
+      "anchor": [
+        100,
+        60
+      ],
+      "source": "Original MOTION asset, authored for this repository",
+      "licence": "CC0-1.0 (original work; dedicated to public domain)",
+      "approved": false
+    },
+    {
+      "name": "house",
+      "category": "buildings",
+      "tags": [
+        "house",
+        "home",
+        "building"
+      ],
+      "actions": [
+        "static"
+      ],
+      "size": {
+        "width": 220,
+        "height": 190
+      },
+      "anchor": [
+        110,
+        178
+      ],
+      "source": "Original MOTION asset, authored for this repository",
+      "licence": "CC0-1.0 (original work; dedicated to public domain)",
+      "approved": false
+    },
+    {
+      "name": "arrow",
+      "category": "ui",
+      "tags": [
+        "arrow",
+        "direction",
+        "pointer"
+      ],
+      "actions": [
+        "draw"
+      ],
+      "size": {
+        "width": 180,
+        "height": 90
+      },
+      "anchor": [
+        10,
+        45
+      ],
+      "source": "Original MOTION asset, authored for this repository",
+      "licence": "CC0-1.0 (original work; dedicated to public domain)",
+      "approved": false
+    },
+    {
+      "name": "label",
+      "category": "ui",
+      "tags": [
+        "label",
+        "callout",
+        "text-card"
+      ],
+      "actions": [
+        "appear"
+      ],
+      "size": {
+        "width": 240,
+        "height": 90
+      },
+      "anchor": [
+        120,
+        45
+      ],
+      "source": "Original MOTION asset, authored for this repository",
+      "licence": "CC0-1.0 (original work; dedicated to public domain)",
+      "approved": false
+    },
+    {
+      "name": "mascot-walk",
+      "category": "people",
+      "tags": [
+        "person",
+        "character",
+        "mascot",
+        "walk-cycle",
+        "pointing",
+        "lottie"
+      ],
+      "actions": [
+        "walk",
+        "stop",
+        "point"
+      ],
+      "size": {
+        "width": 1920,
+        "height": 1080
+      },
+      "anchor": [
+        764,
+        906
+      ],
+      "format": "lottie-json",
+      "file": "people/mascot-walk.json",
+      "source": "Adapted from heygen-com/hyperframes registry/blocks/lottie-character-walk/assets/mascot.json (Apache-2.0); upstream composition and registry item inspected.",
+      "source_url": "https://github.com/heygen-com/hyperframes/tree/main/registry/blocks/lottie-character-walk",
+      "license": "Apache-2.0",
+      "license_file": "licenses/HEYGEN-APACHE-2.0.txt",
+      "upstream_file_sha": "404f40494a7f7cfc9ce451476dcb6f02b36d2c06",
+      "modifications": "Mounted from local file; stage adapted to 720x1280 vertical composition; no CDN dependencies at render time.",
+      "approved": false
+    }
+  ]
+}
