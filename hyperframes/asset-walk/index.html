@@ -11,28 +11,28 @@
 <link rel="stylesheet" href="shared/labels.css">
 <style>
 #root{position:relative;width:720px;height:1280px;overflow:hidden}
-.ground{position:absolute;left:35px;right:35px;top:980px;border-top:6px solid #77b89a}
-.scene-label{position:absolute;left:48px;right:48px;top:1090px;text-align:center;color:#f7f1e5;font:24px Arial,sans-serif}
-#mascot-stage{position:absolute;left:-80px;top:300px;width:1440px;height:810px;transform:scale(.75);transform-origin:top left;pointer-events:none}
+.ground{position:absolute;left:35px;right:35px;top:970px;border-top:6px solid #77b89a}
+.scene-label{position:absolute;left:48px;right:48px;top:1080px;text-align:center;color:#f7f1e5;font:24px Arial,sans-serif}
+#mascot-stage{position:absolute;left:0;top:550px;width:720px;height:405px;transform:translateX(-180px);transform-origin:top left;pointer-events:none}
 #mascot-stage svg{overflow:visible}
 </style>
 </head>
 <body>
-<div id="root" data-composition-id="asset-walk-test" data-start="0" data-duration="10" data-width="720" data-height="1280">
+<div id="root" data-composition-id="asset-walk-test" data-start="0" data-duration="6" data-width="720" data-height="1280">
 <div class="motion-grid"></div>
 <h1 class="motion-title">CHARACTER WALK</h1>
 <div class="motion-phase" style="position:absolute;left:50px;top:210px;color:#62d8ef;font:700 20px Arial,sans-serif">REUSED · LICENSED LOTTIE ASSET</div>
 <div class="ground"></div>
-<div class="scene-label">Walks in on planted feet · stops · points to the idea</div>
+<div class="scene-label">Walks to the door on planted feet · stops</div>
 <div id="mascot-stage"></div>
 </div>
 <script src="shared/assets.js"></script>
 <script>
 (async()=>{
  const root=document.querySelector("#root"),tl=gsap.timeline({paused:true});
- await MotionAssets.add(tl,{name:"tree",x:55,y:820,size:100,facing:"right",action:"sway",start:0,duration:10,container:root,preview:true});
- await MotionAssets.add(tl,{name:"house",x:540,y:820,size:145,facing:"right",action:"static",start:0,duration:10,container:root,preview:true});
- await MotionAssets.add(tl,{name:"bird",x:30,y:420,size:90,facing:"right",action:"fly",start:1,duration:7,container:root,preview:true});
+ await MotionAssets.add(tl,{name:"tree",x:45,y:790,size:110,facing:"right",action:"sway",start:0,duration:6,container:root,preview:true});
+ await MotionAssets.add(tl,{name:"house",x:530,y:780,size:160,facing:"right",action:"static",start:0,duration:6,container:root,preview:true});
+ await MotionAssets.add(tl,{name:"bird",x:40,y:390,size:90,facing:"right",action:"fly",start:0,duration:6,container:root,preview:true});
  const mascot=lottie.loadAnimation({
    container:document.querySelector("#mascot-stage"),
    renderer:"svg",loop:false,autoplay:false,
@@ -40,7 +40,7 @@
  });
  window.__hfLottie=window.__hfLottie||[];
  window.__hfLottie.push(mascot);
- tl.fromTo(document.querySelector(".scene-label"),{autoAlpha:0,y:12},{autoAlpha:1,y:0,duration:.5},8.2);
+ tl.fromTo(document.querySelector(".scene-label"),{autoAlpha:0,y:12},{autoAlpha:1,y:0,duration:.5},5.5);
  window.__timelines=window.__timelines||{};
  window.__timelines["asset-walk-test"]=tl;
  if(typeof window.__hfForceTimelineRebind==="function")window.__hfForceTimelineRebind();
