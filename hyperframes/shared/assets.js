@@ -33,7 +33,8 @@ function animate(tl,asset,action,start,duration){
      const node=part(id);
      // Each articulated SVG group is translated to its anatomical joint:
      // arms at shoulder, legs at hip. Rotate around that local (0,0) origin.
-     gsap.set(node,{svgOrigin:"0 0",transformOrigin:"0px 0px"});
+     const pivots={leftLeg:"65 136",rightLeg:"95 136",leftArm:"50 72",rightArm:"110 72"};
+     gsap.set(node,{svgOrigin:pivots[id]});
      const offset=phase?cycle/2:0;
      tl.fromTo(node,{rotation:amplitude*Math.sin((offset/cycle)*Math.PI*2)},
        {keyframes:[
@@ -102,8 +103,8 @@ async function add(timeline,options){
  if(facing==="left")wrapper.style.transform="scaleX(-1)";else required(facing==="right","Asset facing must be 'left' or 'right'.");
  const actual=wrapper.querySelector("svg");actual.dataset.prefix=prefix;
  if(entry.approved===true)wrapper.dataset.approved="true";else wrapper.dataset.approved="false";
- if(action==="walk"||action==="idle"){
-   ["leftArm","rightArm","leftLeg","rightLeg"].forEach(id=>{const n=wrapper.querySelector("#"+prefix+"_"+id);if(n)gsap.set(n,{transformOrigin:"50% 0%"});});
+ if(action==="idle"){
+   ["leftArm","rightArm"].forEach(id=>{const n=wrapper.querySelector("#"+prefix+"_"+id);if(n)gsap.set(n,{svgOrigin:id==="leftArm"?"50 72":"110 72"});});
  }
  if(action==="sway")gsap.set(wrapper.querySelector("#"+prefix+"_canopy"),{transformOrigin:"50% 100%"});
  if(action==="fly")gsap.set(wrapper.querySelector("#"+prefix+"_wing"),{transformOrigin:"10% 80%"});
