@@ -38,6 +38,10 @@ jobs:
         working-directory: hyperframes/engine
         run: npm install --no-audit --no-fund
 
+      - name: Stage shared HyperFrames runtime
+        working-directory: hyperframes/engine
+        run: cp -R ../shared shared
+
       - name: Install render verification dependencies
         run: python -m pip install --disable-pip-version-check edge-tts pillow
 
