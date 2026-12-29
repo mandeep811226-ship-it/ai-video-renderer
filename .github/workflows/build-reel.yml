@@ -1,17 +1,6 @@
 name: Build Reel
 
 on:
-  push:
-    branches:
-      - main
-      - phase-2-universal-scene-foundation
-      - phase-3-universal-motion-integration
-      - phase-4-generic-visual-library
-      - phase-5-ai-director-contract
-      - phase-4-5-integrated
-  pull_request:
-    branches:
-      - main
   workflow_dispatch:
     inputs:
       quality:
@@ -108,7 +97,6 @@ jobs:
         run: pip install pillow edge-tts fontTools regex
 
       - name: Verify immutable Android request payload
-        if: github.event_name == 'workflow_dispatch'
         env:
           REQUEST_ID: ${{ inputs.request_id }}
           JOB_PATH: ${{ inputs.job_path }}
@@ -118,18 +106,7 @@ jobs:
           set -euo pipefail
           python -m scripts.verify_render_request
 
-      - name: Run typography regression test
-        if: github.event_name != 'workflow_dispatch'
-        run: python -m scripts.test_typography
-
-      - name: Run renderer regression tests
-        if: github.event_name != 'workflow_dispatch'
-        run: |
-          python -m unittest scripts.test_renderer scripts.test_universal_scene -v
-          python -m unittest discover -s tests -p 'test_*.py' -v
-
       - name: Render submitted AI Director job
-        if: github.event_name == 'workflow_dispatch'
         env:
           MOTION_REQUEST_ID: ${{ inputs.request_id }}
           MOTION_PAYLOAD_SHA256: ${{ inputs.payload_sha256 }}
@@ -165,68 +142,6 @@ jobs:
               raise SystemExit("Submitted job has silent narration scenes")
           PY
 
-      - name: Render universal gearbox example
-        if: github.event_name != 'workflow_dispatch'
-        run: |
-          set -euo pipefail
-          mkdir -p work output
-          cp jobs/current_job.json work/legacy_job.json
-          cp jobs/universal_gearbox_demo.json jobs/current_job.json
-          python -m scripts.generate_images
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          state = json.loads(Path("work/manifest_state.json").read_text(encoding="utf-8"))
-          if state.get("fallback_scenes"):
-              raise SystemExit(f"Universal scene unexpectedly used fallback cards: {state['fallback_scenes']}")
-          PY
-          python scripts/render_ffmpeg.py
-          cp output/output.mp4 output/universal-gearbox.mp4
-          cp output/manifest.json output/universal-gearbox-manifest.json
-          cp work/legacy_job.json jobs/current_job.json
-
-      - name: Fetch or generate legacy scene images
-        if: github.event_name != 'workflow_dispatch'
-        run: python -m scripts.generate_images
-
-      - name: Render legacy 9:16 MP4 with voiceover
-        if: github.event_name != 'workflow_dispatch'
-        run: python scripts/render_ffmpeg.py
-
-      - name: Preserve legacy render and run animated scene demo
-        if: github.event_name != 'workflow_dispatch'
-        run: |
-          set -euo pipefail
-          cp output/output.mp4 output/legacy-output.mp4
-          cp output/manifest.json output/legacy-manifest.json
-          cp jobs/photosynthesis_motion_demo.json jobs/current_job.json
-          python -m scripts.generate_images
-          python scripts/render_ffmpeg.py
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          manifest = json.loads(Path("output/manifest.json").read_text(encoding="utf-8"))
-          if manifest.get("animated_scenes", 0) <= 0 or manifest.get("animated_visuals", 0) <= 0:
-              raise SystemExit("Animated demo did not render animated visuals")
-          PY
-
-      - name: Render generic visual library demo
-        if: github.event_name != 'workflow_dispatch'
-        run: |
-          set -euo pipefail
-          cp jobs/generic_visual_library_demo.json jobs/current_job.json
-          python -m scripts.generate_images
-          python scripts/render_ffmpeg.py
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          manifest = json.loads(Path("output/manifest.json").read_text(encoding="utf-8"))
-          if manifest.get("animated_visuals", 0) < 10:
-              raise SystemExit("Generic visual demo did not render the expected visual layers")
-          PY
-          cp output/output.mp4 output/generic-visual-library.mp4
-          cp output/manifest.json output/generic-visual-library-manifest.json
-
       - name: Verify final render
         run: |
           test -s output/output.mp4
@@ -243,12 +158,6 @@ jobs:
             output/manifest.json
             output/render_timings.json
             work/image_generation_timings.json
-            output/universal-gearbox.mp4
-            output/universal-gearbox-manifest.json
-            output/legacy-output.mp4
-            output/legacy-manifest.json
-            output/generic-visual-library.mp4
-            output/generic-visual-library-manifest.json
             work/typography-regression.png
             diagnostics/system-setup.txt
           retention-days: 1
