@@ -1,6 +1,6 @@
 # MOTION Stage 1 — Architecture and Cleanup Audit
 
-**Status:** Audit complete; cleanup changes not yet applied  
+**Status:** Stage 1 cleanup applied; residual-file classification and regression verification completed on the working branch  
 **Scope:** `ai-video-renderer` and `ai-video-studio-app` default branches as inspected on 2026-12-29  
 **Working branch:** `stage-1/architecture-cleanup`  
 **Rule:** Preserve existing render behaviour. No destructive deletion, bulk rename, dependency upgrade, merge, or production integration in this audit.
@@ -68,11 +68,11 @@ The Android app should remain a thin project client. Do not move media discovery
 | `assets/registry.json` | Existing asset registry | Keep | `assets/registry.json` |
 | `hyperframes/assets/` | Reusable SVG/Lottie-style assets, catalogue and licence records | Keep; audit each asset and approval status | `assets/library/` (future) |
 | `hyperframes/shared/` | Shared CSS/JS runtime helpers | Keep while HyperFrames projects depend on it | `assets/runtimes/hyperframes/shared/` |
-| `hyperframes/templates/` | Reusable HyperFrames template | Keep as prototype until adapted and tested | `assets/templates/hyperframes/` |
-| `hyperframes/engine/` | Four-stroke engine demo project | Archive candidate only after evidence and output retained | `archive/experiments/hyperframes-engine/` |
-| `hyperframes/asset-preview/` | Asset library preview project | Archive candidate; currently used by asset batch workflow | `archive/experiments/asset-preview/` |
-| `hyperframes/asset-walk/` | Character walk experiment | Keep isolated; mascot walk is not approved | `archive/experiments/asset-walk/` |
-| `prototypes/a3/browser/` | Three.js/Playwright benchmark prototype | Archive candidate; retain benchmark evidence | `archive/experiments/a3-browser/` |
+| `hyperframes/templates/` | Template documentation and retained licence provenance; the iteration-loop composition is archived | Keep documentation accurate; preserve licence record | `assets/templates/hyperframes/` (future) |
+| `hyperframes/engine/` | Four-stroke engine demo project | Archived with its workflow; retained as experiment evidence | `archive/experiments/hyperframes-engine/` |
+| `hyperframes/asset-preview/` | Asset library preview project | Archived with its workflow; retained for reference | `archive/experiments/asset-preview/` |
+| `hyperframes/asset-walk/` | Character walk experiment | Archived with its workflow; mascot walk remains unapproved | `archive/experiments/asset-walk/` |
+| `prototypes/a3/browser/` | Three.js/Playwright benchmark prototype | Archived; benchmark evidence remains under `benchmarks/a3/` | `archive/experiments/a3-browser/` |
 | `benchmarks/a3/` | Benchmark scenes, manifest and results template | Keep as evidence; do not delete with prototype | `benchmarks/a3/` |
 | `jobs/current_job.json` | Active renderer input and workflow staging destination | Keep; not obsolete | `jobs/current_job.json` until Stage 2 |
 | `jobs/*.json` demos | Workflow regression/demo inputs | Keep until workflow tests are redesigned | `jobs/examples/` (future) |
@@ -94,7 +94,7 @@ The Android app should remain a thin project client. Do not move media discovery
 - `.github/workflows/build-reel.yml` is the main renderer workflow. It tests and renders the legacy path, universal gearbox demo, animated demo and generic visual demo. It also handles Android workflow-dispatch requests and publishes the artifact consumed by the app.
 - `ai-video-studio-app/.github/workflows/build-apk.yml` remains the Android build workflow.
 
-### Experimental workflows — archive candidates, not deletions
+### Experimental workflows — archived and disabled
 
 | Workflow | References | Decision |
 |---|---|---|
@@ -103,7 +103,7 @@ The Android app should remain a thin project client. Do not move media discovery
 | `hyperframes-engine.yml` | `hyperframes/engine/`, `hyperframes/shared/`, `scripts/hyperframes_frame_checks.py` | Keep as isolated experiment until output and reusable components are assessed |
 | `hyperframes-reuse-template.yml` | `hyperframes/templates/iteration-loop/` | Keep as a template experiment until the reusable pattern is extracted |
 
-Do not remove a directory while a workflow still references it. Do not remove the shared HyperFrames helpers while any remaining project uses them.
+The four workflows below have been moved out of `.github/workflows/` into `archive/experiments/workflows/`. They are preserved but are no longer active GitHub Actions workflows. `hyperframes/shared/` and `hyperframes/assets/` remain retained for future reuse and provenance.
 
 ## 5. Android-to-renderer contract map
 
@@ -207,7 +207,7 @@ Do not create all modules in advance. Add each file only when its owning Stage i
 - Asset registry, provenance and licence files.
 - Existing research and audit records.
 
-### Archive together after final reference and output checks
+### Archived together (completed)
 
 1. `prototypes/a3/browser/` with `.github/workflows/a3-browser-prototype.yml`.
 2. `hyperframes/asset-preview/` and `hyperframes/asset-walk/` with `.github/workflows/hyperframes-assets-batch-1.yml`.
@@ -245,11 +245,11 @@ Move Python modules in small groups with compatibility imports or wrappers. Upda
 - [x] Map core files to future modules.
 - [x] Identify contract fragmentation and compatibility requirements.
 - [x] Produce exact keep/archive/consolidate/move recommendations.
-- [ ] Obtain approval for the exact archive/move list.
-- [ ] Apply approved cleanup in a separate, reviewable change.
-- [ ] Run regression tests and inspect a real MP4 before closing Stage 1.
+- [x] Obtain approval for the exact archive/move list (user approved the four groups on 2026-12-29).
+- [x] Apply the approved archive in a separate, reviewable change; no permanent deletion.
+- [x] Run renderer regression/demo workflow on the final Stage 1 branch head and inspect the resulting MP4 and manifest.
 
-**Stage 1 audit result:** Architecture and dependency map are documented. Actual file cleanup remains pending user approval of exact paths. Stage 2 must not begin until Stage 1 cleanup and its regression checks are accepted.
+**Stage 1 audit result:** The approved experimental projects and workflows are archived, the production renderer path is preserved, and final-branch CI plus MP4/manifest inspection passed. No production renderer or Android implementation was changed. Stage 1 does not claim that every historical document or every archived experiment is useless; residual items are classified in Section 12. Stage 2 remains a separate next step and is not started by this PR.
 
 
 ## 11. Stage 1 archive execution
@@ -284,4 +284,35 @@ The following were deliberately retained:
 
 No files were permanently deleted. No production renderer code, Android code, dependency versions or main-branch files were changed.
 
-**Verification still required:** run the renderer's production workflow and regression tests from this branch, confirm the four archived workflows are no longer active, and inspect the retained production render artifact. Stage 1 is not closed until these checks pass.
+**Verification completed:** final-head CI run `52416071942` passed the active `build-reel` regression/demo path. The run produced a non-empty MP4 and manifest; inspection confirmed 720×1280, 30 fps, 15.2 seconds, AAC audio, `has_audio: true`, approximately -14.5 LUFS, no warnings, no fallback scenes and no missing glyphs. The four archived workflow files are outside `.github/workflows/`. This was a push/PR regression run, not a `workflow_dispatch` Android request test; the latter remains an explicit unverified acceptance gate.
+
+
+## 12. Residual-file audit and disposition
+
+The remaining files were checked against the current branch tree, the active production workflow, archived workflow references, project documentation and asset provenance. Disposition is conservative: no file is deleted merely because it is old or not currently imported.
+
+| Item | Disposition | Evidence / reason |
+|---|---|---|
+| `scripts/hyperframes_frame_checks.py` | ARCHIVE with HyperFrames engine experiment | Its only identified workflow caller is the archived `hyperframes-engine.yml`; active `build-reel.yml` does not call it. Preserve as reusable experiment QA code, not active production code. |
+| `scripts/validate_hyperframes_timing.py` | ARCHIVE with HyperFrames engine experiment | Hard-codes `hyperframes/engine/index.html`, now moved under `archive/experiments/hyperframes-engine/`; it is stale at its active path. |
+| `hyperframes/templates/README.md` | KEEP, reconcile wording | The template composition is archived, but the README and MIT notice preserve reuse policy/provenance. The README must state no active template currently exists. |
+| `hyperframes/templates/licenses/HYPERFRAMES-MOTION-LIBRARY-MIT.txt` | KEEP | Required upstream licence/provenance record for the archived iteration-loop adaptation. |
+| `hyperframes/assets/ROADMAP.md` | KEEP | Defines the future asset inventory and explicitly distinguishes planned batches from implemented/unapproved assets. Not production code. |
+| `hyperframes/assets/USAGE.md` | KEEP | Documents the retained asset loader API, repository-relative paths, supported actions and approval gates. |
+| `hyperframes/REUSE_CATALOG.md` | KEEP | Tracks candidate/adopted upstream reuse and file-level licence gates; distinct from the general source reuse index. |
+| `docs/REUSE_INDEX.md` | KEEP | Broader source-repository reuse findings; not a duplicate of the in-repository template/asset catalogue. |
+| `docs/OPEN_SOURCE_ANIMATION_RESEARCH.md` | KEEP | Historical source research record; consolidate only after preserving citations and decisions. |
+| `docs/SOURCE_CODE_AUDIT_LOG.md` | KEEP | Records pinned upstream commits, inspected files and audit limitations; not safe to delete. |
+| `docs/ARCHITECTURE_AND_MIGRATION_PLAN.md` | KEEP | Contains broader target architecture and migration constraints; reconcile as Stage 2 design work, not Stage 1 cleanup. |
+| `PROJECT_STATUS.md` | KEEP / CONSOLIDATE LATER | Working status ledger includes legacy phase evidence and explicit open acceptance gates. It overlaps with research documents but is not a disposable duplicate. |
+| `hyperframes/shared/` and `hyperframes/assets/` | KEEP | Retained runtime helpers, SVG assets, catalogue and licence/provenance data. Archived workflows are disabled, but these files remain useful source material for later asset/engine work. |
+| `benchmarks/a3/` | KEEP | Benchmark inputs and evidence are deliberately separate from the archived browser prototype. |
+| `jobs/current_job.json`, schemas, fixtures, tests and core renderer scripts | KEEP | Active workflow staging input and regression/compatibility surface. |
+
+### Final cleanup boundary
+
+- No production Python renderer module, test, schema, job fixture, Android integration file or main workflow was removed.
+- No dependencies or versions were changed.
+- No remaining file is classified DELETE. The evidence supports archiving two stale HyperFrames helper scripts; it does not support permanent deletion of the historical documentation, licence records, reusable assets or regression fixtures.
+- The archived HyperFrames helper scripts remain preserved with the archived engine project. Their archived workflow references are historical and are not expected to run from the active repository paths.
+- A complete proof that every line of every historical research document is still useful is not possible or necessary for Stage 1. Their retention is deliberate because they contain provenance and decisions that future stages depend on.
