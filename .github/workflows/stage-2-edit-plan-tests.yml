@@ -1,7 +1,6 @@
 name: Stage 2 — Edit Plan Tests
 
 on:
-  push:
   workflow_dispatch:
 
 permissions:
