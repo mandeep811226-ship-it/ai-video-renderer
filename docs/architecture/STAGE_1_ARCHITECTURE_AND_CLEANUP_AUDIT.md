@@ -1,0 +1,252 @@
+# MOTION Stage 1 — Architecture and Cleanup Audit
+
+**Status:** Audit complete; cleanup changes not yet applied  
+**Scope:** `ai-video-renderer` and `ai-video-studio-app` default branches as inspected on 2026-12-29  
+**Working branch:** `stage-1/architecture-cleanup`  
+**Rule:** Preserve existing render behaviour. No destructive deletion, bulk rename, dependency upgrade, merge, or production integration in this audit.
+
+## 1. Executive decision
+
+MOTION should remain a Python + Pillow + FFmpeg renderer controlled by the existing Kotlin Android app. The next architecture should separate responsibilities, but the current scripts must not be moved until import paths, workflow references, request handling, and tests are migrated together.
+
+The highest-risk issue is not a lack of folders. It is contract fragmentation:
+
+- The legacy AI Director contract describes a small, fixed visual vocabulary and scene structure.
+- The universal scene contract supports a different element-based representation.
+- `motion_scene_contract.py` defines a richer engine-neutral scene representation, but its integration with the current job pipeline must be established before treating it as the canonical contract.
+- The Android `AiRouter.kt` contains a parallel Kotlin-side validation layer.
+
+Stage 1 therefore recommends one future project/edit-plan contract in Stage 2, with explicit adapters for the existing formats. Stage 1 does not implement that new contract.
+
+## 2. Repositories and current boundaries
+
+### Renderer
+
+Repository: `mandeep811226-ship-it/ai-video-renderer`
+
+The inspected `main` tree contains 114 entries (files and directories). Its production path is currently centred on:
+
+1. `jobs/current_job.json` or an immutable request under `jobs/requests/`
+2. `scripts/verify_render_request.py` for Android request verification
+3. `scripts/generate_images.py` for scene validation and image/frame preparation
+4. `scripts/motion_engine.py` for animated visuals
+5. `scripts/render_ffmpeg.py` for narration, clip assembly, audio verification and MP4 output
+6. `.github/workflows/build-reel.yml` for orchestration and artifact upload
+
+The workflow also runs legacy, universal-scene, animated-scene and generic-visual demos on non-dispatch events. Those fixtures are active regression coverage, not disposable clutter.
+
+### Android app
+
+Repository: `mandeep811226-ship-it/ai-video-studio-app`
+
+The inspected `main` tree contains the Android app, build workflow and branding. The current boundary is:
+
+- `StudioScreen.kt`: user interface and render state.
+- `AiRouter.kt`: AI request and current plan validation.
+- `GitHubRenderClient.kt`: creates immutable request branches, writes request JSON, dispatches the renderer workflow, polls the run, downloads and verifies artifacts.
+- `KeyVault.kt`: API key and export configuration.
+- `ExportHelper.kt`: Android export handling.
+- `EventLogger.kt`: operational logging.
+- `.github/workflows/build-apk.yml`: APK build.
+
+The Android app should remain a thin project client. Do not move media discovery, orchestration, or renderer logic into the Android UI.
+
+## 3. Current renderer file map and decisions
+
+| Current path | Current role / evidence | Stage 1 decision | Target location |
+|---|---|---|---|
+| `scripts/motion_engine.py` | Imported by image generation and renderer; renders animated visuals | Keep; migrate only with import compatibility | `engine/motion/motion_engine.py` |
+| `scripts/motion_rules.py` | Motion functions used by motion engine | Keep | `engine/motion/motion_rules.py` |
+| `scripts/typography.py` | Font resolver used by renderer and tests | Keep | `engine/visuals/typography.py` |
+| `scripts/universal_scene.py` | Universal scene validation and Pillow drawing; called by image generation and FFmpeg path | Keep; backward-compatible adapter required | `engine/visuals/universal_scene.py` |
+| `scripts/generate_images.py` | Validates job, creates scene visuals and manifest state | Keep; later split orchestration from drawing | `engine/pipeline/prepare_job.py` |
+| `scripts/render_ffmpeg.py` | Reads current job, creates narration, assembles clips and final video | Keep; later split audio/render/export | `engine/render/render_ffmpeg.py` |
+| `scripts/verify_render_request.py` | Verifies request UUID, path, digest and quality; copies payload to current job | Keep; request boundary is production-critical | `app/jobs/verify_request.py` |
+| `scripts/ai_director_contract.py` | Validates current Director JSON | Keep for legacy compatibility; future adapter | `contracts/adapters/legacy_director.py` |
+| `scripts/motion_scene_contract.py` | Defines engine-neutral scene v1 and legacy translation | Keep; classify as experimental/parallel until integration is proven | `contracts/scene_v1.py` |
+| `schemas/scene-v1.schema.json` | Universal scene JSON schema | Keep; do not overwrite | `schemas/scene-v1.schema.json` |
+| `assets/registry.json` | Existing asset registry | Keep | `assets/registry.json` |
+| `hyperframes/assets/` | Reusable SVG/Lottie-style assets, catalogue and licence records | Keep; audit each asset and approval status | `assets/library/` (future) |
+| `hyperframes/shared/` | Shared CSS/JS runtime helpers | Keep while HyperFrames projects depend on it | `assets/runtimes/hyperframes/shared/` |
+| `hyperframes/templates/` | Reusable HyperFrames template | Keep as prototype until adapted and tested | `assets/templates/hyperframes/` |
+| `hyperframes/engine/` | Four-stroke engine demo project | Archive candidate only after evidence and output retained | `archive/experiments/hyperframes-engine/` |
+| `hyperframes/asset-preview/` | Asset library preview project | Archive candidate; currently used by asset batch workflow | `archive/experiments/asset-preview/` |
+| `hyperframes/asset-walk/` | Character walk experiment | Keep isolated; mascot walk is not approved | `archive/experiments/asset-walk/` |
+| `prototypes/a3/browser/` | Three.js/Playwright benchmark prototype | Archive candidate; retain benchmark evidence | `archive/experiments/a3-browser/` |
+| `benchmarks/a3/` | Benchmark scenes, manifest and results template | Keep as evidence; do not delete with prototype | `benchmarks/a3/` |
+| `jobs/current_job.json` | Active renderer input and workflow staging destination | Keep; not obsolete | `jobs/current_job.json` until Stage 2 |
+| `jobs/*.json` demos | Workflow regression/demo inputs | Keep until workflow tests are redesigned | `jobs/examples/` (future) |
+| `fixtures/` | Scene contract fixture | Keep | `tests/fixtures/` (future) |
+| `tests/`, `scripts/test_*.py` | Regression coverage | Keep; later consolidate test discovery | `tests/` |
+| `docs/REUSE_INDEX.md` | Existing source reuse index | Keep; do not repeat old repository audit | `docs/research/REUSE_INDEX.md` (future) |
+| `docs/OPEN_SOURCE_ANIMATION_RESEARCH.md` | Earlier source research | Keep as historical record | `docs/research/` |
+| `docs/SOURCE_CODE_AUDIT_LOG.md` | Existing source audit log | Keep as historical record; avoid duplicating | `docs/research/` |
+| `PROJECT_STATUS.md` | Large status/history document | Consolidation candidate, not deletion | `docs/operations/PROJECT_STATUS.md` |
+| `docs/ARCHITECTURE_AND_MIGRATION_PLAN.md` | Existing architecture plan | Reconcile with this architecture before replacing | `docs/architecture/` |
+| `README.md` | Current minimal README | Replace later with a concise project entry point | `README.md` |
+
+**Important:** target paths are proposed. No moves or renames have been made. Paths marked “archive candidate” are not approved deletions.
+
+## 4. Workflow dependency audit
+
+### Keep as core
+
+- `.github/workflows/build-reel.yml` is the main renderer workflow. It tests and renders the legacy path, universal gearbox demo, animated demo and generic visual demo. It also handles Android workflow-dispatch requests and publishes the artifact consumed by the app.
+- `ai-video-studio-app/.github/workflows/build-apk.yml` remains the Android build workflow.
+
+### Experimental workflows — archive candidates, not deletions
+
+| Workflow | References | Decision |
+|---|---|---|
+| `a3-browser-prototype.yml` | `prototypes/a3/browser/` | Keep until benchmark results and any useful renderer patterns are preserved; then disable/archive together |
+| `hyperframes-assets-batch-1.yml` | `hyperframes/asset-preview/`, `hyperframes/asset-walk/`, `hyperframes/shared/`, `hyperframes/assets/` | Keep while asset verification is useful; archive workflow and demo projects as one unit |
+| `hyperframes-engine.yml` | `hyperframes/engine/`, `hyperframes/shared/`, `scripts/hyperframes_frame_checks.py` | Keep as isolated experiment until output and reusable components are assessed |
+| `hyperframes-reuse-template.yml` | `hyperframes/templates/iteration-loop/` | Keep as a template experiment until the reusable pattern is extracted |
+
+Do not remove a directory while a workflow still references it. Do not remove the shared HyperFrames helpers while any remaining project uses them.
+
+## 5. Android-to-renderer contract map
+
+Current request flow:
+
+1. Android builds a JSON job and calculates SHA-256.
+2. `GitHubRenderClient.createRenderRequest()` creates a unique request branch and writes `jobs/requests/{uuid}.json`.
+3. `dispatchBuildReel()` starts `build-reel.yml` with request ID, path, quality and digest.
+4. `verify_render_request.py` verifies identity, exact path, digest and quality.
+5. Verified payload is copied to `jobs/current_job.json`.
+6. Existing Python generation and FFmpeg scripts render it.
+7. Android downloads the artifact and checks request ID, digest and workflow run ID before export.
+
+This boundary must be preserved throughout Stage 1. The temporary `jobs/current_job.json` staging mechanism is not dead code: both renderer scripts currently read it. A later change may replace it with an explicit job path, but only after an end-to-end compatibility test.
+
+## 6. Contract decisions for the next stages
+
+Do not create another competing contract in Stage 1.
+
+| Existing contract | Current purpose | Decision |
+|---|---|---|
+| `AI_DIRECTOR_CONTRACT.md` + `scripts/ai_director_contract.py` | Legacy Director JSON validation | Preserve as legacy input contract |
+| `UNIVERSAL_SCENE_SCHEMA.md` + `schemas/scene-v1.schema.json` + `scripts/universal_scene.py` | Basic element-based scene | Preserve as scene-v1 |
+| `scripts/motion_scene_contract.py` | Richer engine-neutral scene structure | Keep isolated pending integration proof |
+| Android `AiRouter.kt` validation | Client-side validation | Keep aligned with backend; avoid duplicating business rules long term |
+
+Stage 2 should define `edit-plan-v1` as the project-level canonical contract, with explicit adapters for existing legacy and universal scene inputs. Scene-level schemas can remain specialised payloads referenced by the edit plan. The renderer must reject unsupported features explicitly rather than silently degrade them.
+
+## 7. Proposed target structure
+
+This is the destination after staged migration, not a request to create empty folders now.
+
+```text
+ai-video-renderer/
+├── app/
+│   └── jobs/
+│       └── request_handler.py
+├── contracts/
+│   ├── edit_plan.py
+│   ├── scene_v1.py
+│   └── adapters/
+│       ├── legacy_director.py
+│       └── universal_scene.py
+├── director/
+│   ├── director.py
+│   ├── prompts/
+│   ├── agents/
+│   ├── skills/
+│   └── tools/
+├── media/
+│   ├── analysis/
+│   ├── discovery/
+│   ├── providers/
+│   ├── rights/
+│   └── library/
+├── editing/
+│   ├── timeline.py
+│   ├── operations.py
+│   ├── transitions.py
+│   └── captions.py
+├── engine/
+│   ├── motion/
+│   ├── visuals/
+│   ├── audio/
+│   └── render/
+├── qa/
+├── schemas/
+├── assets/
+│   ├── library/
+│   ├── templates/
+│   ├── fonts/
+│   └── audio/
+├── jobs/
+│   ├── requests/
+│   └── examples/
+├── tests/
+│   ├── contracts/
+│   ├── engine/
+│   ├── pipeline/
+│   └── fixtures/
+├── benchmarks/
+├── archive/
+│   └── experiments/
+└── docs/
+    ├── architecture/
+    ├── contracts/
+    ├── research/
+    └── operations/
+```
+
+Do not create all modules in advance. Add each file only when its owning Stage introduces working behaviour.
+
+## 8. Exact cleanup proposal
+
+### Keep
+
+- Core Python renderer scripts and all current tests.
+- Main renderer and Android workflows.
+- Request verification and request payload handling.
+- Scene schemas and existing demo jobs while they are part of regression coverage.
+- Asset registry, provenance and licence files.
+- Existing research and audit records.
+
+### Archive together after final reference and output checks
+
+1. `prototypes/a3/browser/` with `.github/workflows/a3-browser-prototype.yml`.
+2. `hyperframes/asset-preview/` and `hyperframes/asset-walk/` with `.github/workflows/hyperframes-assets-batch-1.yml`.
+3. `hyperframes/engine/` with `.github/workflows/hyperframes-engine.yml`.
+4. `hyperframes/templates/iteration-loop/` with `.github/workflows/hyperframes-reuse-template.yml`.
+
+Retain benchmark evidence, reusable source, licence files and asset provenance. The mascot walk remains unapproved and must not be promoted to the production asset library.
+
+### Consolidate later, not delete
+
+- Historical status and architecture documents.
+- Research indexes and source audit logs.
+- Repeated setup/usage documentation after checking all links and references.
+
+### Rename/move later
+
+Move Python modules in small groups with compatibility imports or wrappers. Update tests, workflows and Android assumptions in the same change. Do not rename `jobs/current_job.json` until request handling no longer depends on it.
+
+## 9. Risks and unresolved checks
+
+1. The repository has multiple scene contracts and duplicated validation between Kotlin and Python. This is the main architectural risk.
+2. `build-reel.yml` has a broad regression/demo path as well as the Android dispatch path. Cleanup must preserve both until equivalent tests exist.
+3. HyperFrames experiments are wired to branch-specific and manual workflows. They are isolated, but not proven useless.
+4. The A3 prototype has its own Playwright/Three.js toolchain. Its code is not part of the production Python render path; its benchmark findings may still be useful.
+5. `jobs/current_job.json` is an active staging file and must not be deleted.
+6. `motion_scene_contract.py` needs an explicit integration decision before it is merged into the canonical contract.
+7. No complete local build/test execution was performed as part of this remote repository audit. The document records static tree and source/workflow inspection, not a verified green build.
+8. The Android app's current UI and render client are tightly coupled in a relatively large `StudioScreen.kt`; splitting that is not Stage 1 cleanup and should be done only when a later stage requires it.
+
+## 10. Stage 1 completion checklist
+
+- [x] Inspect current renderer and Android repository trees.
+- [x] Identify current production render path.
+- [x] Identify workflow dependencies for experimental directories.
+- [x] Map core files to future modules.
+- [x] Identify contract fragmentation and compatibility requirements.
+- [x] Produce exact keep/archive/consolidate/move recommendations.
+- [ ] Obtain approval for the exact archive/move list.
+- [ ] Apply approved cleanup in a separate, reviewable change.
+- [ ] Run regression tests and inspect a real MP4 before closing Stage 1.
+
+**Stage 1 audit result:** Architecture and dependency map are documented. Actual file cleanup remains pending user approval of exact paths. Stage 2 must not begin until Stage 1 cleanup and its regression checks are accepted.
