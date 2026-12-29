@@ -529,6 +529,17 @@ def _background(width: int, height: int) -> Image.Image:
     return strip.resize((width, height))
 
 
+try:
+    from scripts.camera_motion import camera_pose, transform_visual
+except ModuleNotFoundError:
+    from camera_motion import camera_pose, transform_visual
+
+def _camera_adjusted_visual(scene: dict, visual: dict, t: float) -> dict:
+    camera = scene.get("camera")
+    if not camera:
+        return visual
+    return transform_visual(visual, camera_pose(camera, t))
+
 def render_frame(scene: dict, t: float, duration: float, width: int,
                  height: int, scene_id: int) -> Image.Image:
     base = _background(width, height).copy()
@@ -544,7 +555,8 @@ def render_frame(scene: dict, t: float, duration: float, width: int,
     subtitle_font = _font(max(16, int(width*.032)), False)
     title = str(scene.get("title") or "").strip()
     for visual in sorted(scene.get("visuals", []), key=lambda v: float(v.get("start", 0))):
-        _draw_visual(draw, visual, t, width, height, visual_font, scene_id)
+        camera_visual = _camera_adjusted_visual(scene, visual, t)
+        _draw_visual(draw, camera_visual, t, width, height, visual_font, scene_id)
     _draw_callouts(draw, scene.get("callouts", []), t, width, height, subtitle_font, scene_id)
     # Reserve a clean title band above the moving objects; title is composited last
     # so the sun glow or any other visual layer cannot obscure the headline.

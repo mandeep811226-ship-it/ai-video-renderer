@@ -233,6 +233,19 @@ jobs:
           cp output/output.mp4 output/generic-visual-library.mp4
           cp output/manifest.json output/generic-visual-library-manifest.json
 
+      - name: Render camera parallax QA samples (9:16 and 16:9)
+        if: github.event_name != 'workflow_dispatch'
+        run: |
+          set -euo pipefail
+          python -m scripts.render_camera_parallax_qa
+          for sample in output/camera-parallax-9x16.mp4 output/camera-parallax-16x9.mp4; do
+            test -s "$sample"
+            ffprobe -v error -select_streams v:0 -show_entries stream=codec_type -of csv=p=0 "$sample" | grep -q video
+          done
+          test -s output/camera-parallax-9x16-midpoint.png
+          test -s output/camera-parallax-16x9-midpoint.png
+          test -s output/camera-parallax-qa.json
+
       - name: Verify final render
         run: |
           test -s output/output.mp4
@@ -255,6 +268,11 @@ jobs:
             output/legacy-manifest.json
             output/generic-visual-library.mp4
             output/generic-visual-library-manifest.json
+            output/camera-parallax-9x16.mp4
+            output/camera-parallax-9x16-midpoint.png
+            output/camera-parallax-16x9.mp4
+            output/camera-parallax-16x9-midpoint.png
+            output/camera-parallax-qa.json
             work/typography-regression.png
             diagnostics/system-setup.txt
           retention-days: 1
