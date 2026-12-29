@@ -84,6 +84,9 @@ def compile_supported_subset(plan: dict, root: Path = ROOT) -> tuple[list[dict],
             video = next((s for s in metadata.get("streams", []) if s.get("codec_type") == "video"), None)
             if video is None:
                 raise ValueError(f"media_id {media['media_id']} has no video stream")
+            selected_duration = clip["source_out_sec"] - clip["source_in_sec"]
+            if abs(clip["duration_sec"] - selected_duration) > .001:
+                raise ValueError(f"clip {clip['clip_id']} duration_sec must equal its selected source range when playback speed is 1.0")
             clips.append({
                 "clip_id": clip["clip_id"], "path": source_path,
                 "source_in_sec": clip["source_in_sec"],
