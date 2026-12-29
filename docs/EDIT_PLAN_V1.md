@@ -53,3 +53,4 @@ This Stage 2 contract does not yet:
 - change Gemini output to edit-plan-v1.
 
 Those are separate implementation tasks in later stages or follow-on Stage 2 integration work. Do not claim a real source-video render until those paths exist and are tested.
+
