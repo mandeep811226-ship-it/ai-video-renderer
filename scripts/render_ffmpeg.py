@@ -45,7 +45,7 @@ def probe_duration(path: Path) -> float:
 
 def voice_candidates(text: str, preferred_voice: str) -> list[str]:
     """Return the requested voice first, then same-language Edge TTS fallbacks."""
-    if re.search(r"[\\u0900-\\u097F]", text):
+    if re.search(r"[\u0900-\u097F]", text):
         fallbacks = ["hi-IN-SwaraNeural", "hi-IN-MadhurNeural"]
     else:
         fallbacks = ["en-US-GuyNeural", "en-US-JennyNeural"]
