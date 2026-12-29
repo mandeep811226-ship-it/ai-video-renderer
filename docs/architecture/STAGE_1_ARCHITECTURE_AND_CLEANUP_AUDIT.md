@@ -316,3 +316,33 @@ The remaining files were checked against the current branch tree, the active pro
 - No remaining file is classified DELETE. The evidence supports archiving two stale HyperFrames helper scripts; it does not support permanent deletion of the historical documentation, licence records, reusable assets or regression fixtures.
 - The archived HyperFrames helper scripts remain preserved with the archived engine project. Their archived workflow references are historical and are not expected to run from the active repository paths.
 - A complete proof that every line of every historical research document is still useful is not possible or necessary for Stage 1. Their retention is deliberate because they contain provenance and decisions that future stages depend on.
+
+## 13. Canonical roadmap alignment
+
+This audit is the detailed evidence record for **canonical Stage 1 — Architecture and cleanup**. The project's governing roadmap is the user's confirmed ten-stage MOTION roadmap, not the older A0–A8/A1–A8, legacy Phase 1–5, or research-driven stage sequences quoted in earlier documents.
+
+The canonical sequence is:
+
+1. Architecture and cleanup
+2. Edit Plan Foundation (`edit-plan-v1`)
+3. Gemini AI Director
+4. Media Intelligence
+5. Media Discovery
+6. Visual and Motion Library
+7. Audio Intelligence
+8. Preview and AI Revision
+9. QA and Android Integration
+10. Performance and Scale
+
+### Stage 1 status and boundary
+
+- The approved archive/cleanup was merged to renderer `main` in commit `8a78d6a0b6c5672ce063f2a07d7b5bd5d40b44a6`.
+- Post-merge renderer regression/demo workflow run `52417252668` completed successfully against that merge commit.
+- Renderer CI success is not equivalent to full Android device-to-renderer E2E acceptance. The Android-submitted request, exact run matching, artifact download, export and playback still require device verification.
+- The Android AI plan-generation hardening commit `695c7f96ab4ef126a689deae86c444fac481d` is a separate Android reliability fix and does not change the canonical stage order or establish Stage 1 E2E acceptance.
+
+### Stage 2 boundary
+
+Stage 2 is **Edit Plan Foundation (`edit-plan-v1`)**. It has not been started by this documentation update. Its scope is to define the canonical project-level edit-plan contract and compatibility adapters for existing Director/universal scene formats. Do not implement Stage 2 until the user explicitly authorises it and Stage 1 acceptance is addressed.
+
+Older target module layouts, engine comparisons, and phase breakdowns in this audit are historical design notes only. They do not authorise implementation or override the canonical ten-stage roadmap.
