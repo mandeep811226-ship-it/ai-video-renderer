@@ -150,75 +150,29 @@ Do not integrate every repository. The likely minimum viable architecture is AI 
 9. Measured performance. Record cold/warm start, per-scene render time, frame throughput, peak RAM/CPU/GPU and artifact size.
 10. Android remains engine-agnostic. The app submits one job and receives one validated MP4 plus manifest.
 
-## 7. Proposed execution roadmap
+## Canonical MOTION roadmap (governing)
 
-### Stage 0 — Complete source audit (completed)
-- Completed a substantial source-level review of all eight primary repositories, including the major rendering, animation, orchestration, media, test/CI and licensing subsystems.
-- Findings and exact inspected-file references are recorded in the source audit log.
-- Large repositories were sampled by decision-relevant subsystem; this was not a line-by-line review of every source file.
-- Reopen specific files only when an implementation decision requires deeper evidence; do not restart the audit.
-- Exit: architecture decisions are grounded in implementation evidence rather than README/tree-only review. **Complete for proceeding to A1–A4.**
+**Status:** Canonical project roadmap, confirmed by the user. This ten-stage sequence supersedes the older A0–A8, A1–A8, and legacy phase execution sequences elsewhere in this historical document. Those older sequences remain historical evidence only; they are not the active roadmap and must not be used to select the next implementation task.
 
-### Stage 1 — Freeze existing baseline (A1)
-- Establish unique request identity and immutable payload transport before collecting baseline evidence.
-- Correlate Android submission to the exact workflow run using the dispatch response; do not infer the run from timestamps.
-- Verify payload SHA-256 before rendering and stamp request ID, digest, run ID and renderer commit into manifest/timings.
-- Run the existing renderer's real AI Director workflow-dispatch path with a canonical test job.
-- Save baseline MP4, manifest, contact sheet, stage timings and workflow details.
-- Exit: reproducible, attributable baseline and identified quality/performance profile.
+1. **Stage 1 — Architecture and cleanup** — completed as a repository cleanup and architecture-baseline activity. The Stage 1 audit and its evidence remain in `docs/architecture/STAGE_1_ARCHITECTURE_AND_CLEANUP_AUDIT.md`. Stage 1 acceptance is distinct from the still-open Android device-to-renderer E2E acceptance gate.
+2. **Stage 2 — Edit Plan Foundation (`edit-plan-v1`)** — define the canonical project-level edit-plan contract, validation, fixtures, and compatibility adapters for existing legacy Director and universal-scene inputs.
+3. **Stage 3 — Gemini AI Director** — align AI planning with the canonical edit-plan contract and validated capabilities.
+4. **Stage 4 — Media Intelligence** — inspect and understand media, extracting useful technical and semantic information.
+5. **Stage 5 — Media Discovery** — find, rank, approve, and acquire suitable media with provenance and licence controls.
+6. **Stage 6 — Visual and Motion Library** — build and integrate reusable visual assets, components, and motion patterns.
+7. **Stage 7 — Audio Intelligence** — improve narration, music, sound effects, timing, and audio mix intelligence.
+8. **Stage 8 — Preview and AI Revision** — support reviewable previews and targeted AI-assisted revisions.
+9. **Stage 9 — QA and Android Integration** — enforce output quality gates and complete the Android-to-renderer product workflow.
+10. **Stage 10 — Performance and Scale** — optimise throughput, reliability, caching, resource use, and operational scale.
 
-### Stage 2 — Define and validate scene contract
-- Draft JSON schema and compatibility rules.
-- Build validator and fixtures for all scene types.
-- Create adapter capability negotiation and structured error types.
-- Map current AI Director output into the contract without changing production rendering.
-- Exit: legacy job translates without loss; invalid/unsupported requests fail predictably.
+### Roadmap control rules
 
-### Stage 3 — Independent benchmark prototypes
-Build the same three scenes in isolated prototypes:
+- This is the sole active MOTION roadmap. Do not create a parallel roadmap, rename these stages, or revive an older phase sequence as the governing plan.
+- Do not begin Stage 2 until the user explicitly authorises it and Stage 1 acceptance is addressed. Stage 1 renderer cleanup/regression evidence does not by itself prove Android device-to-renderer E2E.
+- Execute one stage at a time. Keep implementation changes within the authorised stage.
+- Preserve the existing Python + Pillow + FFmpeg renderer and thin Kotlin Android client unless a later stage explicitly authorises a measured architectural change.
+- Treat the older technology/engine proposals and benchmark sequence below/elsewhere in this document as research context, not implementation instructions. Any candidate engine must be justified against the canonical stage and current architecture before adoption.
 
-A. Mountain climb: recognisable human, terrain, walk/climb cycle, camera tracking and layered depth.  
-B. Cinematic environment: foreground/midground/background, lighting and camera motion.  
-C. Technical explainer: recognisable mechanism and correct causal animation, e.g. piston/valve/crankshaft.
-
-Candidates: existing Python/FFmpeg baseline; Three.js with browser capture (compare HyperFrames and Remotion only where useful); Manim for technical diagrams; Blender headless for one high-fidelity comparison if feasible.
-
-Use identical script, duration, frame rate, resolution and audio. Measure visual quality and runtime on the same machine/workflow.
-
-### Stage 4 — Select smallest viable engine set
-Score on human visual acceptance, semantic correctness, temporal consistency, cold/warm render time, CPU/RAM/GPU, CI reliability, asset pipeline, licence burden, adapter complexity, Hindi/English/math typography and cost per finished minute.
-
-Exit: written decision record with evidence and rejected alternatives.
-
-### Stage 5 — Build adapters and shared composition
-- Implement one adapter first.
-- Keep Python orchestration and existing Android API boundary.
-- Render deterministic scene outputs.
-- Compose tracks, transitions, narration, captions, music and SFX.
-- Add stage telemetry and structured errors.
-- Exit: one new-engine sample produces valid MP4/manifest without breaking legacy jobs.
-
-### Stage 6 — Upgrade AI Director and scene intelligence
-- Plan around learning objective, subject, action and causal progression.
-- Add asset retrieval/provenance and subject-specific visual requirements.
-- Add camera/environment/lighting intent only when relevant.
-- Enforce visual-to-narration alignment and scene diversity.
-- Exit: three distinct topics pass semantic and explanatory QA.
-
-### Stage 7 — Performance and Android integration
-- Profile cold start, warm render, queue and each pipeline stage.
-- Cache browser binaries and dependencies in GitHub Actions.
-- Bundle/cache English, Devanagari/Hindi and common mathematical fonts.
-- Set concurrency from measured memory/CPU limits.
-- Maintain engine-neutral Android job contract and truthful progress.
-- Exit: three device renders pass full upload/dispatch/run-match/download/export/preview/share E2E with measured performance.
-
-### Stage 8 — Product acceptance
-- Run regression suite and real workflow-dispatch render.
-- Inspect beginning, middle, end and scene boundaries; do not rely only on first-second montages.
-- Verify audio, captions, Hindi glyphs, timing, manifest and media streams.
-- User reviews representative outputs and explicitly accepts.
-- Exit: all legacy gates and new quality definitions of done are evidenced.
 
 ## 8. Benchmark scorecard
 
