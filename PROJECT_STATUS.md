@@ -4,6 +4,23 @@ Last updated: 2026-12-27
 
 This file is the working source of truth for implementation status. Update it as meaningful project changes occur. Do not create parallel roadmaps or silently renumber phases.
 
+## Governing roadmap — canonical MOTION 10 stages
+
+The user's canonical ten-stage roadmap is the sole active roadmap. It supersedes older legacy phases, A0–A8/A1–A8 sequences, and the previously proposed “Next roadmap” sequence retained in this ledger. Historical phase tables below remain as implementation history and evidence; they do not define current stage order.
+
+1. Architecture and cleanup — completed as repository cleanup; Android device-to-renderer E2E acceptance remains a separate open gate.
+2. Edit Plan Foundation (`edit-plan-v1`).
+3. Gemini AI Director.
+4. Media Intelligence.
+5. Media Discovery.
+6. Visual and Motion Library.
+7. Audio Intelligence.
+8. Preview and AI Revision.
+9. QA and Android Integration.
+10. Performance and Scale.
+
+**Execution controls:** Do not start Stage 2 until the user explicitly authorises it and Stage 1 acceptance is addressed. Work one stage at a time. Do not create or revive a competing roadmap. Keep existing Python + Pillow + FFmpeg rendering and the thin Kotlin Android client unless a later authorised stage establishes a measured reason to change them.
+
 ## Repository map
 
 - Android app: `mandeep811226-ship-it/ai-video-studio-app`
@@ -79,11 +96,11 @@ These are not yet implemented. Validate each with representative real renders an
 - Preserve existing branches and commits; no force-push or destructive reset.
 - Do not report an end-to-end feature as complete until all acceptance gates pass.
 
-## Next roadmap
+## Historical roadmap note — superseded
 
-Only after legacy Phases 1–5 are verified and accepted, and the six-area improvement track is completed, create a new versioned roadmap beginning at Phase 1. Keep the legacy phase history archived above. Do not start or renumber the new roadmap prematurely.
+The older instruction to create a new roadmap after legacy Phases 1–5 and the six-area improvement track is superseded by the canonical ten-stage MOTION roadmap at the top of this file. The legacy phase history and improvement-track entries remain historical context and acceptance evidence only. They must not be used to redefine or reorder the canonical stages.
 
-The user has asked for this ledger to be maintained as the project progresses.
+Maintain this ledger as implementation evidence, updating stage status only when supported by repository, CI, artifact, or user-device verification.
 
 
 ## CI artifact inspection — 2026-12-27
