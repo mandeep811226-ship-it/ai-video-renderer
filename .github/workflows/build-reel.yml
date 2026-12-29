@@ -96,6 +96,11 @@ jobs:
       - name: Install Python dependencies
         run: pip install pillow edge-tts fontTools regex
 
+      - name: Run edit-plan and compatibility contract tests
+        run: |
+          set -euo pipefail
+          python -m unittest tests.test_edit_plan_contract tests.test_motion_scene_contract tests.test_ai_director_contract -v
+
       - name: Verify immutable Android request payload
         if: github.event_name == 'workflow_dispatch'
         env:
