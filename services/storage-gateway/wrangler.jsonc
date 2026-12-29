@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "motion-storage-gateway",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-29",
+  "workers_dev": true,
+  "vars": {
+    "B2_BUCKET": "motion-media-811226",
+    "B2_ENDPOINT": "https://s3.us-west-004.backblazeb2.com",
+    "B2_REGION": "us-west-004"
+  }
+}
