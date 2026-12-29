@@ -2,7 +2,7 @@
 import unittest
 
 from scripts.generate_images import validate_job
-from scripts.render_ffmpeg import sanitize_narration, choose_voice, scene_narration
+from scripts.render_ffmpeg import sanitize_narration, choose_voice, scene_narration, voice_candidates, synth_tts
 from PIL import ImageChops
 from scripts.motion_engine import render_frame
 
@@ -228,6 +228,76 @@ class RendererValidationTests(unittest.TestCase):
     def test_selects_english_voice_for_latin_text(self):
         self.assertEqual(choose_voice("Hello world", None), "en-US-AndrewNeural")
 
+    def test_voice_candidates_keep_language_and_preferred_voice_first(self):
+        self.assertEqual(
+            voice_candidates("Hello world", "en-US-AndrewNeural"),
+            ["en-US-AndrewNeural", "en-US-GuyNeural", "en-US-JennyNeural"],
+        )
+        self.assertEqual(
+            voice_candidates("नमस्ते दुनिया", "hi-IN-MadhurNeural"),
+            ["hi-IN-MadhurNeural", "hi-IN-SwaraNeural"],
+        )
+
+
+
+
+
+class TtsFailoverTests(unittest.IsolatedAsyncioTestCase):
+    async def test_falls_back_to_next_voice_after_primary_retries_fail(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+
+        calls = []
+
+        class FakeCommunicate:
+            def __init__(self, text, voice):
+                self.voice = voice
+                calls.append(voice)
+
+            async def save(self, destination):
+                if self.voice == "en-US-AndrewNeural":
+                    raise ConnectionError("simulated websocket close 1006")
+                Path(destination).write_bytes(b"x" * 2048)
+
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "voice.mp3"
+            with patch("scripts.render_ffmpeg.edge_tts.Communicate", FakeCommunicate), \\
+                 patch("scripts.render_ffmpeg.asyncio.sleep", return_value=None):
+                success = await synth_tts(
+                    "Hello world", "en-US-AndrewNeural", output, attempts_per_voice=2
+                )
+
+            self.assertTrue(success)
+            self.assertEqual(
+                calls,
+                ["en-US-AndrewNeural", "en-US-AndrewNeural", "en-US-GuyNeural"],
+            )
+            self.assertGreater(output.stat().st_size, 1024)
+
+    async def test_removes_partial_audio_after_failed_attempts(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+
+        class BrokenCommunicate:
+            def __init__(self, text, voice):
+                pass
+
+            async def save(self, destination):
+                Path(destination).write_bytes(b"partial")
+                raise ConnectionError("simulated connection reset")
+
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "voice.mp3"
+            with patch("scripts.render_ffmpeg.edge_tts.Communicate", BrokenCommunicate), \\
+                 patch("scripts.render_ffmpeg.asyncio.sleep", return_value=None):
+                success = await synth_tts(
+                    "Hello world", "en-US-AndrewNeural", output, attempts_per_voice=1
+                )
+
+            self.assertFalse(success)
+            self.assertFalse(output.exists())
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
