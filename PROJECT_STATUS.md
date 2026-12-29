@@ -4,22 +4,33 @@ Last updated: 2026-12-27
 
 This file is the working source of truth for implementation status. Update it as meaningful project changes occur. Do not create parallel roadmaps or silently renumber phases.
 
-## Governing roadmap — canonical MOTION 10 stages
+## Governing roadmap — canonical MOTION 11 stages
 
-The user's canonical ten-stage roadmap is the sole active roadmap. It supersedes older legacy phases, A0–A8/A1–A8 sequences, and the previously proposed “Next roadmap” sequence retained in this ledger. Historical phase tables below remain as implementation history and evidence; they do not define current stage order.
+This 11-stage roadmap is the sole active roadmap and supersedes the previous 10-stage sequence. Historical phase tables below remain implementation history and evidence; they do not define current stage order. The plan covers both repositories: `mandeep811226-ship-it/ai-video-renderer` (renderer/backend) and `mandeep811226-ship-it/ai-video-studio-app` (Android app).
 
-1. Architecture and cleanup — completed as repository cleanup; Android device-to-renderer E2E acceptance remains a separate open gate.
-2. Edit Plan Foundation (`edit-plan-v1`).
-3. Gemini AI Director.
-4. Media Intelligence.
-5. Media Discovery.
-6. Visual and Motion Library.
-7. Audio Intelligence.
-8. Preview and AI Revision.
-9. QA and Android Integration.
-10. Performance and Scale.
+1. **Architecture and Cleanup — completed.** Repository structure and legacy experiments cleaned up. Stage 1 completion does not imply Android device-to-renderer E2E acceptance.
+2. **Edit Plan Foundation (`edit-plan-v1`) — in progress.** Stabilize the edit-plan contract, validation, hashing, renderer execution, secure source-media handoff, Android integration, and real source-video tests.
+3. **UI/UX and Project Workspace — next, after Stage 2 acceptance.** Build the complete foundational Light Mode Android experience: navigation, project lifecycle, persistent project workspace, media import/library, editing-studio shell, preview/player, timeline foundation, settings, export screens, storage/recovery, and reusable UI/state/data components. Make the UI functional against capabilities that actually exist in Stage 2. Define stable contracts so later stages extend the workspace rather than replace it. Do not present future-stage features as working controls or fake completed functionality.
+4. **Gemini AI Director.** Add AI editing instructions, preferences, plan generation, review and revision controls; keep AI output declarative and schema-validated.
+5. **Media Intelligence.** Add speech/transcription, scene, visual, silence and audio analysis, with user-visible analysis status and review.
+6. **Media Discovery.** Add asset/media search, ranking, approved selection, retrieval and management, with corresponding Android browsing and selection UI.
+7. **Visual and Motion Library.** Add reusable visual components, animations, transitions and effects, with browse/preview/configuration UI.
+8. **Audio Intelligence.** Add audio analysis and processing, tracks, mixing, ducking, synchronization, fades and sound effects, with real Android audio editing controls.
+9. **Preview and AI Revision.** Add advanced preview, timeline-aware AI revision, revision comparison, undo/redo and review/apply flows.
+10. **QA and Android Integration.** Complete cross-repository integration, device compatibility, error handling, accessibility/usability checks and full end-to-end acceptance.
+11. **Performance and Scale.** Optimize responsiveness, rendering throughput, storage/network behavior, reliability and scalability based on measurements.
 
-**Execution controls:** Do not start Stage 2 until the user explicitly authorises it and Stage 1 acceptance is addressed. Work one stage at a time. Do not create or revive a competing roadmap. Keep existing Python + Pillow + FFmpeg rendering and the thin Kotlin Android client unless a later authorised stage establishes a measured reason to change them.
+### Cross-stage UI, integration and testing rules
+
+- UI/UX is not postponed until Stage 10. Stage 3 establishes the complete foundational workspace; each later stage adds its real feature-specific UI alongside its engine/backend implementation.
+- Develop across both repositories wherever a feature crosses the Android/backend boundary. Neither repository is an isolated implementation track.
+- Every stage must define scope, repository ownership, dependencies, deliverables, acceptance criteria and tests before implementation.
+- Apply appropriate unit tests, schema/contract tests, integration tests, Android UI tests, end-to-end tests, and actual MP4/audio/frame inspection. A successful compile or CI run alone is not product acceptance.
+- Test each feature against the real user workflow as soon as a usable interface and supported backend capability exist. Use focused test harnesses for lower-level work before the full UI exists.
+- Keep Light Mode only; Dark Mode is out of scope unless the user explicitly changes this requirement.
+- Do not silently claim unsupported functionality, hide fallbacks, or mark a stage complete without evidence and user acceptance where required.
+
+**Execution controls:** Stage 1 is completed. Stage 2 is currently in progress and must be sufficiently validated before Stage 3 begins. Work one step at a time and do not jump ahead. Preserve the existing Python + Pillow + FFmpeg renderer and Kotlin Android foundation unless measured evidence and an authorised stage justify a change. Avoid unnecessary dependency/version changes. Do not force-push, merge PRs, or make irreversible production changes without explicit approval.
 
 ## Repository map
 
