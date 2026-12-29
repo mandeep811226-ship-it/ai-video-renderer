@@ -85,7 +85,7 @@ The Android app should remain a thin project client. Do not move media discovery
 | `docs/ARCHITECTURE_AND_MIGRATION_PLAN.md` | Existing architecture plan | Reconcile with this architecture before replacing | `docs/architecture/` |
 | `README.md` | Current minimal README | Replace later with a concise project entry point | `README.md` |
 
-**Important:** target paths are proposed. No moves or renames have been made. Paths marked “archive candidate” are not approved deletions.
+**Important:** target module paths are proposed for later stages. The five experiment directories and four associated workflows listed in Section 11 have been archived on this branch; no production module was renamed or moved.
 
 ## 4. Workflow dependency audit
 
@@ -98,10 +98,10 @@ The Android app should remain a thin project client. Do not move media discovery
 
 | Workflow | References | Decision |
 |---|---|---|
-| `a3-browser-prototype.yml` | `prototypes/a3/browser/` | Keep until benchmark results and any useful renderer patterns are preserved; then disable/archive together |
-| `hyperframes-assets-batch-1.yml` | `hyperframes/asset-preview/`, `hyperframes/asset-walk/`, `hyperframes/shared/`, `hyperframes/assets/` | Keep while asset verification is useful; archive workflow and demo projects as one unit |
-| `hyperframes-engine.yml` | `hyperframes/engine/`, `hyperframes/shared/`, `scripts/hyperframes_frame_checks.py` | Keep as isolated experiment until output and reusable components are assessed |
-| `hyperframes-reuse-template.yml` | `hyperframes/templates/iteration-loop/` | Keep as a template experiment until the reusable pattern is extracted |
+| `a3-browser-prototype.yml` | `prototypes/a3/browser/` | Archived under `archive/experiments/workflows/`; benchmark evidence retained |
+| `hyperframes-assets-batch-1.yml` | `hyperframes/asset-preview/`, `hyperframes/asset-walk/`, `hyperframes/shared/`, `hyperframes/assets/` | Archived with its two demo projects; shared runtime/assets retained |
+| `hyperframes-engine.yml` | `archive/experiments/hyperframes-engine/`, `hyperframes/shared/`, archived frame-check helper | Archived with engine project and its helper scripts |
+| `hyperframes-reuse-template.yml` | `archive/experiments/iteration-loop/` | Archived with the iteration-loop composition; licence notice retained |
 
 The four workflows below have been moved out of `.github/workflows/` into `archive/experiments/workflows/`. They are preserved but are no longer active GitHub Actions workflows. `hyperframes/shared/` and `hyperframes/assets/` remain retained for future reuse and provenance.
 
@@ -230,11 +230,11 @@ Move Python modules in small groups with compatibility imports or wrappers. Upda
 
 1. The repository has multiple scene contracts and duplicated validation between Kotlin and Python. This is the main architectural risk.
 2. `build-reel.yml` has a broad regression/demo path as well as the Android dispatch path. Cleanup must preserve both until equivalent tests exist.
-3. HyperFrames experiments are wired to branch-specific and manual workflows. They are isolated, but not proven useless.
+3. HyperFrames experiments and their workflows are archived and disabled. Their reusable code/assets remain available for deliberate later adoption.
 4. The A3 prototype has its own Playwright/Three.js toolchain. Its code is not part of the production Python render path; its benchmark findings may still be useful.
 5. `jobs/current_job.json` is an active staging file and must not be deleted.
 6. `motion_scene_contract.py` needs an explicit integration decision before it is merged into the canonical contract.
-7. No complete local build/test execution was performed as part of this remote repository audit. The document records static tree and source/workflow inspection, not a verified green build.
+7. The initial remote source audit did not run a local build. Subsequent branch-head GitHub Actions regression/demo runs provide CI evidence; the Android workflow-dispatch path remains unverified.
 8. The Android app's current UI and render client are tightly coupled in a relatively large `StudioScreen.kt`; splitting that is not Stage 1 cleanup and should be done only when a later stage requires it.
 
 ## 10. Stage 1 completion checklist
