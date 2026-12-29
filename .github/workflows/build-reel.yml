@@ -122,7 +122,7 @@ jobs:
           python -m unittest scripts.test_renderer scripts.test_universal_scene -v
           python -m unittest discover -s tests -p 'test_*.py' -v
 
-      - name: Render submitted AI Director job
+      - name: Render submitted edit plan or legacy Director job
         if: github.event_name == 'workflow_dispatch'
         env:
           MOTION_REQUEST_ID: ${{ inputs.request_id }}
@@ -131,33 +131,45 @@ jobs:
           MOTION_RENDERER_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          python -m scripts.generate_images
-          python - <<'PY'
+          if python - <<'PY'
           import json
           from pathlib import Path
-          state_path = Path("work/manifest_state.json")
-          if not state_path.is_file():
-              raise SystemExit("App render did not produce work/manifest_state.json")
-          state = json.loads(state_path.read_text(encoding="utf-8"))
-          fallback_scenes = state.get("fallback_scenes") or []
-          if fallback_scenes:
-              raise SystemExit(
-                  "Refusing to deliver app render with fallback scenes: "
-                  + json.dumps(fallback_scenes, ensure_ascii=False)
-              )
+          job = json.loads(Path("jobs/current_job.json").read_text(encoding="utf-8"))
+          raise SystemExit(0 if job.get("schema_version") == "edit-plan-v1" else 1)
           PY
-          python scripts/render_ffmpeg.py
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          manifest = json.loads(Path("output/manifest.json").read_text(encoding="utf-8"))
-          if manifest.get("total_scenes", 0) < 2:
-              raise SystemExit("Submitted job did not render the expected scenes")
-          if manifest.get("animated_scenes", 0) < 1:
-              raise SystemExit("Submitted Director job contains no animated scenes")
-          if manifest.get("silent_narration_scenes"):
-              raise SystemExit("Submitted job has silent narration scenes")
-          PY
+          then
+            echo "Detected edit-plan-v1; rendering existing source media."
+            python -m scripts.render_edit_plan
+          else
+            echo "Detected legacy scene job; preserving existing renderer path."
+            python -m scripts.generate_images
+            python - <<'PY'
+            import json
+            from pathlib import Path
+            state_path = Path("work/manifest_state.json")
+            if not state_path.is_file():
+                raise SystemExit("App render did not produce work/manifest_state.json")
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+            fallback_scenes = state.get("fallback_scenes") or []
+            if fallback_scenes:
+                raise SystemExit(
+                    "Refusing to deliver app render with fallback scenes: "
+                    + json.dumps(fallback_scenes, ensure_ascii=False)
+                )
+            PY
+            python scripts/render_ffmpeg.py
+            python - <<'PY'
+            import json
+            from pathlib import Path
+            manifest = json.loads(Path("output/manifest.json").read_text(encoding="utf-8"))
+            if manifest.get("total_scenes", 0) < 2:
+                raise SystemExit("Submitted job did not render the expected scenes")
+            if manifest.get("animated_scenes", 0) < 1:
+                raise SystemExit("Submitted Director job contains no animated scenes")
+            if manifest.get("silent_narration_scenes"):
+                raise SystemExit("Submitted job has silent narration scenes")
+            PY
+          fi
 
       - name: Render universal gearbox example
         if: github.event_name != 'workflow_dispatch'
