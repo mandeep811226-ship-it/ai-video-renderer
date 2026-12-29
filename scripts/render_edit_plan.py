@@ -148,6 +148,10 @@ def render_edit_plan(plan: dict, root: Path = ROOT, output: Path = OUTPUT) -> di
     manifest = {
         "schema_version": "edit-plan-v1",
         "project_id": plan["project_id"],
+        "request_id": __import__("os").environ.get("MOTION_REQUEST_ID"),
+        "payload_sha256": __import__("os").environ.get("MOTION_PAYLOAD_SHA256"),
+        "workflow_run_id": __import__("os").environ.get("MOTION_WORKFLOW_RUN_ID"),
+        "renderer_commit": __import__("os").environ.get("MOTION_RENDERER_SHA"),
         "render_mode": "source_media_edit",
         "clip_count": len(clips),
         "duration_sec": round(sum(x["duration_sec"] for x in clips), 3),
