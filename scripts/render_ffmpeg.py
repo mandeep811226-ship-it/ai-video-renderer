@@ -43,18 +43,49 @@ def probe_duration(path: Path) -> float:
     return value
 
 
-async def synth_tts(text: str, voice: str, out_mp3: Path, attempts: int = 3) -> bool:
-    for attempt in range(1, attempts + 1):
-        try:
-            out_mp3.unlink(missing_ok=True)
-            await edge_tts.Communicate(text=text, voice=voice).save(str(out_mp3))
-            if out_mp3.exists() and out_mp3.stat().st_size > 1024:
-                return True
-            raise RuntimeError("TTS returned an empty or invalid audio file")
-        except Exception as exc:
-            print(f"TTS attempt {attempt}/{attempts} failed ({voice}): {exc}")
-            if attempt < attempts:
-                await asyncio.sleep(2 ** attempt)
+def voice_candidates(text: str, preferred_voice: str) -> list[str]:
+    """Return the requested voice first, then same-language Edge TTS fallbacks."""
+    if re.search(r"[\\u0900-\\u097F]", text):
+        fallbacks = ["hi-IN-SwaraNeural", "hi-IN-MadhurNeural"]
+    else:
+        fallbacks = ["en-US-GuyNeural", "en-US-JennyNeural"]
+    return list(dict.fromkeys([preferred_voice, *fallbacks]))
+
+
+async def synth_tts(
+    text: str,
+    voice: str,
+    out_mp3: Path,
+    attempts_per_voice: int = 2,
+) -> bool:
+    """Synthesize narration with bounded retries and same-language voice failover."""
+    candidates = voice_candidates(text, voice)
+    total_attempts = len(candidates) * attempts_per_voice
+    attempt_number = 0
+    for candidate in candidates:
+        for voice_attempt in range(1, attempts_per_voice + 1):
+            attempt_number += 1
+            try:
+                out_mp3.unlink(missing_ok=True)
+                await edge_tts.Communicate(text=text, voice=candidate).save(str(out_mp3))
+                if out_mp3.exists() and out_mp3.stat().st_size > 1024:
+                    print(
+                        f"TTS succeeded with voice={candidate} "
+                        f"(attempt {attempt_number}/{total_attempts})"
+                    )
+                    return True
+                raise RuntimeError("TTS returned an empty or invalid audio file")
+            except Exception as exc:
+                out_mp3.unlink(missing_ok=True)
+                print(
+                    f"TTS attempt {attempt_number}/{total_attempts} failed "
+                    f"(voice={candidate}, voice_attempt={voice_attempt}/"
+                    f"{attempts_per_voice}): {exc}"
+                )
+                if voice_attempt < attempts_per_voice:
+                    await asyncio.sleep(2 ** voice_attempt)
+        print(f"TTS primary/fallback voice exhausted: {candidate}")
+    print(f"TTS failed for all {len(candidates)} candidate voices")
     return False
 
 
