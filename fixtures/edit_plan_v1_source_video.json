@@ -1,0 +1,99 @@
+{
+  "schema_version": "edit-plan-v1",
+  "project_id": "sample-source-edit-001",
+  "profile": {
+    "width": 720,
+    "height": 1280,
+    "fps": 30,
+    "aspect_ratio": "9:16"
+  },
+  "source_media": [
+    {
+      "media_id": "camera-original-01",
+      "kind": "video",
+      "uri": "media/camera-original-01.mp4",
+      "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "duration_sec": 38.4,
+      "width": 1080,
+      "height": 1920,
+      "has_audio": true,
+      "mime_type": "video/mp4"
+    }
+  ],
+  "tracks": [
+    {
+      "track_id": "video-main",
+      "kind": "video",
+      "clips": [
+        {
+          "clip_id": "opening",
+          "kind": "source_media",
+          "media_id": "camera-original-01",
+          "source_in_sec": 2,
+          "source_out_sec": 8.5,
+          "timeline_start_sec": 0,
+          "duration_sec": 6.5,
+          "speed": 1,
+          "volume": 1,
+          "fit": "cover"
+        },
+        {
+          "clip_id": "key-moment",
+          "kind": "source_media",
+          "media_id": "camera-original-01",
+          "source_in_sec": 14.2,
+          "source_out_sec": 23.2,
+          "timeline_start_sec": 6.5,
+          "duration_sec": 9,
+          "speed": 1,
+          "volume": 1,
+          "fit": "cover"
+        }
+      ]
+    },
+    {
+      "track_id": "titles",
+      "kind": "overlay",
+      "clips": [
+        {
+          "clip_id": "opening-title",
+          "kind": "text_overlay",
+          "timeline_start_sec": 0.4,
+          "duration_sec": 2.5,
+          "text": "The moment that matters",
+          "style": {
+            "font_size": 48,
+            "position": "safe_top"
+          }
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "from_clip_id": "opening",
+      "to_clip_id": "key-moment",
+      "type": "cut",
+      "duration_sec": 0
+    }
+  ],
+  "captions": [
+    {
+      "caption_id": "caption-01",
+      "text": "Watch what happens next.",
+      "start_sec": 6.6,
+      "end_sec": 8.2
+    }
+  ],
+  "audio": {
+    "music": [],
+    "voiceover": [],
+    "master_gain": 1,
+    "duck_music_under_voice": true
+  },
+  "metadata": {
+    "created_by": "edit-plan-v1-fixture",
+    "intent": "Trim and sequence two moments from one existing source video",
+    "warnings": []
+  }
+}
