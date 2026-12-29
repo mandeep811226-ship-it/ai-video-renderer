@@ -520,3 +520,27 @@ The asset library is a reusable, local-first SVG collection for HyperFrames scen
 ### Status
 - Batch 1 files and preview/test compositions exist; first full CI run passed. Contact-sheet review found a walk-scene layout collision (character intersects tree). Corrected scene layout is being rerun. Articulation and planted-foot quality remain an explicit acceptance gate, not yet claimed complete.
 - Batches 2–12 are a planned inventory, not implemented assets. Their entries must not be marked complete or production-approved.
+
+
+## Stage 2 update — local-only media decision (2026-12-29)
+
+### Storage architecture decision
+- The product owner selected **local-only storage**.
+- Original source videos and project media must remain on the Android device.
+- Do not upload source media to Backblaze B2, Cloudflare, GitHub Actions artifacts, or another remote storage service.
+- Do not use a remote renderer path that requires transferring original media off-device.
+- GitHub Actions remains a development CI/test environment only; it is not the production media storage or render backend.
+- Future rendering architecture must execute locally on Android (or another explicitly user-controlled local device). Evaluate device capability and implementation constraints honestly; do not claim local rendering is complete until actual-device tests pass.
+
+### Verified Stage 2 test results
+- Stage 2 test workflow run #4 passed: contract tests, edit-plan renderer tests, render-request tests, and full Python test suite.
+- Stage 2 test workflow run #5 passed after adding an actual FFmpeg integration test.
+- The new integration test generates a temporary source video with audio, renders a selected five-second source range through edit-plan-v1, and verifies MP4 video/audio streams, duration, and manifest with ffprobe.
+- This validates the renderer subset in CI only. It does not establish Android-to-renderer integration or on-device rendering.
+
+### Next implementation direction
+- Replace the prior remote-media handoff assumption with a local Android project-media repository.
+- Import source videos via Android content URI into app-private project storage; compute SHA-256 and probe duration/dimensions.
+- Keep edit-plan media references bound to local project media IDs and verified local file identities.
+- Add Android picker/workspace integration and local preview/render execution in subsequent steps.
+- Keep existing remote GitHub renderer code isolated as development/test infrastructure; do not send source media to it.
