@@ -250,3 +250,38 @@ Move Python modules in small groups with compatibility imports or wrappers. Upda
 - [ ] Run regression tests and inspect a real MP4 before closing Stage 1.
 
 **Stage 1 audit result:** Architecture and dependency map are documented. Actual file cleanup remains pending user approval of exact paths. Stage 2 must not begin until Stage 1 cleanup and its regression checks are accepted.
+
+
+## 11. Stage 1 archive execution
+
+**Executed on:** 2026-12-29  
+**Commit:** `529ee7b269fb80f7eb4f34e984f2d47723e4867a`
+
+The following experimental projects were moved intact into `archive/experiments/` on the Stage 1 branch. Their contents, source files and project-local metadata were preserved:
+
+- `prototypes/a3/browser/` → `archive/experiments/a3-browser/`
+- `hyperframes/asset-preview/` → `archive/experiments/asset-preview/`
+- `hyperframes/asset-walk/` → `archive/experiments/asset-walk/`
+- `hyperframes/engine/` → `archive/experiments/hyperframes-engine/`
+- `hyperframes/templates/iteration-loop/` → `archive/experiments/iteration-loop/`
+
+The associated experimental GitHub Actions workflows were moved out of the active `.github/workflows/` directory and preserved under `archive/experiments/workflows/`:
+
+- `a3-browser-prototype.yml`
+- `hyperframes-assets-batch-1.yml`
+- `hyperframes-engine.yml`
+- `hyperframes-reuse-template.yml`
+
+Moving workflow files out of `.github/workflows/` disables their automatic/manual dispatch from the active repository workflow list while preserving their contents for reference. The production `build-reel.yml` workflow was not changed.
+
+The following were deliberately retained:
+- `hyperframes/assets/`, including asset catalogue and licence records.
+- `hyperframes/shared/`, because retained assets and future experiments may depend on it.
+- `hyperframes/templates/licenses/`.
+- `benchmarks/a3/` and its benchmark evidence.
+- Core renderer scripts, tests, schemas, jobs and Android request boundary.
+- `jobs/current_job.json`, which remains an active staging input.
+
+No files were permanently deleted. No production renderer code, Android code, dependency versions or main-branch files were changed.
+
+**Verification still required:** run the renderer's production workflow and regression tests from this branch, confirm the four archived workflows are no longer active, and inspect the retained production render artifact. Stage 1 is not closed until these checks pass.
