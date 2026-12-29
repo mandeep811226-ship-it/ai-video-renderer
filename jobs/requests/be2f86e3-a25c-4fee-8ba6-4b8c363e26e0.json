@@ -1,0 +1,128 @@
+{
+  "job_id": "reel_app",
+  "aspect_ratio": "9:16",
+  "quality": "preview_720p",
+  "theme": {
+    "accent": "#38BDF8"
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "duration_sec": 4,
+      "title": "Introduction",
+      "caption": "How a four-stroke car engine generates power from fuel.",
+      "visuals": [
+        {
+          "type": "shape",
+          "shape": "rounded_rect",
+          "x": 0.5,
+          "y": 0.4,
+          "size": 0.15,
+          "color": "#38BDF8",
+          "motion": "pop",
+          "start": 0,
+          "duration": 1.5
+        },
+        {
+          "type": "shape",
+          "shape": "circle",
+          "x": 0.5,
+          "y": 0.6,
+          "size": 0.08,
+          "color": "#FFFFFF",
+          "motion": "pulse",
+          "start": 0.5,
+          "duration": 2
+        }
+      ],
+      "callouts": [
+        {
+          "text": "The Four-Stroke Engine",
+          "start": 0.5,
+          "end": 3.5,
+          "x": 0.5,
+          "y": 0.85
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "duration_sec": 4,
+      "title": "Intake & Compression",
+      "caption": "Stroke 1 draws in air and fuel, and Stroke 2 compresses it tightly.",
+      "visuals": [
+        {
+          "type": "shape",
+          "shape": "triangle",
+          "x": 0.35,
+          "y": 0.45,
+          "size": 0.1,
+          "color": "#38BDF8",
+          "motion": "slide",
+          "start": 0,
+          "duration": 1.8
+        },
+        {
+          "type": "shape",
+          "shape": "hexagon",
+          "x": 0.65,
+          "y": 0.45,
+          "size": 0.1,
+          "color": "#38BDF8",
+          "motion": "rise",
+          "start": 1.5,
+          "duration": 1.8
+        }
+      ],
+      "callouts": [
+        {
+          "text": "Intake & Compression",
+          "start": 0.2,
+          "end": 3.8,
+          "x": 0.5,
+          "y": 0.85
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "duration_sec": 4,
+      "title": "Power & Exhaust",
+      "caption": "Stroke 3 creates a fiery explosion for power, and Stroke 4 pushes out exhaust.",
+      "visuals": [
+        {
+          "type": "shape",
+          "shape": "circle",
+          "x": 0.5,
+          "y": 0.4,
+          "size": 0.14,
+          "color": "#FF5733",
+          "motion": "pulse",
+          "start": 0,
+          "duration": 2
+        },
+        {
+          "type": "shape",
+          "shape": "rect",
+          "x": 0.5,
+          "y": 0.6,
+          "size": 0.1,
+          "color": "#38BDF8",
+          "motion": "fall",
+          "start": 2,
+          "duration": 1.8
+        }
+      ],
+      "callouts": [
+        {
+          "text": "Power & Exhaust",
+          "start": 0.2,
+          "end": 3.8,
+          "x": 0.5,
+          "y": 0.85
+        }
+      ]
+    }
+  ],
+  "request_id": "be2f86e3-a25c-4fee-8ba6-4b8c363e26e0"
+}
