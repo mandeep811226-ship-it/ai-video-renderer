@@ -287,7 +287,9 @@ The current Android client writes every request to `jobs/current_job.json`, disp
 
 The current source review is sufficient to identify the race and define the target contract, but not to mark the implementation complete. The following still require controlled validation: workflow_dispatch response shape under the app's pinned API version; per-request ref checkout behavior; concurrency queue semantics in actual runs; artifact manifest propagation; branch cleanup permissions; and concurrent request results. GitHub connector currently exposes no workflow-dispatch write action, so no real run has been launched in this research pass.
 
-## 15. Phase-by-phase completion ledger
+## 15. Historical phase-by-phase completion ledger — superseded
+
+The ledger below records the earlier A0–A8 research/implementation proposal and its evidence as of the time it was written. It is retained for traceability only. Its phase names, order, and statuses are not the current roadmap; use the canonical ten-stage roadmap in Section 7.
 
 Statuses below are evidence-based. A phase is not complete because its design is written; it is complete only when its exit evidence exists.
 
